@@ -6,7 +6,7 @@ button:active,.on,.primary{background:var(--lime)!important;color:#122132!import
 #mission{top:14px;left:var(--pad);text-align:left;justify-content:start;padding:10px 16px 10px 10px;gap:12px;max-width:39%}#badge{color:var(--lime);border-radius:10px;background:#b9ff5820;width:40px;height:40px;display:grid;place-items:center;font-size:23px;font-weight:900}
 small{display:block;font-size:10px;color:var(--lime);letter-spacing:1.5px;font-weight:800;text-transform:uppercase;margin-bottom:4px}#title{font-size:16px;font-weight:750}#top{right:var(--pad);top:14px;display:flex;gap:7px}#top button{width:46px;height:46px}
 #speed,#sensor,#act,#toast{left:50%;transform:translateX(-50%);white-space:nowrap}#speed{top:14px;background:var(--glass);border-radius:18px;padding:6px 15px;font-size:11px;letter-spacing:1px;display:flex;align-items:center;gap:8px}#v{font-size:26px;font-weight:850;letter-spacing:-1px}#g{font-size:19px;color:var(--lime)}
-#wheel{width:min(39vh,24vw,248px);aspect-ratio:1;bottom:max(16px,env(safe-area-inset-bottom));left:var(--pad);background:#101b2835;border-radius:50%;padding:0;border:none;filter:drop-shadow(0 5px 5px #0005)}#wheel svg{width:100%;height:100%}
+#wheel{width:min(39vh,24vw,248px);aspect-ratio:1;bottom:max(16px,env(safe-area-inset-bottom));left:var(--pad);background:#101b2835;border-radius:50%;padding:0;border:none;filter:drop-shadow(0 5px 5px #0005)}#wheel svg{display:block;transform-origin:50% 50%;transform-box:view-box;pointer-events:none;width:100%;height:100%}
 #pedals{bottom:max(18px,env(safe-area-inset-bottom));right:var(--pad);display:flex;align-items:end;gap:12px}#pedals button{height:min(22vh,135px);width:min(15vh,95px);flex-direction:column;border:2px solid #ffffff66;border-radius:19px;font-size:11px;letter-spacing:1px}#pedals #gas{height:min(31vh,188px);background:#182721df;color:var(--lime);border-color:#c2fa56}
 i{width:75%;flex:1;background:repeating-linear-gradient(0deg,currentColor 0 4px,transparent 4px 12px);opacity:.65;transform:skewY(-10deg)}
 #gear{right:calc(var(--pad) + min(30vh,190px) + 26px);bottom:max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;padding:4px;border-radius:19px;background:var(--glass);pointer-events:auto}#gear button{background:none;border:0;box-shadow:none;font-size:17px;width:43px;height:clamp(32px,9vh,48px);border-radius:14px}
@@ -49,7 +49,7 @@ i{width:75%;flex:1;background:repeating-linear-gradient(0deg,currentColor 0 4px,
 <div id="angleBar"></div><button id="apply" class="primary" hidden onclick="applyLayout()">Kaydet</button>
 <div id="rear" hidden><b>R</b></div><button id="mission" onclick="missions()"><span id="badge">P</span><div><small id="label"></small><div id="title"></div></div></button>
 <div id="speed"><b id="g">D</b> <b id="v">0</b> km/h</div><div id="top"></div>
-<div id="wheel"><svg viewBox="0 0 200 200"><defs><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#56616c"/><stop offset="1" stop-color="#101620"/></linearGradient></defs><circle cx="100" cy="100" r="88" stroke="#c9d5db" stroke-width="21" fill="none"/><circle cx="100" cy="100" r="88" stroke="#17202b" stroke-width="18" fill="none"/><path fill="url(#metal)" stroke="#94a2ae" stroke-width="2" d="M17 79L100 88 183 79 178 106 127 119 112 183 88 183 73 119 22 106Z"/><circle cx="100" cy="100" r="35" fill="#101b27" stroke="#707e89" stroke-width="3"/><path d="M80 108L96 88H106L90 108ZM96 108L112 88H122L106 108Z" fill="#c2fa56"/><path stroke="#c2fa56" stroke-width="20" d="M95 12H105"/></svg></div>
+<div id="wheel"><svg id="rim" viewBox="0 0 200 200"><defs><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#56616c"/><stop offset="1" stop-color="#101620"/></linearGradient></defs><circle cx="100" cy="100" r="88" stroke="#c9d5db" stroke-width="21" fill="none"/><circle cx="100" cy="100" r="88" stroke="#17202b" stroke-width="18" fill="none"/><path fill="url(#metal)" stroke="#94a2ae" stroke-width="2" d="M17 79L100 88 183 79 178 106 127 119 112 183 88 183 73 119 22 106Z"/><circle cx="100" cy="100" r="35" fill="#101b27" stroke="#707e89" stroke-width="3"/><path d="M80 108L96 88H106L90 108ZM96 108L112 88H122L106 108Z" fill="#c2fa56"/><path stroke="#c2fa56" stroke-width="20" d="M95 12H105"/></svg></div>
 <div id="pedals"><button id="brake"><i></i>FREN</button><button id="gas"><i></i>GAZ</button></div><button id="hand" onclick="handbrake()">Ⓟ　El freni</button><div id="gear"></div><div id="sensor"></div><button id="act" class="primary" hidden></button><div id="toast"></div></div>
 <div id="modal" hidden><article id="panel"></article></div><div id="rotate">↻<br>Oynamak için telefonu yatay çevir.</div>
 <script>
@@ -201,16 +201,151 @@ for(let j of [-1,1]){wall(15+j*2.07,5,.45,7,.75,0xccc6b7);for(let z=2;z<=8;z++)b
 world.updateMatrixWorld(true);let batches=new Map()
 world.traverse(o=>{if(o.isMesh&&(o.geometry===cube||o.geometry===tube)){let k=o.material.uuid+o.geometry.uuid+o.castShadow;if(!batches.has(k))batches.set(k,[]);batches.get(k).push(o)}})
 for(let list of batches.values()){let o=list[0],m=new T.InstancedMesh(o.geometry,o.material,list.length);m.castShadow=o.castShadow;m.receiveShadow=true;list.forEach((b,i)=>{m.setMatrixAt(i,b.matrixWorld);b.removeFromParent()});world.add(m)}
+// Original procedural vehicle geometry. Dimensions are gameplay approximations.
+// name, paint, width, length, wheelbase, steering lock, acceleration
+const fleet=[
+ ['Poyraz GT',0xffad12,1.86,4.18,2.56,.59,3.25],
+ ['Atlas Van',0xecebe4,2.04,5.25,3.35,.555,2.45],
+ ['VW Passat B8',0x868e96,1.83,4.77,2.79,.58,3.1],
+ ['Tesla Model Y',0x101217,1.92,4.75,2.89,.57,4.45],
+ ['Citroën ë-C4 X',0xd51b25,1.8,4.60,2.67,.61,3.55],
+ ['Volvo FH Aero Globetrotter XL',0x146b93,2.5,6,3.7,.72,1.82],
+ ['Kenworth T900',0x9b2227,2.52,8,5.4,.65,1.52],
+ ['Freightliner Cascadia',0x2b475a,2.54,7.5,5,.69,1.68],
+ ['Volvo FH12',0xeee9de,2.48,5.9,3.6,.71,1.72],
+ ['Peterbilt 362',0xe78d21,2.5,6.5,4.2,.67,1.58]
+]
+if(!prefs.fleet3){prefs.fleet3=true;if(!prefs.car)prefs.car=2}
+let detached=false,truck,ev,lock,accel,rig,beta=0,tail,doors,legs,axles,openAngle=0
+const loads=['Kapalı dorse','Tomruk','Alçak platform','Dorsesiz']
+prefs.trailer??=0
+const silver=0xbcc8ce,rubber=0x11171c
+function axle(parent,u,z,list){
+ for(let s of [-1,1]){
+ let m=group(parent);m.position.set(s*(u-.135),.48,z);let spin=group(m);list.push({m,spin,z})
+ for(let [r,w,c] of [[.48,.32,rubber],[.31,.33,silver],[.23,.34,steel],[.13,.36,silver]])cyl(spin,c,0,0,0,r,w).rotation.z=PI/2
+ }}
+function tractor(){
+ let id=prefs.car,long=id==6||id==7,q=L/2,u=W/2,front=-q+(long?1.98:0),roof=id==5?3.98:id==8?3.42:3.72
+ box(body,rubber,0,.73,0,1.88,.43,L)
+ box(body,paint,0,1.64,front+1.24,W,1.54,2.48)
+ box(body,0x162c3c,0,2.83,front+1.23,W-.09,.86,2.37)
+ box(body,paint,0,(3.24+roof)/2,front+1.23,W-.04,roof-3.24,2.46)
+ box(body,paint,0,2.35,front+2.04,W-.02,2.18,.92)
+ if(long){box(body,paint,0,1.42,-q+.99,1.65,1.21,2);box(body,silver,0,1.46,-q,1.36,1.39,.08)}
+ box(body,silver,0,.62,-q,W,.48,.16)
+ box(body,rubber,0,1.48,-q-.06,1.32,1.16,.08)
+ for(let j=-4;j<=4;j++)box(body,silver,long?j*.14:0,1.48+(long?0:j*.122),-q-.11,long?.04:1.31,long?1.12:.04,.04)
+ for(let s of [-1,1]){
+ box(body,paint,s*(u-.065),2.8,front+.08,.13,1,.16)
+ box(body,rubber,s*(u+.13),2.67,front+.16,.23,.56,.18)
+ box(body,silver,s*(u+.05),2.93,front+.16,.38,.05,.09)
+ box(body,paint,s*(u-.26),1.11,-q+.83,.52,.38,1.69)
+ box(body,lampMat,s*(u-.26),1.02,-q-.03,.45,.19,.1)
+ box(body,lights,s*.87,.77,q,.34,.14,.06)
+ box(body,reverse,s*.61,.77,q,.15,.14,.06)
+ box(body,silver,s*.99,.74,.05,.44,.55,1.49)
+ if(long)cyl(body,silver,s*1.175,2.48,front+2.65,.09,3.24)
+ }
+ for(let j=-2;j<=2;j++)box(body,0xffaa37,j*.45,roof-.09,front,.15,.07,.07)
+ cyl(body,rubber,0,1.03,B/2,.54,.14)
+ wheels=[];for(let zz of [-B/2,B/2-.64,B/2+.64])axle(car,u,zz,wheels)
+ for(let s of [-1,1])sign(body,'34 ECE 09',0,.61,s*(q+.1),.66,.15,'#fff','#111',s==1?0:PI)
+ cabSetup();loadBox=group(body)
+ if(prefs.trailer===3)return
+ rig=group();axles=[];doors=[];legs=[];openAngle=0
+ box(rig,steel,0,1.22,0,2.5,.28,10)
+ for(let zz of [1.45,2.6,3.75])axle(rig,1.22,zz,axles)
+ for(let s of [-1,1]){
+ box(rig,lights,s*.94,1.19,5.02,.39,.14,.07)
+ box(rig,reverse,s*.62,1.19,5.02,.18,.14,.07)
+ box(rig,bulbs[s<0?0:1],s*1.19,1.19,5.02,.1,.14,.07)
+ for(let j=-4;j<=4;j+=2)box(rig,0xffb521,s*1.26,1.2,j,.04,.08,.22)
+ legs.push(box(rig,rubber,s*.9,.88,-2.6,.17,.45,.19))
+ }
+ sign(rig,'34 ECE 09',0,1.21,5.05,.61,.145,'#fff','#111')
+ if(!prefs.trailer){
+ box(rig,0xe1e8ec,0,2.62,-.06,2.48,2.56,9.84)
+ for(let s of [-1,1]){
+ box(rig,0x115069,s*1.245,2.43,0,.03,.79,9.93)
+ box(rig,yellow,s*1.245,1.91,0,.03,.09,9.93)
+ let hinge=group(rig);hinge.position.set(s*1.24,1.35,5);doors.push(hinge)
+ box(hinge,steel,-s*.616,1.27,0,1.22,2.52,.11)
+ box(hinge,silver,-s*.93,1.27,.085,.06,2.44,.06)
+ }
+ }else if(prefs.trailer==1){
+ for(let s of [-1,1])for(let j of [-4,0,4])box(rig,yellow,s*1.16,2.12,j,.1,1.54,.1)
+ for(let i=0;i<3;i++)for(let j=0;j<5-i;j++)cyl(rig,i==1?0x976036:0xb47e4e,(j-2+i/2)*.43,1.57+i*.38,0,.21,9.72).rotation.x=PI/2
+ }else{
+ for(let j of [-1,1]){box(rig,yellow,j*.98,1.38,0,.46,.08,10);box(rig,steel,j*.98,1.94,4.8,.46,1.13,.15).rotation.x=.19}
+ }
+}
+function trailerPose(X,Z,A,b){
+ return {x:X-B/2*sin(A)-3.85*sin(b),z:Z+B/2*cos(A)+3.85*cos(b),a:b}
+}
+function drawTrailer(){
+ if(!rig||detached)return
+ tail=trailerPose(x,z,yaw,beta);rig.position.set(tail.x,0,tail.z);rig.rotation.y=-beta
+ doors.forEach((d,i)=>d.rotation.y=(i?1:-1)*openAngle*1.56)
+ legs.forEach(l=>{l.scale.y=.45+.64*openAngle;l.position.y=1.095-l.scale.y/2})
+}
+function garage(){
+ const ids=[2,3,4,5,6,7,8,9,0,1]
+ menu('Garaj · '+fleet[prefs.car][0],'<p>Stilize modeller · Araç seçimi görevi yeniden başlatır. Çekiciler limanda kullanılır.</p>',
+ ids.map(i=>['<span style="display:inline-block;border:1px solid #ffffff88;border-radius:50%;width:12px;height:12px;margin-right:6px;background:#'+fleet[i][1].toString(16).padStart(6,'0')+'"></span>'+fleet[i][0]+(i==prefs.car?' ✓':''),'pick('+i+')']).concat([['Geri','pause()'],[prefs.upgrade?'Fren yükseltildi ✓':'Spor fren · 450 ₺','upgrade()']],prefs.car<2?[['Renk değiştir','colorChange()']]:[]))
+}
+function pick(i){
+ if(i>=5)return menu(fleet[i][0],'<p>Yükü seç. Dorseyle geri giderken küçük direksiyon hareketleri yap. Hedefe hizalanınca P’ye al.</p>',loads.map((s,j)=>[s+' · '+(j===3?'Serbest sürüş':'Rıhtıma yanaş'),'haul('+i+','+j+')']).concat([['Geri','garage()']]))
+ prefs.car=i;start(index===20||i!==1&&(index==10||freight)?0:index)
+}
+function haul(i,j){prefs.car=i;prefs.trailer=j;prefs.cam=0;start(j===3?11:20)}
 let car,van,W,L,B,wheels,lights,reverse,paint,loadBox,body
 function vehicle(){
-if(car){scene.remove(car);car.traverse(o=>{if(o.material&&![...Object.values(materials)].includes(o.material)){o.material.map?.dispose();o.material.dispose()}if(o.geometry&&o.geometry!==cube&&o.geometry!==tube)o.geometry.dispose()})}
-car=group();body=group(car);van=prefs.car;W=van?2.04:1.86;L=van?5.25:4.18;B=van?3.35:2.56
-paint=new T.MeshStandardMaterial({color:[van?0xecebe4:0xffad12,0x00aaad,0xe44032,0x3267dc][prefs.paint],roughness:.32,metalness:.21})
+for(let root of [car,rig])if(root){scene.remove(root);root.traverse(o=>{if(o.material&&![lampMat,...bulbs].includes(o.material)&&![...Object.values(materials)].includes(o.material)){o.material.map?.dispose();o.material.dispose()}if(o.geometry&&o.geometry!==cube&&o.geometry!==tube)o.geometry.dispose()})}
+detached=false;rig=tail=null;car=group();body=group(car);let id=prefs.car;van=id===1;truck=id>=5;ev=id===3||id===4
+;[,,W,L,B,lock,accel]=fleet[id]
+paint=new T.MeshStandardMaterial({color:id>=2?fleet[id][1]:[van?0xecebe4:0xffad12,0x00aaad,0xe44032,0x3267dc][prefs.paint],roughness:.32,metalness:.21})
 let glass=new T.MeshStandardMaterial({color:0x1c3449,metalness:.22,roughness:.23}),q=L/2,u=W/2,black=0x121b25
 lights=new T.MeshBasicMaterial({color:0xe21e19});reverse=new T.MeshBasicMaterial({color:0x75818b})
 function shell(c,rows){let pts=[],idx=[];rows.forEach(([y,w,f,b],i)=>{for(let [x,z] of [[-w+.15,-f],[w-.15,-f],[w,-f+.18],[w,b-.18],[w-.15,b],[-w+.15,b],[-w,b-.18],[-w,-f+.18]])pts.push(x,y,z);if(i)for(let j=0;j<8;j++){let a=8*i+j,d=8*i+(j+1)%8;idx.push(a-8,a,d,d,d-8,a-8)}})
 let n=rows.length*8-8;for(let j=1;j<7;j++)idx.push(n,n+j+1,n+j)
 let geo=new T.BufferGeometry;geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setIndex(idx);geo=geo.toNonIndexed();geo.computeVertexNormals();mesh(body,geo,c,0,0,0)}
+if(truck)return tractor()
+if(id>=2){
+ const sedan=id===2,y=id===3,c4=id===4,top=sedan?1.47:y?1.63:1.53
+ shell(black,[[.18,u-.1,q-.09,q-.1],[.42,u,q,q]])
+ shell(paint,[[.36,u-.02,q,q],[.75,u,q,q],[.93,u-.016,q-.17,q-.04],[1,u-.04,1.44,q-.08]])
+ let roof=y?[[.97,u-.03,1.53,2.22],[1.35,u-.093,.94,1.75],[1.54,u-.15,.47,1.25],[1.61,u-.2,.12,.75]]:
+ sedan?[[.99,u-.04,1.36,1.71],[1.42,u-.16,.52,1.01]]:
+ [[.98,u-.03,1.38,2.11],[1.41,u-.145,.62,1.32],[1.49,u-.19,.37,.84]]
+ shell(glass,roof)
+ let last=roof.at(-1)
+ shell(y?black:paint,[last,[top,last[1]-.04,last[2]-.07,last[3]-.07]])
+ box(body,sedan?silver:black,0,.94,q-.025,W-.31,.042,.066)
+ if(sedan){
+ box(body,black,0,.776,-q,1.16,.239,.035)
+ for(let j=0;j<3;j++)box(body,silver,0,.699+j*.076,-q-.024,1.17,.017,.026)
+ box(body,silver,0,.41,q,W-.19,.03,.04)
+ }else{
+ box(body,black,0,1.013,q-.09,W-.23,.055,.19)
+ box(body,lights,0,1.045,q-.02,.48,.025,.035)
+ }
+ for(let s of [-1,1]){
+ box(body,black,s*(u-.095),1.195,.19,.06,top-1.055,.078).rotation.z=s*.25
+ box(body,paint,s*(u-.11),1.192,sedan?1.21:1.45,.065,.47,.19).rotation.set(.82,0,s*.25)
+ box(body,sedan?silver:black,s*(u-.032),.985,.23,.038,.024,2.84)
+ for(let j of [-.21,1.03])box(body,sedan?silver:black,s*(u-.009),.887,j,.03,.035,.19)
+ box(body,sedan?silver:black,s*u,.395,0,.035,c4?.2:.056,B-.59)
+ box(body,lights,s*.616,.815,q+.018,.41,y?.067:.105,.06).rotation.z=s*(y?.14:0)
+ box(body,lights,s*.75,.743,q+.016,.14,.055,.053)
+ box(body,lampMat,s*.596,.79,-q+.014,.44,sedan?.115:.056,.078).rotation.z=s*(y?.19:0)
+ if(c4){
+ box(body,lampMat,s*.68,.586,-q,.218,.098,.069)
+ box(body,lights,s*.588,.92,q-.012,.34,.039,.085).rotation.z=-s*.14
+ for(let zz of [-B/2,B/2])for(let j=-3;j<=3;j++)box(body,black,s*u,.34+.398*cos(j*.465),zz+.398*sin(j*.465),.054,.06,.201).rotation.x=j*.465
+ }
+ }
+}else{
 shell(black,[[.21,u-.09,q-.05,q-.03],[.46,u,q,q]])
 shell(paint,[[.39,u,q,q],[.85,u,q,q],[1.01,u-.04,q-.21,q-.04]])
 if(van){box(body,paint,0,1.6,.72,W-.07,1.49,L-1.52);box(body,glass,0,1.51,-1.45,W-.15,1.03,1.06);box(body,paint,0,2.06,-1.43,W-.1,.12,1.08);box(body,black,0,1.6,q+.004,.024,1.46,.03);box(body,black,.1,1.12,q+.03,.16,.06,.05)}
@@ -219,19 +354,20 @@ box(body,black,0,1.575,q-.42,1.58,.065,.35);box(body,lights,0,1.57,q-.24,.62,.03
 box(body,black,0,1.115,q-.135,.74,.036,.055);box(body,black,0,1.28,q-.29,.06,.12,.05).rotation.x=-.68
 box(body,black,0,.872,q,.02+W-.32,.192,.043)
 }
+}
 wheels=[];for(let s of [-1,1]){
-if(!van){for(let j of [.36,1.44])box(body,j>1?paint:black,s*(u-.107),1.275,j,.059,.59,j>1?.18:.09).rotation.z=s*.26}
+if(!van&&id<2){for(let j of [.36,1.44])box(body,j>1?paint:black,s*(u-.107),1.275,j,.059,.59,j>1?.18:.09).rotation.z=s*.26}
 box(body,black,s*(u+.046),1.108,-1.08,.23,.125,.18)
 box(body,paint,s*(u+.051),1.16,-1.08,.23,.052,.18)
-box(body,lampMat,s*.565,.799,-q,.48,.14,.045)
-box(body,lights,s*(u-.33),.89,q+.036,.49,.121,.044)
+if(id<2){box(body,lampMat,s*.565,.799,-q,.48,.14,.045)
+box(body,lights,s*(u-.33),.89,q+.036,.49,.121,.044)}
 box(body,reverse,s*.465,.784,q+.033,.18,.045,.05)
 box(body,lights,s*.69,.35,q,.21,.044,.03)
 box(body,black,s*u,.34,0,.045,.18,B-.56)
 for(let z of [-B/2,B/2]){
 let m=group(car);m.position.set(s*(u-.056),.34,z);let spin=group(m);wheels.push({m,spin,z})
 for(let [rad,width,c] of [[.351,.244,0x12151a],[.243,.25,0x95a0ac],[.205,.26,ink],[.07,.29,0xacb9bd]])cyl(spin,c,0,0,0,rad,width).rotation.z=PI/2
-for(let i=0;i<5;i++)box(spin,0xabbbc5,s*.135,0,0,.02,.415,.033).rotation.x=i*PI/5
+let spokes=id==2?8:id==3?10:5;for(let i=0;i<spokes;i++)box(spin,id==3?0x545962:0xabbbc5,s*.135,0,0,.02,.415,id==4?.076:.033).rotation.x=i*PI/spokes
 }}
 box(body,black,0,.355,-q,1.32,.21,.047);box(body,black,0,.325,q,1.35,.2,.05)
 for(let side of [-1,1])sign(body,'34 ECE 09',0,.59,side*(q+.044),.61,.145,'#fafafa','#101927',side==1?0:PI)
@@ -256,10 +392,10 @@ for(let k of 'PRND'){let b=document.createElement('button');b.textContent=k;b.on
 function destination(a,b,c){goal.position.set(a,0,b);target.rotation.y=-c*PI/180;goal.visible=index!=11}
 function start(i){
 $('act').hidden=true;
-hand=false;$('hand').classList.remove('on');index=i;let [name,a,b,c,u,v,t]=tasks[i];if([10,17,19].includes(i))prefs.car=1;vehicle();x=u;z=v;yaw=t*PI/180;destination(a,b,c);orbit=speed=steer=elapsed=hits=changes=rough=lastDir=0;driveLog=[];playback=null;zoom=1;collision=done=cargo=false;setGear(i==1?'R':'D')
+hand=false;$('hand').classList.remove('on');index=i;if(i===20){if(prefs.car<5)prefs.car=5;if(prefs.trailer===3)prefs.trailer=0}else if(i!==11&&prefs.car>=5)prefs.car=2;let [name,a,b,c,u,v,t]=tasks[i];if([10,17,19].includes(i))prefs.car=1;vehicle();x=u;z=v;yaw=beta=t*PI/180;openAngle=0;drawTrailer();target.scale.z=i==20?1.86:1;destination(a,b,c);orbit=speed=steer=elapsed=hits=changes=rough=lastDir=0;driveLog=[];playback=null;zoom=1;collision=done=cargo=false;setGear(i==1||i==20?'R':'D')
 $('label').textContent=i<10?'PARK AKADEMİSİ  /  '+String(i+1).padStart(2,'0'):i==10?'KARİYER  /  01':'LİMAN  /  01'
 $('title').textContent=i==10?'Yükü al':name;$('toast').textContent='';startCourse();engine=true;cruise=0;awd=false;headlights=night;signal=0;refreshTools();$('more').hidden=true;save();resume()}
-function distance(X,Z,A,o){
+function distance(X,Z,A,o,W0=W,L0=L){let W=W0,L=L0
 let dx=o.x-X,dz=o.z-Z,c=cos(A),s=sin(A),C=abs(c),S=abs(s)
 return max(abs(dx)-(o.w+C*W+S*L)/2,abs(dz)-(o.d+C*L+S*W)/2,abs(dx*c+dz*s)-(W+C*o.w+S*o.d)/2,abs(dx*s-dz*c)-(L+S*o.w+C*o.d)/2)}
 function update(dt){
@@ -272,10 +408,10 @@ if(dir)steer=clamp(steer+dt*dir*2.3*(prefs.rate||1),-1,1);else if(!held&&prefs.c
 if(br||hand||!engine||gear!='D')cruise=0
  if(!engine)gas=0
  if(cruise&&speed<=cruise)gas=max(gas,.47)
- let old=speed,acc=(van?2.45:3.25)*(cargo?.76:1),power=gear=='D'?1:gear=='R'?-1:0
+ let old=speed,acc=accel*(cargo?.76:1),power=gear=='D'?1:gear=='R'?-1:0
 if(gear=='P')speed=0
-else if(br||!gas||!power)speed-=Math.sign(speed)*min(abs(speed),dt*(br?(6.5+prefs.upgrade)*(cargo?.72:1)*br:1.18+.08*abs(speed)))
-else speed=clamp(speed+power*gas*dt*acc,-4.3,van?9:11)
+else if(br||!gas||!power)speed-=Math.sign(speed)*min(abs(speed),dt*(br?(6.5+prefs.upgrade)*(cargo?.72:1)*br:(ev?1.76:1.18)+.08*abs(speed)))
+else speed=clamp(speed+power*gas*dt*acc,truck?-2.5:-4.3,truck?7:van?9:11)
 if(br&&abs(old)>5)rough+=dt*4
 if(abs(speed)>.08){let sign=Math.sign(speed);if(sign!=lastDir){changes++;lastDir=sign}}
 if(stage&&gear!='P'&&!br&&!hand){
@@ -283,39 +419,59 @@ if(stage&&gear!='P'&&!br&&!hand){
  if(power&&gas)speed+=power*abs(sin(pitch))*gas*dt*(van?9:5);if(!gas&&abs(speed)<.01&&abs(pitch)<.06)speed=0
  }
  if(cruise&&!throttle)speed=min(speed,cruise)
- let delta=dt*speed*Math.tan(steer*(van?.555:.59))/B,a=yaw+delta,X=x+dt*speed*sin(yaw+delta/2)+(sin(a)-sin(yaw))*B/2,Z=z-dt*speed*cos(yaw+delta/2)-(cos(a)-cos(yaw))*B/2
-nearest=100;for(let o of obs)nearest=min(nearest,distance(X,Z,a,o))
+ let delta=dt*speed*Math.tan(steer*lock)/B,a=yaw+delta,X=x+dt*speed*sin(yaw+delta/2)+(sin(a)-sin(yaw))*B/2,Z=z-dt*speed*cos(yaw+delta/2)-(cos(a)-cos(yaw))*B/2
+let next=beta+speed*dt*sin(yaw-beta)/6.45,tow=rig&&trailerPose(X,Z,a,next)
+nearest=100;for(let o of obs){nearest=min(nearest,distance(X,Z,a,o));if(tow)nearest=min(nearest,distance(tow.x,tow.z,next,o,2.5,10))}
+if(rig&&cos(a-next)<.37&&cos(a-next)<cos(yaw-beta)){speed=0;toast('Dorse açısı fazla · D ile düzelt');return}
 if(waiting&&Z<13){speed=0;Z=z;X=x;a=yaw;if(!collision){toast('Önce yük alanında dur ve P’ye al');throttle=0}}
  if(nearest<0){if(!collision){hits++;tone(115,.14);toast('Temas · Yön değiştir')}collision=true;speed=0}
-else{if(nearest>.09)collision=false;x=X;z=Z;yaw=a}
+else{if(nearest>.09)collision=false;x=X;z=Z;yaw=a;beta=next;drawTrailer()}
 ride(dt);if(speed||elapsed)elapsed+=dt
-if(driveLog.length<3600&&elapsed>driveLog.length*.1)driveLog.push([x,z,yaw,steer,speed,groundY,pitch,roll])
+if(driveLog.length<3600&&elapsed>driveLog.length*.1)driveLog.push([x,z,yaw,steer,speed,groundY,pitch,roll,beta])
 body.rotation.x+=(clamp((speed-old)/dt,-7,4)*-.004-body.rotation.x)*dt*6;body.rotation.z+=((van?.003:.002)*speed*speed*steer-body.rotation.z)*dt*5
-for(let w of wheels)w.spin.rotation.x-=speed*dt/.351
+for(let w of wheels)w.spin.rotation.x-=speed*dt/(truck?.48:.351)
+if(rig)for(let w of axles)w.spin.rotation.x-=speed*dt*cos(yaw-beta)/.48
 lights.color.set(br||gear=='P'?0xff7777:0xd71d15);reverse.color.set(gear=='R'?white:0x747e84)
 }
 let ac,beep=0
 function tone(h,d){if(!ac||!prefs.sound)return;let o=ac.createOscillator(),g=ac.createGain();o.frequency.value=h;o.connect(g);g.connect(ac.destination);g.gain.value=.048;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}
 function evaluate(){
-let dx=goal.position.x-x,dz=goal.position.z-z,A=-target.rotation.y,m=abs(dx*cos(A)+dz*sin(A)),n=abs(dx*sin(A)-dz*cos(A)),ang=Math.acos(clamp(cos(yaw-A),-1,1)),dist=hypot(dx,dz),angle=ang*180/PI
-let fit=m+(W*abs(cos(ang))+L*sin(ang))/2<1.68&&n+(L*abs(cos(ang))+W*sin(ang))/2<3.1&&angle<12
+let dx=goal.position.x-(tail?.x??x),dz=goal.position.z-(tail?.z??z),A=-target.rotation.y,m=abs(dx*cos(A)+dz*sin(A)),n=abs(dx*sin(A)-dz*cos(A)),ang=Math.acos(clamp(cos((tail?.a??yaw)-A),-1,1)),dist=hypot(dx,dz),angle=ang*180/PI
+let fit=rig?m+1.25*abs(cos(ang))+5*sin(ang)<1.68&&n+5*abs(cos(ang))+1.25*sin(ang)<5.76&&angle<9:m+(W*abs(cos(ang))+L*sin(ang))/2<1.68&&n+(L*abs(cos(ang))+W*sin(ang))/2<3.1&&angle<12
 edge.color.set(fit?0xbaff40:dist<3?0xffb936:0x5effd4);tile.color.copy(edge.color)
 marker.visible=dist>4;marker.position.y=1.65+.11*sin(performance.now()/310)
 $('act').hidden=true
 if(stage)$('title').textContent=routeInfo()
- let info=index==11?'Serbest sürüş':fit?'Frenle · P’ye al':dist<3?(angle>90?'Ters yön · Dön':('Yan '+round(m*100)+' cm · '+round(angle)+'°')):('↑ → ↓ ←'.split(' ')[(round((Math.atan2(dx,-dz)-yaw)/(PI/2))%4+4)%4]+'  '+dist.toFixed(1)+' m')
+ let info=index==11?fleet[prefs.car][0]:fit?'Frenle · P’ye al':dist<3?(angle>90?'Ters yön · Dön':('Yan '+round(m*100)+' cm · '+round(angle)+'°')):('↑ → ↓ ←'.split(' ')[(round((Math.atan2(dx,-dz)-yaw)/(PI/2))%4+4)%4]+'  '+dist.toFixed(1)+' m')
 if(nearest<1.65){info+='  |  '+max(0,round(nearest*100))+' cm';if(elapsed>beep&&speed){tone(910,.09);beep=elapsed+.12+nearest*.32}}else beep=0
 if(stage&&checkpoint<84&&!waiting&&nearest>1.65){let s=24-z;info='⚑ '+max(0,round((checkpoint?84:44)-s))+' m · '+(stage[checkpoint?2:1]=='hill'?'Rampada gaz ver':'Kontrol noktası')}
  $('sensor').textContent=info;$('sensor').style.color=nearest<.5?'#ff956f':'white'
 if(index==11||!fit||gear!='P'||done||falling||(stage&&!waiting&&checkpoint<84))return
+if(index==20){
+ let b=$('act');b.hidden=false;b.textContent='Dorseyi bırak'
+ b.onclick=()=>{b.hidden=true;paused=true;resetInput();let t=performance.now()
+ let initialX=x,initialZ=z,currentRig=rig
+ function drop(now){
+ if(currentRig!==rig||!paused)return
+ openAngle=clamp((now-t)/850,0,1)
+ let advance=clamp((now-t-850)/1000,0,1)
+ if(advance>0){
+ detached=true
+ let dist=advance*advance*1.9
+ if(obs.every(o=>distance(initialX+dist*sin(yaw),initialZ-dist*cos(yaw),yaw,o)>0)){
+ x=initialX+dist*sin(yaw);z=initialZ-dist*cos(yaw)
+ }
+ }
+ render();if(advance<1)requestAnimationFrame(drop);else finish(m,n,angle)}
+ requestAnimationFrame(drop)};return}
 if(index==10||freight){let b=$('act');b.hidden=false;b.textContent=cargo?'Yükü indir':'Yükü al';b.onclick=()=>{if(cargo)finish(m,n,angle);else{cargo=true;loadBox.visible=true;if(stage){waiting=false;destination(0,-70,0)}else destination(0,25,180);$('title').textContent='Yükü teslim et';toast(stage?'Yük sabitlendi · D ile ilerle':'Yüklendi · Geri çık ve güneye ilerle');tone(600,.24);b.hidden=true}}}
 else finish(m,n,angle)}
 function finish(m,n,a){
 done=true;tone(740,.33);let score=max(0,100-round(min(30,m*27+n*10)+min(25,hits*6)+min(15,a*1.25)+min(10,max(0,changes-2)*2)+min(10,max(0,elapsed-45)/6)+min(10,rough)))
-let pay=score*(freight||index==10?10:stage?6:3);prefs.coins+=pay;prefs.best[index]=max(prefs.best[index]||0,score);save();result={score,pay,m,n,a};summary()}
+let pay=score*(index==20||freight||index==10?10:stage?6:3);prefs.coins+=pay;prefs.best[index]=max(prefs.best[index]||0,score);save();result={score,pay,m,n,a};summary()}
 let result
-function summary(){let {score,pay,m,n,a}=result;menu('Görev tamamlandı','<h1><em>'+score+' / 100</em>　+'+pay+' ₺</h1><em>'+('★'.repeat(1+[50,70,85,95].filter(n=>score>=n).length))+'</em><p>Yanal sapma '+round(m*100)+' cm · Boyuna sapma '+round(n*100)+' cm · Açı '+a.toFixed(1)+'°<br>'+hits+' temas · '+changes+' manevra · '+round(elapsed)+' sn<br>'+ (hits?'Dar alanda gazı kısa dokunuşlarla kullan.':a>4?'Çizgilere paralel olduğunda direksiyonu düzelt.':m>.22?'İki yandaki boşlukları eşitle.':'İyi hizalama!')+'</p>',[['Sıradaki görev','start(index>=12?12+(index-11)%courses.length:(index+1)%11)'],['Tekrar dene','start(index)'],['Sürüşü izle','replay()'],['Görevler','missions()']])}
-function replay(){if(driveLog.length<2)return;playback=0;resume();$('act').hidden=true;toast('Tekrar · 2×')}
+function summary(){let {score,pay,m,n,a}=result;menu('Görev tamamlandı','<h1><em>'+score+' / 100</em>　+'+pay+' ₺</h1><em>'+('★'.repeat(1+[50,70,85,95].filter(n=>score>=n).length))+'</em><p>Yanal sapma '+round(m*100)+' cm · Boyuna sapma '+round(n*100)+' cm · Açı '+a.toFixed(1)+'°<br>'+hits+' temas · '+changes+' manevra · '+round(elapsed)+' sn<br>'+ (hits?'Dar alanda gazı kısa dokunuşlarla kullan.':a>4?'Çizgilere paralel olduğunda direksiyonu düzelt.':m>.22?'İki yandaki boşlukları eşitle.':'İyi hizalama!')+'</p>',[index===20?['Çekici seç','garage()']:['Sıradaki görev','start(index>=12?12+(index-11)%courses.length:(index+1)%11)'],['Tekrar dene','start(index)'],['Sürüşü izle','replay()'],['Görevler','missions()']])}
+function replay(){detached=false;openAngle=0;if(driveLog.length<2)return;playback=0;resume();$('act').hidden=true;toast('Tekrar · 2×')}
 const rearCam=new T.PerspectiveCamera(68,2,.06,120),rearMap=new T.WebGLRenderTarget(512,256),rearScene=new T.Scene(),flatCam=new T.OrthographicCamera(-1,1,1,-1,0,2)
 const screenQuad=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:rearMap.texture,depthTest:false,depthWrite:false}))
 screenQuad.position.z=-1;screenQuad.scale.x=-1;rearScene.add(screenQuad)
@@ -330,6 +486,7 @@ const portObs=obs, courses=[
  ['Gece sevkiyatı','bumps','gate','Yükü al ve bariyeri geç. Farları kullan.']
 ]
 for(let [i,c] of courses.entries())tasks.push([c[0],0,-70,i===4?180:0,0,24,0])
+tasks.push(['Dorseyi rıhtıma yanaştır',0,-17.7,180,0,11,180])
 const names={bridge:'Dar köprü',bumps:'Kasisler',slalom:'Slalom',gate:'Hareketli bariyer',hill:'Dik rampa',rails:'İkiz raylar',cross:'Çapraz tümsekler'}
 let track,stage,groundY=0,vertical=0,pitch=0,roll=0,air=0,falling=0,fallDir=1,checkpoint=0,stageTime=0,barriers=[],freight=false,night=false,waiting=false,thud=0
 const waterColor=0x38899c
@@ -426,7 +583,7 @@ function makeTrack(){
  let key=o.material.uuid+o.castShadow;if(!sets.has(key))sets.set(key,[]);sets.get(key).push(o)}
  for(let list of sets.values()){if(list.length<2)continue;let b=new T.InstancedMesh(cube,list[0].material,list.length);list.forEach((o,i)=>{b.setMatrixAt(i,o.matrixWorld);o.removeFromParent()});b.receiveShadow=true;b.castShadow=list[0].castShadow;track.add(b)}
 }
-function resetRide(){groundY=vertical=pitch=roll=air=falling=thud=0;for(let w of wheels)w.m.position.y=.34}
+function resetRide(){groundY=vertical=pitch=roll=air=falling=thud=0;for(let w of wheels)w.m.position.y=truck?.48:.34}
 function startCourse(){
  stage=courses[index-12];freight=index===17||index===19;waiting=freight;checkpoint=stageTime=0;resetRide();makeTrack()
  if(stage){$('label').textContent='PARKUR  /  '+(index-11)+'  ·  0/2';$('title').textContent=tasks[index][0];if(waiting)destination(0,17,0);toast(stage[3])}
@@ -501,13 +658,13 @@ function driveSound(dt){
  let t=ac.currentTime,v=abs(speed),gas=max(throttle,keys.w||keys.ArrowUp?1:0),k=shift
  if(v>shift*4.2&&shift<3)shift++
  else if(shift>1&&v<(shift-1)*4.2-.9)shift--
- if(k!=shift)shifting=.19
+ if(k!=shift&&!ev)shifting=.19
  shifting=max(0,shifting-dt)
  let target=engine?(van?700:855)+v*(van?510:635)/shift+(shifting?0:gas*(gear=='P'||gear=='N'?3100:760))+sin(t*9)*14:0
- rpm+=(target-rpm)*min(1,dt*7)
- for(let {o,i} of engineMix.motors)o.frequency.setTargetAtTime(max(22,rpm/30)*i,t,.039)
+ if(engine&&ev)target=v*690+gas*370;if(engine&&truck)target=590+v*315/shift+gas*320;rpm+=(target-rpm)*min(1,dt*7)
+ for(let {o,i} of engineMix.motors)o.frequency.setTargetAtTime((ev?(prefs.car==3?142:101)+rpm/17:max(20,rpm/30))*i,t,.039)
  let level=prefs.sound?(prefs.cam==4?.55:1):0
- engineMix.gain.setTargetAtTime(engine?level*(.057+gas*.077+v*.006+(cargo?.018:0))*(shifting?.55:1):0,t,.055)
+ engineMix.gain.setTargetAtTime(engine?level*(ev?min(.22,v*.046+gas*.14):truck?1.36:1)*(.057+gas*.077+v*.006+(cargo?.018:0))*(shifting?.55:1):0,t,.055)
  noiseGain.gain.setTargetAtTime(level*v*(stage&&['bridge','rails'].includes(part(24-z))?.009:.004),t,.06)
  
  if(!cruise&&$('keep').classList.contains('on'))refreshTools()
@@ -541,7 +698,8 @@ function viewport(id,offset,angle){
  const b=$(id).getBoundingClientRect(),X=b.left,Y=innerHeight-b.bottom
  rearCam.aspect=b.width/b.height;rearCam.fov=id=='rear'?68:48;rearCam.updateProjectionMatrix()
  rearCam.position.set(x-sin(yaw)*(id=='rear'?L/2:.18)+cos(yaw)*offset,groundY+(van?1.56:1.16),z+cos(yaw)*(id=='rear'?L/2:.18)+sin(yaw)*offset)
- rearCam.lookAt(rearCam.position.x-3*sin(yaw+angle),groundY+(id=='rear'?0:.78)-sin(pitch)*3,rearCam.position.z+3*cos(yaw+angle))
+ if(rig&&id=='rear'){rearCam.position.set(tail.x-5.14*sin(beta),1.65,tail.z+5.14*cos(beta));rearCam.lookAt(tail.x-8.5*sin(beta),0,tail.z+8.5*cos(beta))}
+ else rearCam.lookAt(rearCam.position.x-3*sin(yaw+angle),groundY+(id=='rear'?0:.78)-sin(pitch)*3,rearCam.position.z+3*cos(yaw+angle))
  r.setRenderTarget(rearMap);r.render(scene,rearCam);r.setRenderTarget(null)
  r.setScissorTest(true);r.setScissor(X,Y,b.width,b.height);r.setViewport(X,Y,b.width,b.height)
  r.render(rearScene,flatCam);r.setScissorTest(false);r.setViewport(0,0,innerWidth,innerHeight)
@@ -565,7 +723,7 @@ const camNames=['Takip','Kuş bakışı · 360°','Geri görüş','Ön tampon','
 function cameraNext(){prefs.cam=(prefs.cam+1)%camNames.length;centerView();save();toast(camNames[prefs.cam])}
 function centerView(){zoom=1;orbit=0}
 function viewList(){menu('Kamera','',camNames.map((n,i)=>[n,'prefs.cam='+i+';centerView();save();resume()']).concat([['Geri','pause()']]))}
-function courseList(){menu('Parkurlar · v0.2','<p>İki kontrol noktası, ardından park. Düşersen son geçişten devam edersin.</p>',[['Liman görevleri','missions()'],['Geri','pause()'],...courses.map(([s],i)=>[(i+1)+' · '+s+(prefs.best[i+12]!=null?' ✓ '+prefs.best[i+12]:''),'start('+(12+i)+')'])])}
+function courseList(){menu('Parkurlar · v0.3','<p>İki kontrol noktası, ardından park. Düşersen son geçişten devam edersin.</p>',[['Liman görevleri','missions()'],['Geri','pause()'],...courses.map(([s],i)=>[(i+1)+' · '+s+(prefs.best[i+12]!=null?' ✓ '+prefs.best[i+12]:''),'start('+(12+i)+')'])])}
 function configDrive(){menu('Kontroller','<p>Pedalı basılı tutup yukarı kaydırarak gücü artır. Direksiyon açısı ön tekerleklerin yönünü gösterir.</p>',[['Geri','pause()'],['Yerleşimi düzenle','arrange()'],...['Hassasiyet','Dönüş hızı','Tuş boyutu','Saydamlık'].map((s,i)=>[s+' · %'+round(100*(prefs[['sens','rate','size','opacity'][i]]||1)),'cycle('+i+')']),['Dar alan kamerası · '+(prefs.tight?'Açık':'Kapalı'),'prefs.tight=!prefs.tight;save();configDrive()'],['Sıfırla','prefs.pos={};prefs.size=prefs.opacity=prefs.rate=prefs.sens=1;save();layout();configDrive()']])}
 function cycle(i){let k=['sens','rate','size','opacity'][i],a=[[.65,.8,1,1.25,1.55],[.7,1,1.35,1.7],[.78,.9,1,1.12],[.5,.72,.85,1]][i];prefs[k]=a[(a.indexOf(prefs[k])+1)%a.length];save();layout();configDrive()}
 let moving
@@ -584,19 +742,19 @@ function reposition(){for(let id of movable){
  else{s.top='';s.bottom='';if(id=='aux')s.left=s.right=''}
 }}
 function render(){
-car.position.set(x,groundY,z);car.rotation.set(pitch,-yaw,roll,'YXZ');lightCar()
- $('angleBar').textContent=(signal&&performance.now()%1000<500?(signal==-1?'◀ ':signal==1?'▶ ':'◀ ▶ '):'')+(engine?(steer<-.02?'↖ ':steer>.02?'↗ ':'↑ ')+round(abs(steer)*(van?31.8:33.8))+'°':'Motor kapalı')+(cruise?' · SABİT':'')+(hand?' · EL FRENİ':'')
- for(let w of wheels)if(w.z<0)w.m.rotation.y=-steer*(van?.555:.59)
-$('wheel').style.transform='rotate('+steer*prefs.turn/2+'deg)';$('v').textContent=round(abs(speed)*3.6)
+drawTrailer();car.position.set(x,groundY,z);car.rotation.set(pitch,-yaw,roll,'YXZ');lightCar()
+ $('angleBar').textContent=(signal&&performance.now()%1000<500?(signal==-1?'◀ ':signal==1?'▶ ':'◀ ▶ '):'')+(engine?(steer<-.02?'↖ ':steer>.02?'↗ ':'↑ ')+round(abs(steer)*(lock*180/PI))+'°':'Motor kapalı')+(cruise?' · SABİT':'')+(hand?' · EL FRENİ':'')
+ for(let w of wheels)if(w.z<0)w.m.rotation.y=-steer*lock
+$('rim').style.transform='rotate('+steer*prefs.turn/2+'deg)';$('v').textContent=round(abs(speed)*3.6)
 let mode=prefs.cam
-let a=yaw+orbit,f=sin(a),k=-cos(a),h=van?1.2:0
+let a=yaw+orbit,f=sin(a),k=-cos(a),h=truck?3.25:van?1.2:0
 let tight=prefs.tight&&nearest<.65&&mode==0&&gear!='R'
  car.visible=mode!=3&&mode!=2&&mode!=4
 if(mode==4||mode==7||mode==5||mode==6){
  let front=mode!==6,right=mode===6?1:-1,wheelCam=mode===5||mode===6
  let dx=wheelCam?right*(W/2+.36):mode===4?-.31:0,dz=wheelCam?(front?B/2-.85:-B/2+.85):mode===7?1.41:.4
  let look=front?1:-1
- camera.position.set(x+cos(yaw)*dx+sin(yaw)*dz,groundY+(wheelCam?.94:mode==4?(van?1.78:1.29):1.18)+sin(pitch)*dz,z+sin(yaw)*dx-cos(yaw)*dz)
+ camera.position.set(x+cos(yaw)*dx+sin(yaw)*dz,groundY+(wheelCam?.94:truck?2.81:mode==4?(van?1.78:1.29):1.18)+sin(pitch)*dz,z+sin(yaw)*dx-cos(yaw)*dz)
  camera.lookAt(camera.position.x+f*look*(wheelCam?1.65:8),groundY+(wheelCam?0:.4)+sin(pitch)*look*(wheelCam?1.65:8),camera.position.z+k*look*(wheelCam?1.65:8))
  }else if(mode==1||tight){camera.position.set(x-f*.02,16*zoom,z-k*.02);camera.lookAt(x,0,z)}
 else if(mode==2||mode==3){let s=mode==2?-1:1;camera.position.set(x+sin(yaw)*s*L/2,1.36+h*.48,z-cos(yaw)*s*L/2);camera.lookAt(camera.position.x+s*f*6,.04,camera.position.z+s*k*6)}
@@ -604,18 +762,27 @@ else{let d=(7.3+h)*zoom;for(let o of obs){for(let b=2.8;b<d;b+=.45)if(abs(x-f*b-
 camera.position.set(x-f*d,(4.15+h)*zoom,z-k*d);camera.lookAt(x+f*2.25,.45,z+k*2.25)}
 if(mode<4)camera.position.y+=groundY
  if(mode==0&&!tight&&stage){camera.position.y=max(camera.position.y,roadY(24-camera.position.z,camera.position.x)+2.3);camera.lookAt(x+f*2.25,groundY+.45+pitch*1.7,z+k*2.25)}
+ if(rig){
+ let mx=(x+tail.x)/2,mz=(z+tail.z)/2
+ if(mode===0||mode===1){let d=mode===1?.05:min(14*zoom,k<0?(23.1+mz)/(-k):100);camera.position.set(mx-f*d,(mode===1?23:16)*zoom,mz-k*d);camera.lookAt(mx,.68,mz)}
+ if(mode===2){camera.position.set(tail.x-5.18*sin(beta),2,tail.z+5.18*cos(beta));camera.lookAt(tail.x-10*sin(beta),.14,tail.z+10*cos(beta))}
+ }
  guide.visible=gear=='R'&&prefs.assist
-if(guide.visible){let p=x-B/2*sin(yaw),q=z+B/2*cos(yaw),u=yaw;for(let i=0;i<16;i++){u-=.33*Math.tan(steer*.59)/B;p-=.33*sin(u);q+=.33*cos(u);for(let j of [0,1]){let b=dots[i*2+j],off=(j-.5)*W;b.position.set(p+off*cos(u)-(L-B)/2*sin(u),.08,q+off*sin(u)+(L-B)/2*cos(u));b.position.y+=roadY(24-b.position.z,b.position.x);b.rotation.y=-u}}}
-r.render(scene,camera);rearView()}
+if(guide.visible&&!rig){let p=x-B/2*sin(yaw),q=z+B/2*cos(yaw),u=yaw;for(let i=0;i<16;i++){u-=.33*Math.tan(steer*lock)/B;p-=.33*sin(u);q+=.33*cos(u);for(let j of [0,1]){let b=dots[i*2+j],off=(j-.5)*W;b.position.set(p+off*cos(u)-(L-B)/2*sin(u),.08,q+off*sin(u)+(L-B)/2*cos(u));b.position.y+=roadY(24-b.position.z,b.position.x);b.rotation.y=-u}}}
+if(guide.visible&&rig){
+ let u=yaw,b=beta,p=x-B/2*sin(u),q=z+B/2*cos(u)
+ for(let i=0;i<16;i++){b-=.33*sin(u-b)/6.45;u-=.33*Math.tan(steer*lock)/B;p-=.33*sin(u);q+=.33*cos(u)
+ for(let j of [0,1]){let dot=dots[i*2+j],off=(j-.5)*2.5;dot.position.set(p+off*cos(b)-8.85*sin(b),.08,q+off*sin(b)+8.85*cos(b));dot.rotation.y=-b}}
+ }
+ r.render(scene,camera);rearView()}
 function resetInput(){quiet();keys={};held=false;throttle=braking=0;for(let id of ['brake','gas'])$(id).classList.remove('on')}
-function menu(title,content,buttons){$('more').hidden=true;paused=true;resetInput();$('modal').hidden=false;$('panel').innerHTML='<small>CARGO & PARK　 /　'+prefs.coins+' ₺</small><h1>'+title+'</h1>'+content+'<section>'+buttons.map(([s,fn],i)=>'<button class="'+(i?'':'primary')+'" onclick="'+fn+'">'+s+'</button>').join('')+'</section>';$('panel').scrollTop=0}
+function menu(title,content,buttons){$('more').hidden=true;paused=true;resetInput();$('modal').hidden=false;$('panel').innerHTML='<small>CARGO & PARK　 /　'+prefs.coins+' ₺</small><h1>'+title+'</h1>'+content+'<section>'+buttons.map(([s,fn],i)=>'<button class="'+((title.startsWith('Garaj ·')?!s.endsWith('✓'):i)?'':'primary')+'" onclick="'+fn+'">'+s+'</button>').join('')+'</section>';$('panel').scrollTop=0}
 function resume(){paused=false;$('modal').hidden=true;resetInput()}
 function rescue(){if(stage){restoreGate();resume();return}
 let i=driveLog.length-1;while(i>0&&hypot(driveLog[i][0]-x,driveLog[i][1]-z)<3)i--
-if(i>0){[x,z,yaw]=driveLog[i]}else{x=tasks[index][4];z=tasks[index][5];yaw=tasks[index][6]*PI/180}speed=steer=orbit=0;setGear('P');hits++;resume();toast('Araç kurtarıldı · P vitesi')}
-function pause(){if(done){playback=null;return summary()}menu('Mola','<p>'+tasks[index][0]+'　·　'+round(elapsed)+' saniye　·　'+hits+' temas</p>',[['Devam et','resume()'],['Görevler','missions()'],['⚑ Parkurlar','courseList()'],['Kamera','viewList()'],['Kontroller','configDrive()'],['Garaj','garage()'],['Ayarlar','options()'],['Yeniden başlat','start(index)'],['Nasıl oynanır?','help()'],['Aracı kurtar','rescue()'],['Tam ekran','full()']])}
-function missions(){menu('Görev seç','',[['Geri','pause()'],['⚑ Parkurlar','courseList()'],['Serbest sürüş','start(11)'],...tasks.slice(0,11).map(([s],i)=>[(i<10?i+1+'. ':'')+s+(i in prefs.best?' ✓ '+prefs.best[i]:''),'start('+i+')'])])}
-function garage(){menu('Garaj','<p>Seçili araç · '+(prefs.car?'Atlas Van · 5,25 m':'Poyraz GT · 4,18 m')+'<br>Araç seçimi görevi yeniden başlatır. Teslimatta panelvan kullanılır.</p>',[['Poyraz GT','prefs.car=0;start(index==10||freight?0:index)'],['Atlas Van','prefs.car=1;start(index)'],['Renk değiştir','colorChange()'],[prefs.upgrade?'Fren yükseltildi ✓':'Spor fren · 450 ₺','upgrade()'],['Geri','pause()']])}
+if(i>0){[x,z,yaw,,,,,,beta]=driveLog[i]}else{beta=tasks[index][6]*PI/180;x=tasks[index][4];z=tasks[index][5];yaw=tasks[index][6]*PI/180}speed=steer=orbit=0;setGear('P');hits++;resume();toast('Araç kurtarıldı · P vitesi')}
+function pause(){if(done){playback=null;return summary()}menu('Mola','<p>'+tasks[index][0]+'　·　'+round(elapsed)+' saniye　·　'+hits+' temas</p>',[['Devam et','resume()'],['Görevler','missions()'],['⚑ Parkurlar','courseList()'],['Kamera','viewList()'],['Kontroller','configDrive()'],['Garaj · '+fleet[prefs.car][0],'garage()'],['Ayarlar','options()'],['Yeniden başlat','start(index)'],['Nasıl oynanır?','help()'],['Aracı kurtar','rescue()'],['Tam ekran','full()']])}
+function missions(){menu('Görev seç','',[['Geri','pause()'],['⚑ Parkurlar','courseList()'],['Serbest sürüş','start(11)'],['Dorse parkı','pick(prefs.car>=5?prefs.car:5)'],...tasks.slice(0,11).map(([s],i)=>[(i<10?i+1+'. ':'')+s+(i in prefs.best?' ✓ '+prefs.best[i]:''),'start('+i+')'])])}
 function colorChange(){prefs.paint=(prefs.paint+1)%4;save();vehicle();loadBox.visible=cargo;render();pause();if(!done)resume()}
 function upgrade(){if(!prefs.upgrade&&prefs.coins>=450){prefs.coins-=450;prefs.upgrade=1;save();garage()}else if(!prefs.upgrade)$('panel').querySelector('p').textContent='450 ₺ için birkaç görev tamamla.'}
 function options(){menu('Ayarlar','',[['Geri','pause()'],['Kontroller','configDrive()'],['Direksiyon · '+prefs.turn+'°','change(0)'],...['Sürüş desteği','Geri görüş penceresi','Ses','Yüksek çözünürlük','Otomatik merkezleme','Solak düzeni'].map((s,i)=>[s+' · '+(prefs[['assist','auto','sound','quality','center','left'][i]]?'Açık':'Kapalı'),'change('+(i+1)+')'])])}
@@ -624,11 +791,11 @@ function change(i){let k=['','assist','auto','sound','quality','center','left'][
 function help(){menu('Nasıl oynanır?','<p>Direksiyonu çevir. Parkurlar düğmesiyle yeni rotaları aç. Sürüş menüsünde kontak, far, sinyal ve hız sabitleme var. Sağda gaza kısa dokun veya basılı tutup yukarı kaydır. Frene basıp durduğunda vitesi değiştir.</p><p>D ileri · R geri · N boş · P park<br>Aracın burnunu hedefteki okla aynı yöne getir. Alan yeşil olduğunda dur ve P’ye al. Görev başlığına dokunarak bölüm seçebilirsin.</p><p>Kokpit ve tekerlek kameraları için Mola → Kamera. ◎ ile görüşü ortala. Kamerayı sürükle, iki parmakla yakınlaştır. Bilgisayarda oklar, boşluk (fren), 1–4 (P/R/N/D), C (kamera) ve Esc (menü).</p>',[['Sürüşe dön','resume()'],['Geri','pause()']])}
 function full(){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>toast('Tam ekran desteklenmiyor'));else toast('Tam ekran için Scriptable sürümünü aç');resume()}
 
-for(let [label,path,fn] of [['Kamera','M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',cameraNext],['Tam ekran','M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',full],['Duraklat','M8 5v14m8-14v14',pause]]){let b=document.createElement('button');b.title=label;b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+path+'" fill="none" stroke="currentColor" stroke-width="'+(fn==pause?4:2)+'" stroke-linecap="round" stroke-linejoin="round"/></svg>';b.onclick=fn;$('top').append(b)}
+for(let [label,path,fn] of [['Garaj','M2 20V8L12 3L22 8V20H18V11H6V20Z M7 15H17 M7 19H17',garage],['Kamera','M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',cameraNext],['Tam ekran','M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',full],['Duraklat','M8 5v14m8-14v14',pause]]){let b=document.createElement('button');b.title=label;b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+path+'" fill="none" stroke="currentColor" stroke-width="'+(fn==pause?4:2)+'" stroke-linecap="round" stroke-linejoin="round"/></svg>';b.onclick=fn;$('top').append(b)}
 function control(id,down,move,up){let b=$(id),pid;b.onpointerdown=e=>{if(pid!=null)return;pid=e.pointerId;b.setPointerCapture(pid);down(e)};b.onpointermove=e=>{if(pid===e.pointerId)move(e)};b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>{if(pid===e.pointerId){pid=null;up()}}}
 let turnAngle
-function angle(e){let b=$('wheel').getBoundingClientRect();return Math.atan2(e.clientY-b.top-b.height/2,e.clientX-b.left-b.width/2)}
-control('wheel',e=>{held=true;turnAngle=angle(e)},e=>{let a=angle(e),d=a-turnAngle;steer=clamp(steer+Math.atan2(sin(d),cos(d))*360/PI/prefs.turn*(prefs.sens||1),-1,1);turnAngle=a},()=>held=false)
+function angle(e){let b=$('wheel').getBoundingClientRect();let dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2;return hypot(dx,dy)<b.width*.1?null:Math.atan2(dy,dx)}
+control('wheel',e=>{held=true;turnAngle=angle(e)},e=>{let a=angle(e);if(a==null||turnAngle==null){turnAngle=a;return}let d=a-turnAngle;steer=clamp(steer+Math.atan2(sin(d),cos(d))*360/PI/prefs.turn*(prefs.sens||1),-1,1);turnAngle=a},()=>held=false)
 for(let id of ['gas','brake']){let sy;function pedal(n){if(id=='gas')throttle=n;else braking=n;$(id).classList.toggle('on',n>0)}control(id,e=>{sy=e.clientY;pedal(id=='gas'?.52:1)},e=>pedal(clamp((id=='gas'?.52:1)+(sy-e.clientY)/100,.12,1)),()=>pedal(0))}
 let touches=new Map(),gap=()=>{let [a,b]=touches.values();return hypot(a.x-b.x,a.y-b.y)}
 $('view').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);touches.set(e.pointerId,e)}
@@ -642,9 +809,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){quiet();if
 document.addEventListener('touchend',()=>{try{if(ac?.state!='running')ac?.resume()}catch{}})
 let last=0
 function frame(t){requestAnimationFrame(frame);if(r.fallback&&t-last<40)return;let dt=min(.08,(t-last)/1000);last=t;if(innerWidth<innerHeight){resetInput();return}if(paused)return;driveSound(dt)
-if(playback!=null){playback+=dt*20;if(playback>=driveLog.length){playback=null;return summary()}[x,z,yaw,steer,speed,groundY,pitch,roll]=driveLog[Math.floor(playback)]}
+if(playback!=null){playback+=dt*20;if(playback>=driveLog.length){playback=null;return summary()}[x,z,yaw,steer,speed,groundY,pitch,roll,beta]=driveLog[Math.floor(playback)]}
 else{while(dt>0){update(min(dt,.016));dt-=.016}evaluate()}render()}
-layout();start(0);requestAnimationFrame(frame)
+layout();start(prefs.car>=5?(prefs.trailer===3?11:20):0);requestAnimationFrame(frame)
 </script><!--
 The MIT License
 
