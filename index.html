@@ -111,7 +111,7 @@ function displayRenderer(){
  for(let u of poly){point.copy(u).applyMatrix4(cameraIn.projectionMatrix);xy.push((1+point.x)*w*.5,(1-point.y)*h*.5)}
  let road=m.parent===track&&geo!==cube&&geo.attributes.position.count>100
  let d=(depth[a]+depth[b]+depth[c])/3
- if(!stage&&geo===cube&&abs(mat.elements[13])<.095&&abs(mat.elements[5])<.12)d+=120;else if(m.material===materials[waterColor])d+=500
+ if(!stage&&geo===cube&&abs(mat.elements[13])<.095&&abs(mat.elements[5])<.12)d+=2.3;else if(m.material===materials[waterColor])d+=500
  else if(road)d+=.05
  else if(geo===cube&&m.scale.y<.07)d+=.01
  if(m.material.map&&!isGround&&geo.type=='PlaneGeometry'&&j===0){
@@ -242,7 +242,7 @@ for(let j=-30;j<=30;j+=10){
 let x=side*32; cyl(world,steel,x,4,j,.09,8);box(world,ink,x-side*.66,8,j,1.5,.15,.35)
 let u=x+side*5;cyl(world,0x75543b,u,2,j,.37,4);for(let k=0;k<3;k++)mesh(world,new T.IcosahedronGeometry(2.4),[0x44775b,0x739c55,0x568b55][k],u+rand()*2,4+k,j+rand(),1,1.5,1)
 }}
-for(let j=0;j<55;j++){let a=j*2.4,x=sin(a)*86,z=cos(a)*86,h=5+rand()*18;mesh(world,new T.ConeGeometry(19,h+17,7),0x82a1b2,x,0,z);box(world,0x91a7b5,x*.71,h/2,z*.71,6,h,7)}
+for(let j=0;j<55;j++){let a=j*2.4,x=sin(a)*86,z=cos(a)*86,h=5+rand()*18;mesh(world,new T.ConeGeometry(19,h+17,7),0x82a1b2,x,r.fallback?(h+17)*.5:0,z);box(world,0x91a7b5,x*.71,h/2,z*.71,6,h,7)}
 for(let j=-1;j<=1;j++){
 let x=j*18;wall(x,-28,17.96,7,8,steel)
 for(let i=-8.8;i<9;i+=.37)box(world,0x406479,x+i,4,-24.44,.07,8,.12)
@@ -993,7 +993,7 @@ const camNames=['Takip','Kuş bakışı · 360°','Geri görüş','Ön tampon','
 function cameraNext(){prefs.cam=(prefs.cam+1)%camNames.length;centerView();save();toast(camNames[prefs.cam])}
 function centerView(){zoom=1;orbit=0}
 function viewList(){menu('Kamera','',camNames.map((n,i)=>[n,'prefs.cam='+i+';centerView();save();resume()']).concat([['Geri','pause()']]))}
-function courseList(){menu('Parkurlar · v0.4.1','<p>İki kontrol noktası, ardından park. Düşersen son geçişten devam edersin.</p>',[['Liman görevleri','missions()'],['Geri','pause()'],...courses.map(([s],i)=>[(i+1)+' · '+s+(prefs.best[i+12]!=null?' ✓ '+prefs.best[i+12]:''),'start('+(12+i)+')'])])}
+function courseList(){menu('Parkurlar · v0.4.2','<p>İki kontrol noktası, ardından park. Düşersen son geçişten devam edersin.</p>',[['Liman görevleri','missions()'],['Geri','pause()'],...courses.map(([s],i)=>[(i+1)+' · '+s+(prefs.best[i+12]!=null?' ✓ '+prefs.best[i+12]:''),'start('+(12+i)+')'])])}
 function configDrive(){menu('Kontroller','<p>Pedalı basılı tutup yukarı kaydırarak gücü artır. Direksiyon açısı ön tekerleklerin yönünü gösterir.</p>',[['Geri','pause()'],['Yerleşimi düzenle','arrange()'],...['Hassasiyet','Dönüş hızı','Tuş boyutu','Saydamlık'].map((s,i)=>[s+' · %'+round(100*(prefs[['sens','rate','size','opacity'][i]]||1)),'cycle('+i+')']),['Dar alan kamerası · '+(prefs.tight?'Açık':'Kapalı'),'prefs.tight=!prefs.tight;save();configDrive()'],['Sıfırla','prefs.pos={};prefs.size=prefs.opacity=prefs.rate=prefs.sens=1;save();layout();configDrive()']])}
 function cycle(i){let k=['sens','rate','size','opacity'][i],a=[[.65,.8,1,1.25,1.55],[.7,1,1.35,1.7],[.78,.9,1,1.12],[.5,.72,.85,1]][i];prefs[k]=a[(a.indexOf(prefs[k])+1)%a.length];save();layout();configDrive()}
 let moving
