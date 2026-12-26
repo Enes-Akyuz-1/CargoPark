@@ -111,7 +111,7 @@ function displayRenderer(){
  for(let u of poly){point.copy(u).applyMatrix4(cameraIn.projectionMatrix);xy.push((1+point.x)*w*.5,(1-point.y)*h*.5)}
  let road=m.parent===track&&geo!==cube&&geo.attributes.position.count>100
  let d=(depth[a]+depth[b]+depth[c])/3
- if(m.material===materials[waterColor])d+=500
+ if(!stage&&geo===cube&&abs(mat.elements[13])<.095&&abs(mat.elements[5])<.12)d+=120;else if(m.material===materials[waterColor])d+=500
  else if(road)d+=.05
  else if(geo===cube&&m.scale.y<.07)d+=.01
  if(m.material.map&&!isGround&&geo.type=='PlaneGeometry'&&j===0){
@@ -128,10 +128,10 @@ function autoLayer(root,cam,w,h,draw){
  if(d<.18)return
  let radius=root===rig?6:root===car&&truck?5:3.6
  let projected=center.applyMatrix4(cam.projectionMatrix),cx=(1+projected.x)*w*.5,cy=(1-projected.y)*h*.5
- let half=min(max(w,h)*2,h*radius*cam.projectionMatrix.elements[5]/(2*max(.01,d-radius)))
+ let half=min(max(w,h)*2,h*radius*cam.projectionMatrix.elements[5]/(2*max(.01,Math.sqrt(max(0,d*d-radius*radius)))))
  let x0=max(0,Math.floor(cx-half)),x1=min(w,Math.ceil(cx+half)),y0=max(0,Math.floor(cy-half)),y1=min(h,Math.ceil(cy+half))
  if(x1<=x0||y1<=y0)return
- let scale=min(1,(root===car||root===rig?860:350)/max(x1-x0,y1-y0)),W=Math.ceil((x1-x0)*scale),H=Math.ceil((y1-y0)*scale)
+ let scale=min(1.55,(root===car||root===rig?1480:480)/max(x1-x0,y1-y0)),W=Math.ceil((x1-x0)*scale),H=Math.ceil((y1-y0)*scale)
  let layer=softLayers.get(root)
  if(!layer){let c=document.createElement('canvas');layer={c,g:c.getContext('2d')};softLayers.set(root,layer)}
  let {c,g}=layer
@@ -179,7 +179,7 @@ function autoLayer(root,cam,w,h,draw){
  if(root===rig||root===car&&!rig)root.traverseVisible(m=>{
  if(!m.isMesh||!m.material.map||m.geometry.type!=='PlaneGeometry')return
  let centers=new V().setFromMatrixPosition(m.matrixWorld),view=cam.position.clone().sub(centers).normalize()
- if(view.dot(new V(0,0,1).transformDirection(m.matrixWorld))<.8)return
+ if(view.dot(new V(0,0,1).transformDirection(m.matrixWorld))<.56)return
  let points=[0,1,2].map(i=>new V().fromBufferAttribute(m.geometry.attributes.position,i).applyMatrix4(m.matrixWorld).applyMatrix4(vp))
  let [a,b,k]=points,pw=(b.x-a.x)*w/2,ph=(a.y-k.y)*h/2
  if(pw>8&&ph>1&&pw<.42*w)draw.push([d*.76-.02,(1+a.x)*w/2,(1-a.y)*h/2,pw,m.material.map.image,ph])
@@ -431,7 +431,7 @@ function skin4(p,c,n,m,fn){
  pts.push(...fn(i/n,j/m));let a=j*(n+1)+i
  if(i&&j)idx.push(a-n-2,a-n-1,a,a,a-1,a-n-2)}
  let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setIndex(idx);geo.computeVertexNormals()
- let o=mesh(p,geo,c,0,0,0);o.userData.sheet=true;return o
+ let o=mesh(p,geo,c,0,0,0);o.material.side=T.DoubleSide;o.userData.sheet=true;return o
 }
 function profile4(points,t){
  let j=1;while(j<points.length-1&&points[j][0]<t)j++
@@ -993,7 +993,7 @@ const camNames=['Takip','Kuş bakışı · 360°','Geri görüş','Ön tampon','
 function cameraNext(){prefs.cam=(prefs.cam+1)%camNames.length;centerView();save();toast(camNames[prefs.cam])}
 function centerView(){zoom=1;orbit=0}
 function viewList(){menu('Kamera','',camNames.map((n,i)=>[n,'prefs.cam='+i+';centerView();save();resume()']).concat([['Geri','pause()']]))}
-function courseList(){menu('Parkurlar · v0.4','<p>İki kontrol noktası, ardından park. Düşersen son geçişten devam edersin.</p>',[['Liman görevleri','missions()'],['Geri','pause()'],...courses.map(([s],i)=>[(i+1)+' · '+s+(prefs.best[i+12]!=null?' ✓ '+prefs.best[i+12]:''),'start('+(12+i)+')'])])}
+function courseList(){menu('Parkurlar · v0.4.1','<p>İki kontrol noktası, ardından park. Düşersen son geçişten devam edersin.</p>',[['Liman görevleri','missions()'],['Geri','pause()'],...courses.map(([s],i)=>[(i+1)+' · '+s+(prefs.best[i+12]!=null?' ✓ '+prefs.best[i+12]:''),'start('+(12+i)+')'])])}
 function configDrive(){menu('Kontroller','<p>Pedalı basılı tutup yukarı kaydırarak gücü artır. Direksiyon açısı ön tekerleklerin yönünü gösterir.</p>',[['Geri','pause()'],['Yerleşimi düzenle','arrange()'],...['Hassasiyet','Dönüş hızı','Tuş boyutu','Saydamlık'].map((s,i)=>[s+' · %'+round(100*(prefs[['sens','rate','size','opacity'][i]]||1)),'cycle('+i+')']),['Dar alan kamerası · '+(prefs.tight?'Açık':'Kapalı'),'prefs.tight=!prefs.tight;save();configDrive()'],['Sıfırla','prefs.pos={};prefs.size=prefs.opacity=prefs.rate=prefs.sens=1;save();layout();configDrive()']])}
 function cycle(i){let k=['sens','rate','size','opacity'][i],a=[[.65,.8,1,1.25,1.55],[.7,1,1.35,1.7],[.78,.9,1,1.12],[.5,.72,.85,1]][i];prefs[k]=a[(a.indexOf(prefs[k])+1)%a.length];save();layout();configDrive()}
 let moving
