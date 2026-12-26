@@ -216,7 +216,7 @@ const fleet=[
  ['Peterbilt 362',0xe78d21,2.5,6.5,4.2,.67,1.58]
 ]
 if(!prefs.fleet3){prefs.fleet3=true;if(!prefs.car)prefs.car=2}
-let detached=false,truck,ev,lock,accel,rig,beta=0,tail,doors,legs,axles,openAngle=0
+let unloading=false,detached=false,truck,ev,lock,accel,rig,beta=0,tail,doors,legs,axles,openAngle=0
 const loads=['Kapalı dorse','Tomruk','Alçak platform','Dorsesiz']
 prefs.trailer??=0
 const silver=0xbcc8ce,rubber=0x11171c
@@ -284,8 +284,8 @@ function trailerPose(X,Z,A,b){
  return {x:X-B/2*sin(A)-3.85*sin(b),z:Z+B/2*cos(A)+3.85*cos(b),a:b}
 }
 function drawTrailer(){
- if(!rig||detached)return
- tail=trailerPose(x,z,yaw,beta);rig.position.set(tail.x,0,tail.z);rig.rotation.y=-beta
+ if(!rig)return
+ if(!detached)tail=trailerPose(x,z,yaw,beta);rig.position.set(tail.x,0,tail.z);rig.rotation.y=-beta
  doors.forEach((d,i)=>d.rotation.y=(i?1:-1)*openAngle*1.56)
  legs.forEach(l=>{l.scale.y=.45+.64*openAngle;l.position.y=1.095-l.scale.y/2})
 }
@@ -449,10 +449,10 @@ if(stage&&checkpoint<84&&!waiting&&nearest>1.65){let s=24-z;info='⚑ '+max(0,ro
 if(index==11||!fit||gear!='P'||done||falling||(stage&&!waiting&&checkpoint<84))return
 if(index==20){
  let b=$('act');b.hidden=false;b.textContent='Dorseyi bırak'
- b.onclick=()=>{b.hidden=true;paused=true;resetInput();let t=performance.now()
+ b.onclick=()=>{if(paused||done)return;b.hidden=true;unloading=true;$('hud').inert=true;paused=true;resetInput();let t=performance.now()
  let initialX=x,initialZ=z,currentRig=rig
  function drop(now){
- if(currentRig!==rig||!paused)return
+ if(currentRig!==rig||!paused||done)return
  openAngle=clamp((now-t)/850,0,1)
  let advance=clamp((now-t-850)/1000,0,1)
  if(advance>0){
@@ -462,7 +462,7 @@ if(index==20){
  x=initialX+dist*sin(yaw);z=initialZ-dist*cos(yaw)
  }
  }
- render();if(advance<1)requestAnimationFrame(drop);else finish(m,n,angle)}
+ render();if(advance<1)requestAnimationFrame(drop);else{unloading=false;$('hud').inert=false;finish(m,n,angle)}}
  requestAnimationFrame(drop)};return}
 if(index==10||freight){let b=$('act');b.hidden=false;b.textContent=cargo?'Yükü indir':'Yükü al';b.onclick=()=>{if(cargo)finish(m,n,angle);else{cargo=true;loadBox.visible=true;if(stage){waiting=false;destination(0,-70,0)}else destination(0,25,180);$('title').textContent='Yükü teslim et';toast(stage?'Yük sabitlendi · D ile ilerle':'Yüklendi · Geri çık ve güneye ilerle');tone(600,.24);b.hidden=true}}}
 else finish(m,n,angle)}
@@ -802,7 +802,7 @@ $('view').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);touches.set(
 $('view').onpointermove=e=>{if(!touches.has(e.pointerId))return;let b=touches.get(e.pointerId),d=touches.size==2?gap():0;touches.set(e.pointerId,e);if(d)zoom=clamp(zoom*d/max(1,gap()),.72,1.65);else orbit-=(e.x-b.x)*.009}
 $('view').onlostpointercapture=e=>touches.delete(e.pointerId)
 onwheel=e=>{if(!paused)zoom=clamp(zoom+e.deltaY*.001,.72,1.65)}
-onkeydown=e=>{try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume();soundInit()}catch{}if(customizing)return;let k=e.key;if(k=='Escape')return paused&&!done?resume():pause();if(paused)return;keys[k]=1;if('1234'.includes(k))setGear('PRND'[+k-1]);if(k=='c'&&!e.repeat)cameraNext()}
+onkeydown=e=>{if(unloading)return;try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume();soundInit()}catch{}if(customizing)return;let k=e.key;if(k=='Escape')return paused&&!done?resume():pause();if(paused)return;keys[k]=1;if('1234'.includes(k))setGear('PRND'[+k-1]);if(k=='c'&&!e.repeat)cameraNext()}
 onkeyup=e=>keys[e.key]=0;onblur=()=>{if(!paused)pause()}
 document.addEventListener('pointerdown',()=>{try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume();soundInit()}catch{}},true)
 document.addEventListener('visibilitychange',()=>{if(document.hidden){quiet();if(!paused)pause()}})
