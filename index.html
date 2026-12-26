@@ -66,7 +66,90 @@ const $=id=>document.getElementById(id),T=THREE,{sin,cos,PI,abs,min,max,round,hy
 let prefs={car:0,coins:0,best:{},cam:0,sound:true,assist:true,auto:true,turn:540,quality:1,paint:0,upgrade:0,center:true,left:false}
 try{Object.assign(prefs,window.cpInitial||JSON.parse(localStorage.cp3||'{}'))}catch{}
 const save=()=>{try{localStorage.cp3=JSON.stringify(prefs)}catch{}window.cpSave=JSON.stringify(prefs)}
-const scene=new T.Scene,camera=new T.PerspectiveCamera(54,1,.06,240),r=new T.WebGLRenderer({canvas:$('view'),antialias:true})
+const scene=new T.Scene,camera=new T.PerspectiveCamera(54,1,.06,240),r=displayRenderer()
+function displayRenderer(){
+ let canvas=$('view'),opts={antialias:true}
+ let gl=canvas.getContext('webgl2',opts)||canvas.getContext('webgl',opts)
+ if(gl)return new T.WebGLRenderer({canvas,context:gl,antialias:true})
+ let ctx=canvas.getContext('2d'),aux=document.createElement('canvas'),target=null,rect
+ aux.width=384;aux.height=192
+ let vp=new T.Matrix4(),mv=new T.Matrix4(),combined=new T.Matrix4(),local=new T.Matrix4(),inst=new T.Matrix4(),point=new T.Vector3(),p=new T.Vector3(),q=new T.Vector3(),n=new T.Vector3(),base=new T.Color(),light=new T.Vector3(-.4,.8,.38),bounds=new T.Sphere(),frustum=new T.Frustum()
+ function model(m,mat,w,h,draw){
+ let geo=m.geometry
+ if(!geo?.attributes.position)return
+ if(!geo.boundingSphere)geo.computeBoundingSphere()
+ bounds.copy(geo.boundingSphere).applyMatrix4(mat)
+ if(!frustum.intersectsSphere(bounds))return
+ let center=point.copy(bounds.center).applyMatrix4(mv)
+ if(-center.z>98+bounds.radius||bounds.radius*h<1.5*(-center.z))return
+ if(m.isSprite){
+ if(center.z<-.2){let size=h*2/-center.z;point.copy(bounds.center).applyMatrix4(vp);draw.push([-center.z,(1+point.x)*w/2,(1-point.y)*h/2,size,m.material.map.image])}return
+ }
+ let indices=geo.index?.array,verts=geo.attributes.position,coords=[],depth=[]
+ combined.multiplyMatrices(mv,mat)
+ let isGround=m.material.map===asphalt,alpha=m.material.opacity
+ for(let j=0;j<verts.count;j++){let v=new T.Vector3().fromBufferAttribute(verts,j).applyMatrix4(combined);coords.push(v);depth.push(-v.z)}
+ for(let j=0;j<(indices?.length||verts.count);j+=3){
+ let a=indices?indices[j]:j,b=indices?indices[j+1]:j+1,c=indices?indices[j+2]:j+2
+ let A=coords[a],B=coords[b],C=coords[c]
+ if(max(depth[a],depth[b],depth[c])<.08)continue
+ n.crossVectors(p.subVectors(B,A),q.subVectors(C,A))
+ if(n.dot(A)>=0)continue
+ n.transformDirection(cameraIn.matrixWorld)
+ let lum=.53+.62*max(0,n.dot(light))
+ if(night)lum*=headlights?.81:.5
+ if(m.material.isMeshBasicMaterial)lum=1
+ let color=base.copy(m.material.color).multiplyScalar(lum).getStyle()
+ let poly=[A,B,C]
+ if(min(depth[a],depth[b],depth[c])<.08){
+ let clipped=[]
+ for(let k=0;k<3;k++){let u=poly[k],v=poly[(k+1)%3];if(u.z<-.08)clipped.push(u);if((u.z<-.08)!=(v.z<-.08))clipped.push(u.clone().lerp(v,(-.08-u.z)/(v.z-u.z)))}
+ poly=clipped
+ }
+ if(poly.length<3)continue
+ let xy=[]
+ for(let u of poly){point.copy(u).applyMatrix4(cameraIn.projectionMatrix);xy.push((1+point.x)*w*.5,(1-point.y)*h*.5)}
+ let road=m.parent===track&&geo!==cube&&geo.attributes.position.count>100
+ let d=(depth[a]+depth[b]+depth[c])/3
+ if(m.material===materials[waterColor])d+=500
+ else if(road)d+=.05
+ else if(geo===cube&&m.scale.y<.07)d+=.01
+ if(m.material.map&&!isGround&&geo.type=='PlaneGeometry'&&j===0){
+ let all=coords.map(v=>v.clone().applyMatrix4(cameraIn.projectionMatrix)),x1=(1+all[0].x)*w/2,x2=(1+all[1].x)*w/2,y1=(1-all[0].y)*h/2,y2=(1-all[2].y)*h/2
+ if(x2>x1&&y2>y1&&x2-x1<w)draw.push([d-.1,x1,y1,x2-x1,m.material.map.image,y2-y1])
+ }
+ draw.push([d,color,alpha,xy])
+ }
+ }
+ let cameraIn
+ return {fallback:true,shadowMap:{},setPixelRatio(){},setSize(w,h){canvas.width=w;canvas.height=h},setScissorTest(){},setScissor(){},setViewport(...v){rect=v},setRenderTarget(t){target=t},
+ render(s,cam){
+ if(s===rearScene){let [x,y,w,h]=rect;ctx.save();ctx.translate(x+w,canvas.height-y-h);ctx.scale(-1,1);ctx.drawImage(aux,0,0,w,h);ctx.restore();return}
+ let g=target?aux.getContext('2d'):ctx,w=g.canvas.width,h=g.canvas.height
+ g.fillStyle=night?'#172340':'#94cae7';g.fillRect(0,0,w,h)
+ if(!stage){g.fillStyle='#667078';g.fillRect(0,cam===rearCam?h*.27:h*.13,w,h)}
+ s.updateMatrixWorld();cam.updateMatrixWorld();cameraIn=cam;mv.copy(cam.matrixWorldInverse);vp.multiplyMatrices(cam.projectionMatrix,mv);frustum.setFromProjectionMatrix(vp)
+ let draw=[]
+ s.traverseVisible(m=>{
+ if(!m.isMesh&&!m.isSprite||m.material.map===asphalt)return
+ if(m.isInstancedMesh){for(let j=0;j<m.count;j++){m.getMatrixAt(j,inst);local.multiplyMatrices(m.matrixWorld,inst);if(inst.elements[5]<.8&&inst.elements[5]>.35&&abs(inst.elements[13]+.29)<.01)continue;model(m,local,w,h,draw)}}
+ else model(m,m.matrixWorld,w,h,draw)
+ })
+ if(stage)for(let [a,b] of [[-9,12],[38,52],[78,104]]){
+ for(let i=a;i<b;i++)for(let j=-7;j<7;j+=2){
+ let pts=[]
+ for(let [u,v] of [[j,i],[j+2,i],[j+2,i+1],[j,i+1]]){
+ point.set(u,0,24-v).applyMatrix4(mv);if(point.z>-.08)break
+ point.applyMatrix4(cam.projectionMatrix);pts.push((1+point.x)*w/2,(1-point.y)*h/2)}
+ if(pts.length===8)draw.push([-point.set(j+1,0,24-i-.5).applyMatrix4(mv).z+.42,night?'#394555':'#657381',1,pts])
+ }}
+ draw.sort((a,b)=>b[0]-a[0]);g.lineWidth=1.05
+ for(let d of draw){if(d.length>4){g.globalAlpha=1;if(d.length==5)g.drawImage(d[4],d[1]-d[3]/2,d[2]-d[3]/2,d[3],d[3]);else g.drawImage(d[4],d[1],d[2],d[3],d[5]);continue}
+ let a=d[3];g.globalAlpha=d[2];g.fillStyle=g.strokeStyle=d[1];g.beginPath();g.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);g.closePath();g.fill();if(d[2]==1)g.stroke()}
+ g.globalAlpha=1
+ }}
+}
+
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();r.setPixelRatio(min(devicePixelRatio,prefs.quality?1.65:1));r.setSize(innerWidth,innerHeight,false)}
 onresize=()=>{resize();layout()};resize();$('view').addEventListener('webglcontextlost',e=>e.preventDefault())
 scene.background=new T.Color(0x91cee8);scene.fog=new T.FogExp2(0xc1deec,.0105)
@@ -558,7 +641,7 @@ document.addEventListener('pointerdown',()=>{try{ac??=new (window.AudioContext||
 document.addEventListener('visibilitychange',()=>{if(document.hidden){quiet();if(!paused)pause()}})
 document.addEventListener('touchend',()=>{try{if(ac?.state!='running')ac?.resume()}catch{}})
 let last=0
-function frame(t){requestAnimationFrame(frame);let dt=min(.08,(t-last)/1000);last=t;if(innerWidth<innerHeight){resetInput();return}if(paused)return;driveSound(dt)
+function frame(t){requestAnimationFrame(frame);if(r.fallback&&t-last<40)return;let dt=min(.08,(t-last)/1000);last=t;if(innerWidth<innerHeight){resetInput();return}if(paused)return;driveSound(dt)
 if(playback!=null){playback+=dt*20;if(playback>=driveLog.length){playback=null;return summary()}[x,z,yaw,steer,speed,groundY,pitch,roll]=driveLog[Math.floor(playback)]}
 else{while(dt>0){update(min(dt,.016));dt-=.016}evaluate()}render()}
 layout();start(0);requestAnimationFrame(frame)
