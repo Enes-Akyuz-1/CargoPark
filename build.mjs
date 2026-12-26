@@ -1,3 +1,11 @@
-import {mkdir,copyFile} from 'node:fs/promises';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {deflateSync} from 'node:zlib';
 await mkdir('dist',{recursive:true});
-await copyFile('index.html','dist/index.html');
+await writeFile('dist/manifest.webmanifest',JSON.stringify({id:'/',name:'CargoPark',short_name:'CargoPark',lang:'tr',start_url:'/',scope:'/',display:'standalone',orientation:'landscape',background_color:'#122133',theme_color:'#122133',icons:[192,512].map(n=>({src:'/icon-'+n+'.png',sizes:n+'x'+n,type:'image/png',purpose:'any maskable'}))}));
+function chunk(type,data){const b=Buffer.concat([Buffer.from(type),data]);let c=0xffffffff;for(const v of b){c^=v;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0)}const h=Buffer.alloc(4),f=Buffer.alloc(4);h.writeUInt32BE(data.length);f.writeUInt32BE((c^0xffffffff)>>>0);return Buffer.concat([h,b,f])}
+for(const n of [192,512]){const raw=Buffer.alloc(n*(1+n*3));for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=x/n,v=y/n;let rgb=[18,33,51];if(u>.22&&u<.78&&v>.45&&v<.65)rgb=[194,250,86];if(u>.34&&u<.65&&v>.32&&v<.48)rgb=[194,250,86];if(u>.39&&u<.60&&v>.36&&v<.45)rgb=[49,82,105];if(Math.hypot(u-.34,v-.65)<.065||Math.hypot(u-.67,v-.65)<.065)rgb=[8,16,25];raw.set(rgb,y*(1+n*3)+1+x*3)}const h=Buffer.alloc(13);h.writeUInt32BE(n,0);h.writeUInt32BE(n,4);h[8]=8;h[9]=2;await writeFile('dist/icon-'+n+'.png',Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',h),chunk('IDAT',deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]));}
+let html=await readFile('index.html','utf8');
+html=html.replace('</title>','</title><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#122133"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="/icon-192.png">');
+html=html.replace('</html>','<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(console.warn));}</script></html>');
+await writeFile('dist/index.html',html);
+await writeFile('dist/sw.js',`self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===self.location.origin)e.respondWith(fetch(e.request));});`);
