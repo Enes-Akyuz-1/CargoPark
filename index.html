@@ -94,7 +94,7 @@ function displayRenderer(){
  let A=coords[a],B=coords[b],C=coords[c]
  if(max(depth[a],depth[b],depth[c])<.08)continue
  n.crossVectors(p.subVectors(B,A),q.subVectors(C,A))
- if(n.dot(A)>=0)continue
+ if(n.dot(A)>=0){if(m.material.side!==T.DoubleSide)continue;n.negate()}
  n.transformDirection(cameraIn.matrixWorld)
  let lum=.53+.62*max(0,n.dot(light))
  if(night)lum*=headlights?.81:.5
@@ -121,6 +121,70 @@ function displayRenderer(){
  draw.push([d,color,alpha,xy])
  }
  }
+// Depth-test opaque vehicle surfaces in the software renderer as one layer per vehicle.
+const softLayers=new WeakMap()
+function autoLayer(root,cam,w,h,draw){
+ let center=point.setFromMatrixPosition(root.matrixWorld).applyMatrix4(mv),d=-center.z
+ if(d<.18)return
+ let radius=root===rig?6:root===car&&truck?5:3.6
+ let projected=center.applyMatrix4(cam.projectionMatrix),cx=(1+projected.x)*w*.5,cy=(1-projected.y)*h*.5
+ let half=min(max(w,h)*2,h*radius*cam.projectionMatrix.elements[5]/(2*max(.01,d-radius)))
+ let x0=max(0,Math.floor(cx-half)),x1=min(w,Math.ceil(cx+half)),y0=max(0,Math.floor(cy-half)),y1=min(h,Math.ceil(cy+half))
+ if(x1<=x0||y1<=y0)return
+ let scale=min(1,(root===car||root===rig?860:350)/max(x1-x0,y1-y0)),W=Math.ceil((x1-x0)*scale),H=Math.ceil((y1-y0)*scale)
+ let layer=softLayers.get(root)
+ if(!layer){let c=document.createElement('canvas');layer={c,g:c.getContext('2d')};softLayers.set(root,layer)}
+ let {c,g}=layer
+ if(c.width!==W||c.height!==H||!layer.im){c.width=W;c.height=H;layer.im=g.createImageData(W,H);layer.z=new Float32Array(W*H)}
+ if(!layer.im?.data)return
+ let buf=layer.im.data,depth=layer.z;depth.fill(2);buf.fill(0)
+ root.traverseVisible(m=>{
+ if(!m.isMesh)return
+ let geo=m.geometry,P=geo.attributes.position,I=geo.index?.array
+ if(!geo.boundingSphere)geo.computeBoundingSphere()
+ bounds.copy(geo.boundingSphere).applyMatrix4(m.matrixWorld)
+ if(!frustum.intersectsSphere(bounds)||bounds.radius*h<d*1.21)return
+ combined.multiplyMatrices(vp,m.matrixWorld)
+ let pos=new Float32Array(P.count*3)
+ for(let j=0;j<P.count;j++){
+ point.fromBufferAttribute(P,j).applyMatrix4(combined)
+ pos[3*j]=((1+point.x)*w*.5-x0)*scale
+ pos[3*j+1]=((1-point.y)*h*.5-y0)*scale
+ pos[3*j+2]=point.z
+ }
+ let col=base.copy(m.material.color).convertLinearToSRGB()
+ for(let j=0;j<(I?.length||P.count);j+=3){
+ let a=(I?I[j]:j)*3,b=(I?I[j+1]:j+1)*3,c=(I?I[j+2]:j+2)*3
+ let x=pos[a],y=pos[a+1],z=pos[a+2],u=pos[b]-x,v=pos[b+1]-y,l=pos[c]-x,mv2=pos[c+1]-y,det=u*mv2-v*l
+ if(abs(det)<.03||det>0&&m.material.side!==T.DoubleSide||z>1||pos[b+2]>1||pos[c+2]>1)continue
+ let X=min(W-1,Math.floor(max(x,pos[b],pos[c]))),Y=min(H-1,Math.floor(max(y,pos[b+1],pos[c+1])))
+ let lo=max(0,Math.ceil(min(x,pos[b],pos[c]))),top=max(0,Math.ceil(min(y,pos[b+1],pos[c+1])))
+ if(lo>X||top>Y)continue
+ n.fromBufferAttribute(geo.attributes.normal,a/3).transformDirection(m.matrixWorld)
+ if(det>0)n.negate()
+ let lum=m.material.isMeshBasicMaterial?1:(.68+.41*max(0,n.dot(light))+.13*n.y)*(night?.6:1)
+ let shine=m.material.envMap?max(0,n.y)*31:0
+ let red=col.r*255*lum+shine,green=col.g*255*lum+shine,blue=col.b*255*lum+shine*1.25
+ for(let row=top;row<=Y;row++)for(let ix=lo;ix<=X;ix++){
+ let f=((ix-x)*mv2-(row-y)*l)/det,k=((row-y)*u-(ix-x)*v)/det
+ if(f<0||k<0||f+k>1)continue
+ let zz=z+(pos[b+2]-z)*f+(pos[c+2]-z)*k,o=row*W+ix
+ if(zz>=depth[o])continue
+ depth[o]=zz;o*=4;buf[o]=red;buf[o+1]=green;buf[o+2]=blue;buf[o+3]=255
+ }
+ }
+ })
+ g.putImageData(layer.im,0,0)
+ draw.push([root===car||root===rig?d*.76:d,x0,y0,x1-x0,c,y1-y0])
+ if(root===rig||root===car&&!rig)root.traverseVisible(m=>{
+ if(!m.isMesh||!m.material.map||m.geometry.type!=='PlaneGeometry')return
+ let centers=new V().setFromMatrixPosition(m.matrixWorld),view=cam.position.clone().sub(centers).normalize()
+ if(view.dot(new V(0,0,1).transformDirection(m.matrixWorld))<.8)return
+ let points=[0,1,2].map(i=>new V().fromBufferAttribute(m.geometry.attributes.position,i).applyMatrix4(m.matrixWorld).applyMatrix4(vp))
+ let [a,b,k]=points,pw=(b.x-a.x)*w/2,ph=(a.y-k.y)*h/2
+ if(pw>8&&ph>1&&pw<.42*w)draw.push([d*.76-.02,(1+a.x)*w/2,(1-a.y)*h/2,pw,m.material.map.image,ph])
+ })
+}
  let cameraIn
  return {fallback:true,shadowMap:{},setPixelRatio(){},setSize(w,h){canvas.width=w;canvas.height=h},setScissorTest(){},setScissor(){},setViewport(...v){rect=v},setRenderTarget(t){target=t},
  render(s,cam){
@@ -130,11 +194,14 @@ function displayRenderer(){
  if(!stage){g.fillStyle='#667078';g.fillRect(0,cam===rearCam?h*.27:h*.13,w,h)}
  s.updateMatrixWorld();cam.updateMatrixWorld();cameraIn=cam;mv.copy(cam.matrixWorldInverse);vp.multiplyMatrices(cam.projectionMatrix,mv);frustum.setFromProjectionMatrix(vp)
  let draw=[]
+ let objects=[car,rig,...(world.visible?traffic4.children:[])].filter(o=>o?.visible)
+ for(let obj of objects){autoLayer(obj,cam,w,h,draw);obj.visible=false}
  s.traverseVisible(m=>{
  if(!m.isMesh&&!m.isSprite||m.material.map===asphalt)return
  if(m.isInstancedMesh){for(let j=0;j<m.count;j++){m.getMatrixAt(j,inst);local.multiplyMatrices(m.matrixWorld,inst);if(inst.elements[5]<.8&&inst.elements[5]>.35&&abs(inst.elements[13]+.29)<.01)continue;model(m,local,w,h,draw)}}
  else model(m,m.matrixWorld,w,h,draw)
  })
+ for(let obj of objects)obj.visible=true
  if(stage)for(let [a,b] of [[-9,12],[38,52],[78,104]]){
  for(let i=a;i<b;i++)for(let j=-7;j<7;j+=2){
  let pts=[]
@@ -192,10 +259,6 @@ for(let k of [-1,1]){let u=x+k*4;box(world,0xf59132,u,8,-37,.74,16,.74);box(worl
 function cone(x,z){wall(x,z,.48,.48,.075,ink);mesh(world,new T.CylinderGeometry(.06,.21,.65,12),0xff5c11,x,.39,z);cyl(world,white,x,.46,z,.14,.12)}
 for(let x of [-9,9])for(let z of [3,6,9,17,20])cone(x,z)
 for(let j=-4;j<=4;j++){let x=j*3.6;for(let z of [-7,25]){for(let s of [-1,1])box(world,white,x+1.8*s,.015,z,.1,.025,6.5);box(world,white,x,.015,z-3.2,3.6,.025,.1);box(world,yellow,x,.09,z-2.93,1.7,.18,.22)}}
-function parked(x,z,c,side=false){let p=group(world);p.position.set(x,0,z);if(side)p.rotation.y=PI/2;obs.push({x,z,w:side?4.4:1.9,d:side?1.9:4.4});box(p,c,0,.69,0,1.9,.82,4.4);box(p,ink,0,1.23,.2,1.76,.64,2.9);box(p,c,0,1.56,.2,1.8,.1,2.9);for(let s of [-1,1]){box(p,0xdb3426,s*.69,.89,2.21,.46,.17,.05);for(let a of [-1,1])cyl(p,ink,s*.9,.35,a*1.42,.35,.22).rotation.z=PI/2}}
-for(let j of [-4,-2,2,4])parked(j*3.6,-7,[white,0x147b8c,0xd45239,0x355d92][j/2+2-(j>0?1:0)])
-for(let j of [-3,-1,1,3])parked(j*3.6,25,j<0?0x538594:white)
-for(let j of [-1,1])parked(j*6.4,17.6,j<0?0x416c8b:0xa73427,true)
 for(let j of [-1,1]){wall(15+j*2.07,5,.45,7,.75,0xccc6b7);for(let z=2;z<=8;z++)box(world,z%2?ink:yellow,15+j*2.07,.77,z,.48,.06,.95)}
 // Batch repeated scenery into instanced meshes.
 world.updateMatrixWorld(true);let batches=new Map()
@@ -223,16 +286,46 @@ const silver=0xbcc8ce,rubber=0x11171c
 function axle(parent,u,z,list){
  for(let s of [-1,1]){
  let m=group(parent);m.position.set(s*(u-.135),.48,z);let spin=group(m);list.push({m,spin,z})
- for(let [r,w,c] of [[.48,.32,rubber],[.31,.33,silver],[.23,.34,steel],[.13,.36,silver]])cyl(spin,c,0,0,0,r,w).rotation.z=PI/2
+ rim4(spin,prefs.car,s,.48,false)
  }}
+function bevel4(p,c,x,y,z,w,h,d,rad=.12){
+ let count=r.fallback?2:6,g=new T.BoxGeometry(w,h,d,count,count,count),v=g.attributes.position
+ let b=new V(w/2,h/2,d/2),a=b.clone().negate(),point=new V(),core=new V()
+ rad=min(rad,w*.49,h*.49,d*.49)
+ a.addScalar(rad);b.addScalar(-rad)
+ for(let i=0;i<v.count;i++){
+ point.fromBufferAttribute(v,i);core.copy(point).clamp(a,b);point.sub(core).normalize().multiplyScalar(rad).add(core);v.setXYZ(i,point.x,point.y,point.z)}
+ g.computeVertexNormals();return mesh(p,g,c,x,y,z)
+}
 function tractor(){
  let id=prefs.car,long=id==6||id==7,q=L/2,u=W/2,front=-q+(long?1.98:0),roof=id==5?3.98:id==8?3.42:3.72
  box(body,rubber,0,.73,0,1.88,.43,L)
- box(body,paint,0,1.64,front+1.24,W,1.54,2.48)
- box(body,0x162c3c,0,2.83,front+1.23,W-.09,.86,2.37)
- box(body,paint,0,(3.24+roof)/2,front+1.23,W-.04,roof-3.24,2.46)
- box(body,paint,0,2.35,front+2.04,W-.02,2.18,.92)
- if(long){box(body,paint,0,1.42,-q+.99,1.65,1.21,2);box(body,silver,0,1.46,-q,1.36,1.39,.08)}
+ bevel4(body,paint,0,1.64,front+1.24,W,1.54,2.48,.23)
+ bevel4(body,trim4,0,2.81,front+1.23,W-.035,1,2.46,.22)
+ bevel4(body,pane4,0,2.81,front+1.21,W-.02,.858,2.49,.21)
+ bevel4(body,trim4,0,3.29,front+.038,W-.045,.091,.346,.044)
+ for(let s of [-1,1]){
+ bevel4(body,paint,s*(u-.046),2.82,front+1.54,.098,1.14,1.11,.04)
+ box(body,trim4,s*(u+.009),2.13,front+1.08,.033,.077,.247)
+ for(let j=0;j<3;j++)bevel4(body,bright4,s*(u-.122),.57+j*.199,front+.4,.3,.076,.629,.035)
+ bevel4(body,alloy4,s*(u-.227),.8,B/2,.51,.55,2.25,.16)
+ for(let k of [-.64,.64])skin4(body,trim4,22,1,(i,j)=>[s*(u+.032-.42*j),.48+.54*sin(i*PI),B/2+k+.54*cos(i*PI)])
+ for(let j=0;j<3;j++)box(body,trim4,s*(u+.003),1.44+j*.116,front+1.83,.03,.05,.742)
+ box(body,bright4,s*(u+.004),1.85,front+1.26,.028,.048,2.09)
+ box(body,trim4,s*(u-.26),.995,-q-.032,.528,.274,.079)
+ box(body,lampMat,s*(u-.26),.925,-q-.091,.449,.039,.037)
+ box(body,bright4,s*.426,2.421,front-.056,.741,.033,.031).rotation.z=s*.123
+ }
+ for(let i=0;i<2;i++)cyl(body,bright4,0,.765,.35+i*.51,.337,2.31).rotation.z=PI/2
+ if(id==9||id==8)box(body,trim4,0,2.84,front-.046,.048,.881,.061)
+ if(id===5||id===8)box(body,bright4,0,1.601,-q-.16,1.52,.055,.043).rotation.z=-.677
+ if(id===6||id===9)for(let s of [-1,1])cyl(body,bright4,s*1.02,3.05,front+2.58,.081,2.39)
+ 
+ 
+ bevel4(body,paint,0,(3.24+roof)/2,front+1.23,W-.04,roof-3.24,2.46,.257)
+ if(id==5||id==7)bevel4(body,paint,0,roof-.029,front+1.6,W-.19,.334,1.85,.155)
+ bevel4(body,paint,0,2.35,front+2.04,W-.02,2.18,.92)
+ if(long){bevel4(body,paint,0,1.42,-q+.99,1.65,1.21,2,id===7?.41:.19);box(body,silver,0,1.46,-q,1.36,1.39,.08)}
  box(body,silver,0,.62,-q,W,.48,.16)
  box(body,rubber,0,1.48,-q-.06,1.32,1.16,.08)
  for(let j=-4;j<=4;j++)box(body,silver,long?j*.14:0,1.48+(long?0:j*.122),-q-.11,long?.04:1.31,long?1.12:.04,.04)
@@ -240,8 +333,8 @@ function tractor(){
  box(body,paint,s*(u-.065),2.8,front+.08,.13,1,.16)
  box(body,rubber,s*(u+.13),2.67,front+.16,.23,.56,.18)
  box(body,silver,s*(u+.05),2.93,front+.16,.38,.05,.09)
- box(body,paint,s*(u-.26),1.11,-q+.83,.52,.38,1.69)
- box(body,lampMat,s*(u-.26),1.02,-q-.03,.45,.19,.1)
+ bevel4(body,paint,s*(u-.26),1.11,-q+.83,.52,.38,1.69)
+ box(body,lampMat,s*(u-.26),1.02,-q-.083,.45,.19,.1)
  box(body,lights,s*.87,.77,q,.34,.14,.06)
  box(body,reverse,s*.61,.77,q,.15,.14,.06)
  box(body,silver,s*.99,.74,.05,.44,.55,1.49)
@@ -299,80 +392,227 @@ function pick(i){
  prefs.car=i;start(index===20||i!==1&&(index==10||freight)?0:index)
 }
 function haul(i,j){prefs.car=i;prefs.trailer=j;prefs.cam=0;start(j===3?11:20)}
-let car,van,W,L,B,wheels,lights,reverse,paint,loadBox,body
-function vehicle(){
-for(let root of [car,rig])if(root){scene.remove(root);root.traverse(o=>{if(o.material&&![lampMat,...bulbs].includes(o.material)&&![...Object.values(materials)].includes(o.material)){o.material.map?.dispose();o.material.dispose()}if(o.geometry&&o.geometry!==cube&&o.geometry!==tube)o.geometry.dispose()})}
-detached=false;rig=tail=null;car=group();body=group(car);let id=prefs.car;van=id===1;truck=id>=5;ev=id===3||id===4
-;[,,W,L,B,lock,accel]=fleet[id]
-paint=new T.MeshStandardMaterial({color:id>=2?fleet[id][1]:[van?0xecebe4:0xffad12,0x00aaad,0xe44032,0x3267dc][prefs.paint],roughness:.32,metalness:.21})
-let glass=new T.MeshStandardMaterial({color:0x1c3449,metalness:.22,roughness:.23}),q=L/2,u=W/2,black=0x121b25
-lights=new T.MeshBasicMaterial({color:0xe21e19});reverse=new T.MeshBasicMaterial({color:0x75818b})
-function shell(c,rows){let pts=[],idx=[];rows.forEach(([y,w,f,b],i)=>{for(let [x,z] of [[-w+.15,-f],[w-.15,-f],[w,-f+.18],[w,b-.18],[w-.15,b],[-w+.15,b],[-w,b-.18],[-w,-f+.18]])pts.push(x,y,z);if(i)for(let j=0;j<8;j++){let a=8*i+j,d=8*i+(j+1)%8;idx.push(a-8,a,d,d,d-8,a-8)}})
-let n=rows.length*8-8;for(let j=1;j<7;j++)idx.push(n,n+j+1,n+j)
-let geo=new T.BufferGeometry;geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setIndex(idx);geo=geo.toNonIndexed();geo.computeVertexNormals();mesh(body,geo,c,0,0,0)}
-if(truck)return tractor()
-if(id>=2){
- const sedan=id===2,y=id===3,c4=id===4,top=sedan?1.47:y?1.63:1.53
- shell(black,[[.18,u-.1,q-.09,q-.1],[.42,u,q,q]])
- shell(paint,[[.36,u-.02,q,q],[.75,u,q,q],[.93,u-.016,q-.17,q-.04],[1,u-.04,1.44,q-.08]])
- let roof=y?[[.97,u-.03,1.53,2.22],[1.35,u-.093,.94,1.75],[1.54,u-.15,.47,1.25],[1.61,u-.2,.12,.75]]:
- sedan?[[.99,u-.04,1.36,1.71],[1.42,u-.16,.52,1.01]]:
- [[.98,u-.03,1.38,2.11],[1.41,u-.145,.62,1.32],[1.49,u-.19,.37,.84]]
- shell(glass,roof)
- let last=roof.at(-1)
- shell(y?black:paint,[last,[top,last[1]-.04,last[2]-.07,last[3]-.07]])
- box(body,sedan?silver:black,0,.94,q-.025,W-.31,.042,.066)
- if(sedan){
- box(body,black,0,.776,-q,1.16,.239,.035)
- for(let j=0;j<3;j++)box(body,silver,0,.699+j*.076,-q-.024,1.17,.017,.026)
- box(body,silver,0,.41,q,W-.19,.03,.04)
+// Original automotive surfaces. Dimensions in metres, front at negative Z.
+const skyMap=(()=>{
+ const w=512,h=256,data=new Uint8Array(w*h*4)
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+ let t=j/h,a=i/w*PI*2,c=t>.5?[217-144*(t-.5)*2,234-91*(t-.5)*2,255]:[57,65,74]
+ if(t>.48&&t<.53+.043*sin(a*6)+.022*cos(a*17))c=[34,45,58]
+ if(t>.535&&t<.58&&cos(a*5)>.12||t>.68&&t<.735&&sin(a*4)>.22)c=[255,255,255]
+ if(t>.42&&t<.47)c=[105,112,117]
+ data.set([...c,255],(j*w+i)*4)}
+ let m=new T.DataTexture(data,w,h);m.mapping=T.EquirectangularReflectionMapping;m.colorSpace=T.SRGBColorSpace;m.needsUpdate=true;return m
+})()
+function enamel(color,metalness=.45,roughness=.22,envMapIntensity=1.1){
+ return new T.MeshStandardMaterial({color,metalness,roughness,envMap:skyMap,envMapIntensity,side:T.DoubleSide})
+}
+const trim4=enamel(0x161b22,.38,.34),bright4=enamel(0xbfcbd3,.83,.19,1.6),pane4=enamel(0x142331,.58,.14,.66),tire4=enamel(0x101114,.04,.8),ruby4=enamel(0x7b0312,.37,.2),alloy4=enamel(0x657380,.65,.27)
+const keep4=new Set([trim4,bright4,pane4,tire4,ruby4,alloy4])
+// Batch static details while preserving individual moving axles and light materials.
+function combine4(root){
+ root.updateWorldMatrix(true,true)
+ let inv=root.matrixWorld.clone().invert(),sets=new Map()
+ root.traverse(o=>{if(!o.isMesh||o.material.map)return
+ if(!sets.has(o.material))sets.set(o.material,[]);sets.get(o.material).push(o)})
+ for(let [mat,list] of sets){
+ if(list.length<2)continue
+ let pts=[],norm=[],idx=[]
+ for(let o of list){
+ let geo=o.geometry,p=geo.attributes.position,n=geo.attributes.normal,m=new T.Matrix4().multiplyMatrices(inv,o.matrixWorld),nm=new T.Matrix3().getNormalMatrix(m),v=new V,off=pts.length/3
+ for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m);pts.push(v.x,v.y,v.z);v.fromBufferAttribute(n,i).applyNormalMatrix(nm);norm.push(v.x,v.y,v.z)}
+ for(let i=0;i<(geo.index?.count||p.count);i++)idx.push(off+(geo.index?geo.index.getX(i):i))
+ o.removeFromParent();if(geo!==cube&&geo!==tube)geo.dispose()
+ }
+ let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setAttribute('normal',new T.Float32BufferAttribute(norm,3));g.setIndex(idx);mesh(root,g,mat,0,0,0)
+ }}
+function skin4(p,c,n,m,fn){
+ let pts=[],idx=[]
+ for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
+ pts.push(...fn(i/n,j/m));let a=j*(n+1)+i
+ if(i&&j)idx.push(a-n-2,a-n-1,a,a,a-1,a-n-2)}
+ let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setIndex(idx);geo.computeVertexNormals()
+ let o=mesh(p,geo,c,0,0,0);o.userData.sheet=true;return o
+}
+function profile4(points,t){
+ let j=1;while(j<points.length-1&&points[j][0]<t)j++
+ let [a,b]=points[j-1],[c,d]=points[j];return b+(d-b)*clamp((t-a)/(c-a),0,1)
+}
+function round4(p,c,x,y,z,w,h,d){
+ let o=mesh(p,new T.SphereGeometry(1,r.fallback?8:16,r.fallback?5:10),c,x,y,z,w/2,h/2,d/2);o.castShadow=true;return o
+}
+function rim4(spin,id,s,rad,park){
+ if(park&&r.fallback){for(let k of [0,1])cyl(spin,k?alloy4:tire4,s*k*.09,0,0,k?.21:rad,k?.09:.24).rotation.z=PI/2;return}
+ let count=[6,6,10,7,5,8,10,7,8,10][id],size=rad/.35,hub=id>=5?.172:.127
+ let dark=id==3||id==4||id==7
+ let drum=(c,x,radius,d)=>{let o=cyl(spin,c,x*s,0,0,radius,d);o.rotation.z=PI/2}
+ drum(tire4,0,rad,2*hub-.018);drum(trim4,hub-.01,.269*size,.022)
+ drum(dark?alloy4:bright4,hub,.246*size,.016);drum(trim4,hub+.006,.231*size,.015)
+ drum(alloy4,hub+.012,.182*size,.014)
+ if(!park&&!r.fallback){
+ let o=mesh(spin,new T.TorusGeometry(rad-.038,.038,8,44),tire4,s*(hub-.036),0,0);o.rotation.y=PI/2
+ for(let i=0;i<12;i++){let a=2*PI*i/12;drumBolt(a,.149,.008,trim4)}
+ }
+ function drumBolt(a,d,w,c){let o=cyl(spin,c,s*(hub+.042),d*size*cos(a),d*size*sin(a),w,.012);o.rotation.z=PI/2}
+ for(let j=0;j<count;j++){
+ let a=2*PI*j/count
+ for(let k of (id===2||id===4)&&!park?[-1,1]:[0]){
+ let o=box(spin,dark&&k<=0?alloy4:bright4,s*(hub+.023),cos(a)*.14*size,sin(a)*.14*size,.019,.19*size,(id==3?.068:id==4?.045:.024)*size);o.rotation.x=a+k*.19+(id==3?.26*s:0)}
+ }
+ drum(bright4,hub+.026,.076*size,.025);drum(trim4,hub+.04,.038*size,.01)
+ if(!park)for(let j=0;j<5;j++)drumBolt(2*PI*j/5,.056,.009,alloy4)
+ if(!park)combine4(spin)
+}
+function coach4(base,p,id,coat,park=false){
+ let [,,w,l,b]=fleet[id],u=w/2,q=l/2,van4=id===1,y=id===3,c=id===4,sed=id===2,gt=id===0
+ let dark=trim4,chrome=bright4,glass=pane4,head=park?chrome:lampMat,stop=park?ruby4:lights,back=park?chrome:reverse
+ let simple=r.fallback||park,N=r.fallback?12:simple?26:66,M=r.fallback?4:simple?5:12
+ let rad=[.336,.351,.341,.365,.36][id],ax=b/2
+ let roofline=[
+ [[-1.32,1],[-.52,1.4],[-.25,1.46],[.6,1.48],[1.14,1.42],[1.68,1.03]],
+ [[-1.96,1.12],[-1.35,2.12],[-1.22,2.28],[-1.04,2.32],[2.32,2.32],[2.54,2.23],[2.58,1.13]],
+ [[-1.42,.965],[-.73,1.334],[-.5,1.407],[-.19,1.451],[.39,1.464],[.92,1.435],[1.16,1.365],[1.79,1.025]],
+ [[-1.68,.94],[-1.07,1.32],[-.72,1.491],[-.39,1.58],[-.1,1.62],[.27,1.632],[.57,1.609],[1,1.514],[1.57,1.309],[2.19,1.07]],
+ [[-1.45,1.015],[-.75,1.421],[-.52,1.493],[-.13,1.524],[.4,1.521],[.76,1.482],[1.06,1.389],[1.86,1.114]]
+ ][id]
+ let F=roofline[0][0],R=roofline.at(-1)[0],H=z=>profile4(roofline,z)
+ let belt=z=>van4?1.1:profile4([[-q,.74],[-q+.17,y?.795:.86],[F,roofline[0][1]-.033],[0,sed?.947:c?1.027:.98],[R,H(R)-.03],[q-.12,c?1.083:y?1.06:.98],[q,.924]],z)
+ let width=z=>u-.015*cos(z*PI/ax)-.18*Math.pow(abs(z/q),16)
+ let arch=z=>{let t=abs(abs(z)-ax),a=rad+.04;return t<a?rad+Math.sqrt(a*a-t*t):.18}
+ let sideX=(z,h)=>width(z)-profile4([[.16,.07],[.31,.026],[.4,.011],[.52,.02],[.79,.005],[.86,0],[1.12,.036]],h)
+ let glassX=(z,h)=>sideX(z,belt(z))-.035-(h-belt(z))*(van4?.07:.287)
+ let band=(mat,s,a,d,low,high,offset=.002,n=12)=>skin4(p,mat,n,1,(t,k)=>{let z=a+(d-a)*t,h=low(z)*(1-k)+high(z)*k;return [s*(glassX(z,h)+offset),h,z]})
+ let lip=sed?.019:c?.052:.03
+ for(let s of [-1,1]){
+ let cuts=[-q,-ax-rad-.04,-ax+rad+.04,ax-rad-.04,ax+rad+.04,q]
+ for(let j=1;j<cuts.length;j++){
+ let a=cuts[j-1],d=cuts[j],wheel=j%2==0
+ skin4(p,coat,wheel?N/2|0:M,7,(t,k)=>{
+ let z=wheel?(a+d)/2-(d-a)/2*cos(t*PI):a+(d-a)*t,lo=wheel?rad+(rad+.04)*sin(t*PI):.19
+ let h=lo+(belt(z)-lo)*k;return [s*sideX(z,h),h,z]})
+ if(!wheel)skin4(p,c||y||van4?dark:coat,M,2,(t,k)=>{let z=a+(d-a)*t,h=.165+k*(c?.21:.117);return[s*(sideX(z,h)+.012),h,z]})
+ }
+ for(let zz of [-ax,ax]){
+ skin4(p,c||y?dark:coat,N/2|0,3,(t,k)=>{let z=zz+(rad+.04+k*lip)*cos(PI*t),h=rad+(rad+.04+k*lip)*sin(PI*t);return [s*(sideX(z,h)+.012+.012*sin(PI*k)),h,z]})
+ skin4(p,tire4,16,1,(t,k)=>{let z=zz+(rad+.038)*cos(PI*t),h=rad+(rad+.038)*sin(PI*t);return [s*(sideX(z,h)-k*.28),h,z]})
+ }
+ // Glasshouse, painted pillars and belt trim
+ let A=F+.105,D=van4?-.19:R-(c?.37:sed?.215:.17),pillar=van4?-.4:sed?.09:c?.012:.02
+ let lower=z=>belt(z)+.034+(c?.087*Math.pow(max(0,z/D),4):0)
+ let upper=z=>max(lower(z),min(H(z)-.076,lower(z)+(z-A)*(van4?1.51:.56),lower(z)+(D-z)*(van4?5:c?.69:.56)))
+ band(coat,s,F,R,belt,H,0,N)
+ for(let [a,d] of [[A,pillar-.05],[pillar+.05,D]]){
+ band(dark,s,a,d,lower,upper,.009,N/2|0)
+ band(glass,s,a+.026,d-.023,z=>lower(z)+.012,z=>max(lower(z)+.012,upper(z)-.017),.016,N/2|0)
+ }
+ band(dark,s,pillar-.06,pillar+.06,lower,upper,.018,3)
+ if(!van4)band(dark,s,D-.37,D-.337,lower,upper,.021,2)
+ band(sed?chrome:dark,s,A,D,z=>lower(z)-.021,lower,.022,22)
+ if(sed)band(chrome,s,A,D,upper,z=>upper(z)+.014,.017,22)
+ skin4(p,coat,N,3,(t,k)=>{let z=F+(R-F)*t,h=belt(z);return[s*(sideX(z,h)-k*.036),h,z]})
+ for(let zz of [A+.12,pillar,D-.15]){
+ skin4(p,dark,1,10,(i,k)=>{let z=zz+i*.011+k*k*(zz>1?-.22:.044),h=max(belt(z)-k*.712,arch(z)+lip);return[s*(sideX(z,h)+.011),h,z]})
+ }
+ for(let z of van4?[pillar-.19,.08]:[pillar-.19,D-.38])round4(p,sed?chrome:dark,s*(sideX(z,belt(z)-.09)+.014),belt(z)-.089,z,.043,.038,.194)
+ let mz=A+.32,my=lower(mz)+.065
+ box(p,dark,s*u,my,mz,.185,.038,.07)
+ round4(p,dark,s*(u+.121),my+.046,mz,.248,.129,.19)
+ round4(p,coat,s*(u+.121),my+.076,mz-.008,.25,.09,.192)
+ round4(p,chrome,s*(u+.125),my+.049,mz+.078,.187,.08,.025)
+ skin4(p,sed?chrome:dark,16,1,(i,k)=>{let z=(i-.5)*(b-.82),h=.23+.016*k;return[s*(sideX(z,h)+.025),h,z]})
+ skin4(p,coat,N,2,(i,k)=>{let z=(i-.5)*(l-.73),h=belt(z)-.061+.027*k;return[s*(sideX(z,h)+.006+.009*sin(k*PI)),h,z]})
+ if(c){box(p,dark,s*(u-.017),.325,0,.064,.16,b-.85);box(p,chrome,s*(u+.021),.307,-.65,.015,.026,.34)}
+ }
+ let crown=(mat,a,d,roof,n)=>{
+ skin4(p,mat,M,n,(i,t)=>{let z=a+(d-a)*t,h=roof?H(z):belt(z),f=i*2-1
+ let x=roof?glassX(z,h):sideX(z,h)
+ return [f*x,h+(roof?.042:.034)*(1-f*f),z]})
+ }
+ crown(coat,-q,F,false,M);crown(coat,R,q,false,M)
+ let f=van4?-1.36:y?-.53:-.59,d=van4?R:gt?1.18:y?.96:sed?1.04:.82
+ crown(glass,F,f,true,M);crown(y?glass:coat,f,d,true,M);if(d<R)crown(glass,d,R,true,M)
+ for(let s of [-1,1]){
+ skin4(p,coat,2,N,(i,t)=>{let z=F+(R-F)*t,h=H(z),f=1-i*.071;return[s*glassX(z,h)*f,h+.004+.042*(1-f*f),z]})
+ }
+ box(p,tire4,0,.294,0,w-.42,.21,l-.22)
+ for(let dir of [-1,1]){
+ let rear=dir==1,z=q*dir,h=belt(z),edge=sideX(z,h)
+ skin4(p,coat,M,7,(i,k)=>{let a=2*i-1,hh=.182+(h-.182)*k;return[a*sideX(z,hh),hh+.034*k*(1-a*a),z+dir*.045*(1-a*a)]})
+ let face=(mat,x,y,w,h,depth=.069)=>box(p,mat,x,y,z+dir*(.017+depth*.41),w,h,.054)
+ face(dark,0,.249,w-.33,.131,.039)
+ face(dark,0,.51,.596,.167,.076)
+ sign(p,park?'34 CP '+(120+id):'34 ECE 09',0,.515,z+dir*.093,.544,.126,'#f5f6f5','#111a23',rear?0:PI)
+ box(p,0x064594,dir*-.253,.515,z+dir*.095,.036,.124,.005)
+ if(!rear){
+ face(dark,0,.358,w-.61,.102,.055)
+ if(!y){face(dark,0,.712,sed?1.07:.91,c?.191:.17)
+ for(let j=0;j<(sed?4:2);j++)face(chrome,0,.66+j*.036,sed?1.1:.91,.011,.09)}
  }else{
- box(body,black,0,1.013,q-.09,W-.23,.055,.19)
- box(body,lights,0,1.045,q-.02,.48,.025,.035)
+ face(sed?chrome:dark,0,.304,w-.42,.026)
+ if(c||y||gt){box(p,dark,0,h+.063,q-.038,w-.24,.038,.138);face(stop,0,h+.051,.58,.019,.041)}
+ if(van4)box(p,pane4,0,1.68,q-.036,w-.43,.81,.14)
  }
  for(let s of [-1,1]){
- box(body,black,s*(u-.095),1.195,.19,.06,top-1.055,.078).rotation.z=s*.25
- box(body,paint,s*(u-.11),1.192,sedan?1.21:1.45,.065,.47,.19).rotation.set(.82,0,s*.25)
- box(body,sedan?silver:black,s*(u-.032),.985,.23,.038,.024,2.84)
- for(let j of [-.21,1.03])box(body,sedan?silver:black,s*(u-.009),.887,j,.03,.035,.19)
- box(body,sedan?silver:black,s*u,.395,0,.035,c4?.2:.056,B-.59)
- box(body,lights,s*.616,.815,q+.018,.41,y?.067:.105,.06).rotation.z=s*(y?.14:0)
- box(body,lights,s*.75,.743,q+.016,.14,.055,.053)
- box(body,lampMat,s*.596,.79,-q+.014,.44,sedan?.115:.056,.078).rotation.z=s*(y?.19:0)
- if(c4){
- box(body,lampMat,s*.68,.586,-q,.218,.098,.069)
- box(body,lights,s*.588,.92,q-.012,.34,.039,.085).rotation.z=-s*.14
- for(let zz of [-B/2,B/2])for(let j=-3;j<=3;j++)box(body,black,s*u,.34+.398*cos(j*.465),zz+.398*sin(j*.465),.054,.06,.201).rotation.x=j*.465
+ let level=rear?c?.895:y?.872:.799:y?.661:.688
+ let strip=(mat,len,rise,thick,offset,depth)=>skin4(p,mat,12,2,(i,k)=>{
+ let xx=(rear?.288:.404)+len*i,wrap=max(0,xx-edge+.061)
+ return [s*xx,level+offset+rise*i+thick*k-(c&&rear?.047*sin(i*PI):0),dir*(q+.018+(depth-.081)*.88+.034*(1-xx*xx/(edge*edge))-wrap*wrap*6)]})
+ let len=rear?(sed?.334:c?.487:.375):y?.43:.312
+ for(let j of [0,1]){
+ skin4(p,j?(rear?stop:head):rear?ruby4:dark,12,2,(i,k)=>{
+ let zz=dir*(q-len*i),h=level+.046+.069*i+(j?.025:.116)*(k-.5)*(1-i*.88)
+ return [s*(sideX(zz,h)+.008+j*.006),h,zz]})
+ }
+ strip(rear?ruby4:dark,edge-(rear?.25:.367),.042,rear?.126:.109,-.052,.081)
+ strip(rear?stop:head,edge-(rear?.263:.374),.044,.026,.016,.097)
+ strip(rear?stop:chrome,edge-(rear?.392:.438),.035,.015,-.025,.097)
+ face(rear?back:head,s*.54,level-.018,.116,.031,.108)
+ face(park?0xff9c24:bulbs[s<0?0:1],s*(edge-.052),level+.025,.068,.024,.107)
+ face(rear?ruby4:dark,s*(edge-.132),.375,.192,.046)
+ if(c&&!rear){face(dark,s*.661,.565,.225,.153);face(head,s*.664,.567,.155,.062,.093)}
+ if(rear&&sed)face(chrome,s*.581,.257,.237,.037,.082)
  }
  }
-}else{
-shell(black,[[.21,u-.09,q-.05,q-.03],[.46,u,q,q]])
-shell(paint,[[.39,u,q,q],[.85,u,q,q],[1.01,u-.04,q-.21,q-.04]])
-if(van){box(body,paint,0,1.6,.72,W-.07,1.49,L-1.52);box(body,glass,0,1.51,-1.45,W-.15,1.03,1.06);box(body,paint,0,2.06,-1.43,W-.1,.12,1.08);box(body,black,0,1.6,q+.004,.024,1.46,.03);box(body,black,.1,1.12,q+.03,.16,.06,.05)}
-else{shell(glass,[[1,u-.04,1.37,q-.06],[1.56,u-.19,.55,q-.55]]);shell(paint,[[1.55,u-.18,.56,q-.54],[1.62,u-.24,.47,q-.62]])
-box(body,black,0,1.575,q-.42,1.58,.065,.35);box(body,lights,0,1.57,q-.24,.62,.035,.02)
-box(body,black,0,1.115,q-.135,.74,.036,.055);box(body,black,0,1.28,q-.29,.06,.12,.05).rotation.x=-.68
-box(body,black,0,.872,q,.02+W-.32,.192,.043)
+ if(van4){
+ box(p,alloy4,0,1.577,q+.042,.027,1.33,.032)
+ for(let s of [-1,1]){box(p,stop,s*.813,1.28,q+.042,.113,.648,.068);box(p,chrome,s*.813,1.26,q+.079,.113,.126,.018)}
+ }
+ if(!van4)box(p,stop,0,H(d)-.003,d+.05,.391,.019,.031)
+ if(!park)wheels=[]
+ if(!r.fallback){
+ const pad=tex(128,256,(ctx,w,h)=>{let grad=ctx.createRadialGradient(64,128,8,64,128,69);if(!grad)return;grad.addColorStop(0,'#000b');grad.addColorStop(.65,'#0007');grad.addColorStop(1,'#0000');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h)})
+ const shadow=mesh(base,new T.PlaneGeometry(w*1.59,l*1.3),new T.MeshBasicMaterial({map:pad,transparent:true,depthWrite:false}),0,.027,0)
+ shadow.rotation.x=-PI/2;shadow.castShadow=false
+ }
+ for(let s of [-1,1])for(let z of [-ax,ax]){
+ let m=group(base);m.position.set(s*(u-.115),rad,z);let spin=group(m)
+ if(!park)wheels.push({m,spin,z,rad})
+ rim4(spin,id,s,rad,park)
+ }
+ if(!park){combine4(p);loadBox=box(p,0xc29055,0,2.51,.3,1.15,.32,1.32);loadBox.visible=false}
 }
+
+const traffic4=group(world)
+let parkCount=0
+function parked(x,z,c,side=false){
+ let p=group(traffic4),id=[2,3,4,0,4,2,3,2,3,4][parkCount++];p.position.set(x,0,z);p.rotation.y=side?PI/2:z<0?0:PI
+ p.scale.set(1.87/fleet[id][2],1,4.4/fleet[id][3])
+ obs.push({x,z,w:side?4.4:1.9,d:side?1.9:4.4})
+ coach4(p,p,id,enamel(c),true)
 }
-wheels=[];for(let s of [-1,1]){
-if(!van&&id<2){for(let j of [.36,1.44])box(body,j>1?paint:black,s*(u-.107),1.275,j,.059,.59,j>1?.18:.09).rotation.z=s*.26}
-box(body,black,s*(u+.046),1.108,-1.08,.23,.125,.18)
-box(body,paint,s*(u+.051),1.16,-1.08,.23,.052,.18)
-if(id<2){box(body,lampMat,s*.565,.799,-q,.48,.14,.045)
-box(body,lights,s*(u-.33),.89,q+.036,.49,.121,.044)}
-box(body,reverse,s*.465,.784,q+.033,.18,.045,.05)
-box(body,lights,s*.69,.35,q,.21,.044,.03)
-box(body,black,s*u,.34,0,.045,.18,B-.56)
-for(let z of [-B/2,B/2]){
-let m=group(car);m.position.set(s*(u-.056),.34,z);let spin=group(m);wheels.push({m,spin,z})
-for(let [rad,width,c] of [[.351,.244,0x12151a],[.243,.25,0x95a0ac],[.205,.26,ink],[.07,.29,0xacb9bd]])cyl(spin,c,0,0,0,rad,width).rotation.z=PI/2
-let spokes=id==2?8:id==3?10:5;for(let i=0;i<spokes;i++)box(spin,id==3?0x545962:0xabbbc5,s*.135,0,0,.02,.415,id==4?.076:.033).rotation.x=i*PI/spokes
-}}
-box(body,black,0,.355,-q,1.32,.21,.047);box(body,black,0,.325,q,1.35,.2,.05)
-for(let side of [-1,1])sign(body,'34 ECE 09',0,.59,side*(q+.044),.61,.145,'#fafafa','#101927',side==1?0:PI)
-box(body,0xb5c2cc,0,1.013,q-.045,.115,.055,.055)
-loadBox=box(body,0xc29055,0,2.47,.3,1.15,.32,1.32);loadBox.visible=false;cabSetup()
+for(let j of [-4,-2,2,4])parked(j*3.6,-7,[white,0x147b8c,0xd45239,0x355d92][j/2+2-(j>0?1:0)])
+for(let j of [-3,-1,1,3])parked(j*3.6,25,j<0?0x538594:white)
+for(let j of [-1,1])parked(j*6.4,17.6,j<0?0x416c8b:0xa73427,true)
+if(!r.fallback)combine4(traffic4);else for(let p of traffic4.children)combine4(p)
+let car,van,W,L,B,wheels,lights,reverse,paint,loadBox,body
+function vehicle(){
+for(let root of [car,rig])if(root){scene.remove(root);root.traverse(o=>{if(o.material&&!keep4.has(o.material)&&![lampMat,...bulbs].includes(o.material)&&![...Object.values(materials)].includes(o.material)){o.material.map?.dispose();o.material.dispose()}if(o.geometry&&o.geometry!==cube&&o.geometry!==tube)o.geometry.dispose()})}
+detached=false;rig=tail=null;car=group();body=group(car);let id=prefs.car;van=id===1;truck=id>=5;ev=id===3||id===4
+;[,,W,L,B,lock,accel]=fleet[id]
+paint=enamel(id>=2?fleet[id][1]:[van?0xecebe4:0xffad12,0x00aaad,0xe44032,0x3267dc][prefs.paint],.48,.21,id===3?.57:1.08)
+let glass=new T.MeshStandardMaterial({color:0x1c3449,metalness:.22,roughness:.23}),q=L/2,u=W/2,black=0x121b25
+lights=new T.MeshBasicMaterial({color:0xe21e19});reverse=new T.MeshBasicMaterial({color:0x75818b})
+if(truck){tractor();combine4(body);return}
+coach4(car,body,id,paint)
 }
 const tasks=[['Düz park',0,-7,0,0,5,0],['Geri park',0,25,0,0,14,0],['Sağa dönüş',10.8,-7,0,0,0,90],['Sola dönüş',-10.8,-7,0,0,0,-90],['Dar geçit',15,5,0,15,16,0],['İki araç arası',7.2,25,180,7.2,12,180],['Çapraz yaklaşım',-3.6,-7,0,-14,5,45],['Geri manevra',-7.2,25,0,-15,16,90],['Paralel park',0,17.6,90,-6,13.8,90],['Usta parkı',3.6,-7,180,13,-1,-90],['Depodan teslimat',0,-19.8,0,0,-12,0],['Serbest sürüş',0,0,0,0,5,0]]
 let goal=group(),target=group(goal),tile=new T.MeshBasicMaterial({transparent:true,opacity:.33,color:0x29edbb,depthWrite:false}),edge=new T.MeshBasicMaterial({color:0x58ffcf})
@@ -394,7 +634,7 @@ function start(i){
 $('act').hidden=true;
 hand=false;$('hand').classList.remove('on');index=i;if(i===20){if(prefs.car<5)prefs.car=5;if(prefs.trailer===3)prefs.trailer=0}else if(i!==11&&prefs.car>=5)prefs.car=2;let [name,a,b,c,u,v,t]=tasks[i];if([10,17,19].includes(i))prefs.car=1;vehicle();x=u;z=v;yaw=beta=t*PI/180;openAngle=0;drawTrailer();target.scale.z=i==20?1.86:1;destination(a,b,c);orbit=speed=steer=elapsed=hits=changes=rough=lastDir=0;driveLog=[];playback=null;zoom=1;collision=done=cargo=false;setGear(i==1||i==20?'R':'D')
 $('label').textContent=i<10?'PARK AKADEMİSİ  /  '+String(i+1).padStart(2,'0'):i==10?'KARİYER  /  01':'LİMAN  /  01'
-$('title').textContent=i==10?'Yükü al':name;$('toast').textContent='';startCourse();engine=true;cruise=0;awd=false;headlights=night;signal=0;refreshTools();$('more').hidden=true;save();resume()}
+$('title').textContent=i==10?'Yükü al':name;$('toast').textContent='';startCourse();rpm=ev?0:voices4[prefs.car][0];shift=1;load4=previous4=shifting=0;engine=true;cruise=0;awd=false;headlights=night;signal=0;refreshTools();$('more').hidden=true;save();resume()}
 function distance(X,Z,A,o,W0=W,L0=L){let W=W0,L=L0
 let dx=o.x-X,dz=o.z-Z,c=cos(A),s=sin(A),C=abs(c),S=abs(s)
 return max(abs(dx)-(o.w+C*W+S*L)/2,abs(dz)-(o.d+C*L+S*W)/2,abs(dx*c+dz*s)-(W+C*o.w+S*o.d)/2,abs(dx*s-dz*c)-(L+S*o.w+C*o.d)/2)}
@@ -429,7 +669,7 @@ else{if(nearest>.09)collision=false;x=X;z=Z;yaw=a;beta=next;drawTrailer()}
 ride(dt);if(speed||elapsed)elapsed+=dt
 if(driveLog.length<3600&&elapsed>driveLog.length*.1)driveLog.push([x,z,yaw,steer,speed,groundY,pitch,roll,beta])
 body.rotation.x+=(clamp((speed-old)/dt,-7,4)*-.004-body.rotation.x)*dt*6;body.rotation.z+=((van?.003:.002)*speed*speed*steer-body.rotation.z)*dt*5
-for(let w of wheels)w.spin.rotation.x-=speed*dt/(truck?.48:.351)
+for(let w of wheels)w.spin.rotation.x-=speed*dt/(truck?.48:w.rad)
 if(rig)for(let w of axles)w.spin.rotation.x-=speed*dt*cos(yaw-beta)/.48
 lights.color.set(br||gear=='P'?0xff7777:0xd71d15);reverse.color.set(gear=='R'?white:0x747e84)
 }
@@ -583,7 +823,7 @@ function makeTrack(){
  let key=o.material.uuid+o.castShadow;if(!sets.has(key))sets.set(key,[]);sets.get(key).push(o)}
  for(let list of sets.values()){if(list.length<2)continue;let b=new T.InstancedMesh(cube,list[0].material,list.length);list.forEach((o,i)=>{b.setMatrixAt(i,o.matrixWorld);o.removeFromParent()});b.receiveShadow=true;b.castShadow=list[0].castShadow;track.add(b)}
 }
-function resetRide(){groundY=vertical=pitch=roll=air=falling=thud=0;for(let w of wheels)w.m.position.y=truck?.48:.34}
+function resetRide(){groundY=vertical=pitch=roll=air=falling=thud=0;for(let w of wheels)w.m.position.y=truck?.48:w.rad}
 function startCourse(){
  stage=courses[index-12];freight=index===17||index===19;waiting=freight;checkpoint=stageTime=0;resetRide();makeTrack()
  if(stage){$('label').textContent='PARKUR  /  '+(index-11)+'  ·  0/2';$('title').textContent=tasks[index][0];if(waiting)destination(0,17,0);toast(stage[3])}
@@ -615,7 +855,7 @@ function ride(dt){
  pitch+=(targetPitch-pitch)*min(1,dt*11);roll+=(targetRoll-roll)*min(1,dt*12)
  thud=max(0,thud-dt)
  if(thud===0&&before>.21&&vertical<=.21&&abs(speed)>1){tone(74,.19);thud=.29;if(abs(speed)>4)rough+=1.5}
- wheels.forEach((w,i)=>w.m.position.y=.34+clamp(heights[i]-groundY+w.z*sin(pitch)-w.m.position.x*sin(roll),-.16,.16))
+ wheels.forEach((w,i)=>w.m.position.y=w.rad+clamp(heights[i]-groundY+w.z*sin(pitch)-w.m.position.x*sin(roll),-.16,.16))
  if(!left||!right||!front||!back||abs(roll)+abs(speed*speed*Math.tan(steer*.59)/B)*(cargo?.076:.047)>1.06)air+=dt
  else air=0
  if(air>.19){fallDir=!left?1:!right?-1:Math.sign(steer)||1;falling=.01;speed=0;tone(91,.45);toast('Denge kayboldu')}
@@ -638,35 +878,65 @@ function soundInit(){
  if(!ac||engineMix)return
  engineMix=ac.createGain();engineMix.gain.value=0;engineMix.connect(ac.destination)
  let motors=[]
- for(let i of [1,2,3,4,6]){
- let o=ac.createOscillator(),gain=ac.createGain();o.type=i===1?'triangle':'sine';o.frequency.value=30
- gain.gain.value=.6/i;o.connect(gain);gain.connect(engineMix);o.start();motors.push({o,i})
+ for(let i=0;i<6;i++){
+ let o=ac.createOscillator(),gain=ac.createGain();o.type='sine';o.frequency.value=30
+ gain.gain.value=0;o.connect(gain);gain.connect(engineMix);o.start();motors.push({o,i,gain})
  }
  engineMix.motors=motors
+ boost4=ac.createOscillator();induction4=ac.createGain();induction4.gain.value=0
+ boost4.connect(induction4);induction4.connect(ac.destination);boost4.start()
  let data=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),a=data.getChannelData(0)
  for(let j=0;j<a.length;j++)a[j]=Math.random()*2-1
  let noise=ac.createBufferSource(),filter=ac.createBiquadFilter()
- noise.buffer=data;noise.loop=true;filter.type='lowpass';filter.frequency.value=600
+ flow4=filter;noise.buffer=data;noise.loop=true;filter.type='lowpass';filter.frequency.value=600
  noiseGain=ac.createGain();noiseGain.gain.value=0;noise.connect(filter);filter.connect(noiseGain);noiseGain.connect(ac.destination);noise.start()
  hornGain=ac.createGain();hornGain.gain.value=0;hornGain.connect(ac.destination)
  for(let f of [349,440]){let o=ac.createOscillator();o.type='triangle';o.frequency.value=f;o.connect(hornGain);o.start()}
 }
-function quiet(){if(engineMix)for(let n of [noiseGain,engineMix,hornGain])n.gain.setTargetAtTime(0,ac.currentTime,.024)}
+function quiet(){if(engineMix)for(let n of [noiseGain,engineMix,hornGain,induction4])n.gain.setTargetAtTime(0,ac.currentTime,.024)}
 let nextTick=0,revTick=0
+// idle, firing pulses/rev, revs per m/s, shift speed, modulation, tyre level, harmonic weights, partial ratios
+const voices4=[
+ [970,2,725,4.8,12,.0039,[.48,.31,.35,.2,.115,.07],[1,2,3,4,6,8]],
+ [786,2,538,3.68,24,.0053,[.8,.38,.12,.22,.03,.12],[1,2,3,4,5,7]],
+ [816,2,556,4.01,16,.0035,[.55,.48,.19,.086,.072,.045],[1,2,3,4,6,9]],
+ [152,0,796,0,0,.0027,[.71,.2,.12,.044,.03,.056],[1,1.51,2,3,4,1.009]],
+ [96,0,607,0,0,.0033,[.55,.31,.24,.11,.088,.024],[1,2,2.5,3,4,5]],
+ [563,3,323,2.86,18,.006,[.87,.55,.23,.25,.09,.08],[1,2,3,4,5,8]],
+ [612,3,380,3.18,28,.007,[.82,.49,.39,.3,.24,.17],[1,1.5,2,3,4,6]],
+ [648,3,346,3.56,13,.0051,[.65,.31,.53,.13,.09,.04],[1,2,3,4,5,8]],
+ [582,3,375,2.62,27,.0063,[.73,.63,.41,.21,.12,.15],[1,2,3,4,6,7]],
+ [676,4,363,2.96,32,.0067,[.87,.54,.26,.17,.21,.11],[1,1.5,2,3,5,7]]
+]
+let induction4,boost4,flow4,previous4=0,load4=0
 function driveSound(dt){
  if(!engineMix)return
- let t=ac.currentTime,v=abs(speed),gas=max(throttle,keys.w||keys.ArrowUp?1:0),k=shift
- if(v>shift*4.2&&shift<3)shift++
- else if(shift>1&&v<(shift-1)*4.2-.9)shift--
- if(k!=shift&&!ev)shifting=.19
+ let t=ac.currentTime,v=abs(speed),gas=engine?max(throttle,keys.w||keys.ArrowUp?1:0,cruise&&v<cruise?.42:0):0
+ let [idle,pulses,ratio,spacing,flutter,road,vol,freq]=voices4[prefs.car]
+ let regen=ev&&!gas&&v>.15,level=prefs.sound?(prefs.cam===4?.57:1):0
+ load4+=(gas-load4)*min(1,dt*(truck?4:9))
+ let k=shift
+ if(!ev&&gear==='D'){
+ if(v>shift*spacing&&shift<4)shift++
+ else if(shift>1&&v<(shift-1)*spacing-.66)shift--
+ }else shift=1
+ if(k!=shift&&!ev)shifting=truck?.31:.165
  shifting=max(0,shifting-dt)
- let target=engine?(van?700:855)+v*(van?510:635)/shift+(shifting?0:gas*(gear=='P'||gear=='N'?3100:760))+sin(t*9)*14:0
- if(engine&&ev)target=v*690+gas*370;if(engine&&truck)target=590+v*315/shift+gas*320;rpm+=(target-rpm)*min(1,dt*7)
- for(let {o,i} of engineMix.motors)o.frequency.setTargetAtTime((ev?(prefs.car==3?142:101)+rpm/17:max(20,rpm/30))*i,t,.039)
- let level=prefs.sound?(prefs.cam==4?.55:1):0
- engineMix.gain.setTargetAtTime(engine?level*(ev?min(.22,v*.046+gas*.14):truck?1.36:1)*(.057+gas*.077+v*.006+(cargo?.018:0))*(shifting?.55:1):0,t,.055)
- noiseGain.gain.setTargetAtTime(level*v*(stage&&['bridge','rails'].includes(part(24-z))?.009:.004),t,.06)
- 
+ let target=ev?v*ratio:idle+v*ratio/(1+(shift-1)*.77)+(shifting?0:load4*(gear==='P'||gear==='N'?(truck?1370:3260):truck?305:614))+flutter*(sin(t*12)+.53*sin(t*23.4))
+ rpm+=((engine?target:0)-rpm)*min(1,dt*(truck?4.6:ev?15:8))
+ let hz=ev?idle+rpm/(prefs.car===3?16:20):max(19,rpm*pulses/60)
+ for(let {o,i,gain} of engineMix.motors){
+ o.frequency.setTargetAtTime(hz*freq[i],t,.035)
+ gain.gain.setTargetAtTime(vol[i]*(i>1?.45+load4*.81:1)*(regen&&i===1?1.84:1),t,.04)
+ }
+ let volume=ev?min(1,v*.85)*(.016+.027*load4+(regen?.008:0)):(truck?.078:.058)+load4*.061+v*.0045
+ engineMix.gain.setTargetAtTime(engine?level*volume*(shifting?.49:1):0,t,.05)
+ boost4.frequency.setTargetAtTime(ev?hz*(regen?.74:2.01):260+rpm*(truck?.61:.354),t,.09)
+ induction4.gain.setTargetAtTime(engine?level*(ev?min(1,v)*.007:load4*(truck?.012:.004)):0,t,.091)
+ flow4.frequency.setTargetAtTime(230+v*67+load4*(ev?114:truck?510:320),t,.06)
+ noiseGain.gain.setTargetAtTime(level*(v*(stage&&['bridge','rails'].includes(part(24-z))?.009:road)+(engine&&!ev?load4*(truck?.061:.027):0)),t,.06)
+ if(truck&&engine&&previous4>0.61&&braking<.05&&v<.42)noiseGain.gain.setTargetAtTime(.092*level,t,.01)
+ previous4=braking
  if(!cruise&&$('keep').classList.contains('on'))refreshTools()
  if(engine&&gear=='R'&&t>revTick){tone(670,.13);revTick=t+1.22}
  if(signal&&t>nextTick){tone(425,.071);nextTick=t+.51}
@@ -723,7 +993,7 @@ const camNames=['Takip','Kuş bakışı · 360°','Geri görüş','Ön tampon','
 function cameraNext(){prefs.cam=(prefs.cam+1)%camNames.length;centerView();save();toast(camNames[prefs.cam])}
 function centerView(){zoom=1;orbit=0}
 function viewList(){menu('Kamera','',camNames.map((n,i)=>[n,'prefs.cam='+i+';centerView();save();resume()']).concat([['Geri','pause()']]))}
-function courseList(){menu('Parkurlar · v0.3','<p>İki kontrol noktası, ardından park. Düşersen son geçişten devam edersin.</p>',[['Liman görevleri','missions()'],['Geri','pause()'],...courses.map(([s],i)=>[(i+1)+' · '+s+(prefs.best[i+12]!=null?' ✓ '+prefs.best[i+12]:''),'start('+(12+i)+')'])])}
+function courseList(){menu('Parkurlar · v0.4','<p>İki kontrol noktası, ardından park. Düşersen son geçişten devam edersin.</p>',[['Liman görevleri','missions()'],['Geri','pause()'],...courses.map(([s],i)=>[(i+1)+' · '+s+(prefs.best[i+12]!=null?' ✓ '+prefs.best[i+12]:''),'start('+(12+i)+')'])])}
 function configDrive(){menu('Kontroller','<p>Pedalı basılı tutup yukarı kaydırarak gücü artır. Direksiyon açısı ön tekerleklerin yönünü gösterir.</p>',[['Geri','pause()'],['Yerleşimi düzenle','arrange()'],...['Hassasiyet','Dönüş hızı','Tuş boyutu','Saydamlık'].map((s,i)=>[s+' · %'+round(100*(prefs[['sens','rate','size','opacity'][i]]||1)),'cycle('+i+')']),['Dar alan kamerası · '+(prefs.tight?'Açık':'Kapalı'),'prefs.tight=!prefs.tight;save();configDrive()'],['Sıfırla','prefs.pos={};prefs.size=prefs.opacity=prefs.rate=prefs.sens=1;save();layout();configDrive()']])}
 function cycle(i){let k=['sens','rate','size','opacity'][i],a=[[.65,.8,1,1.25,1.55],[.7,1,1.35,1.7],[.78,.9,1,1.12],[.5,.72,.85,1]][i];prefs[k]=a[(a.indexOf(prefs[k])+1)%a.length];save();layout();configDrive()}
 let moving
