@@ -17,8 +17,37 @@ i{width:75%;flex:1;background:repeating-linear-gradient(0deg,currentColor 0 4px,
 #rear{position:absolute;top:max(78px,11vh);right:var(--pad);width:min(27vw,46vh,330px);aspect-ratio:2;border-radius:9px;outline:3px solid #101c29;box-shadow:0 4px 10px #0004;pointer-events:none}
 #rear b{position:absolute;top:4px;left:5px;font-size:10px;color:#c2fa56;background:#101c29de;padding:3px 6px;border-radius:5px}
 @media(max-height:500px){#rear{top:62px;width:min(25vw,43vh)}}
+#cab,#dash,#mirror,#mirrorL,#mirrorR,#angleBar,#aux,#more,#apply{position:absolute}
+#cab{inset:0;background:linear-gradient(72deg,transparent 18%,#152030 18.4% 20%,transparent 20.4%) left top/42% 58% no-repeat,linear-gradient(-72deg,transparent 18%,#152030 18.4% 20%,transparent 20.4%) right top/42% 58% no-repeat}
+#mirror,#mirrorL,#mirrorR{outline:4px solid #0e1723;border-radius:7px;top:42%;width:14vw;height:11vh}
+#mirrorL{left:var(--pad)}#mirrorR{right:var(--pad)}
+#mirror{left:39%;width:22%;top:16%;height:9%}
+#dash{bottom:0;height:23vh;left:0;right:0;background:linear-gradient(#384558,#0c1520 42%);border-radius:38% 38% 0 0;text-align:center;border-top:4px solid #0a1527;padding:1.8vh;color:#c9eceb;font-size:11px}
+#aux{top:86px;left:var(--pad);pointer-events:auto;display:grid;gap:5px;z-index:3}
+#aux div{display:flex;gap:4px}#aux button{font-size:12px;padding:8px 11px;border-radius:11px}
+#routes{color:var(--lime);font-weight:800}
+#more{left:106%;top:0;background:#0e1c2def;padding:7px;gap:5px;border-radius:15px;width:180px}
+#angleBar{left:50%;top:64px;transform:translateX(-50%);font-size:11px;padding:5px 10px;border-radius:9px;background:#122133d6;color:#d5f997;white-space:nowrap}
+.lefthand #aux{left:auto;right:var(--pad)}.lefthand #more{left:auto;right:106%}#apply{top:29%;left:50%;transform:translateX(-50%);z-index:12}
+.edit>*{pointer-events:none!important}.edit #apply,.edit #gear,.edit #pedals,.edit #aux,.edit #hand,.edit #wheel{pointer-events:auto!important;outline:2px dashed var(--lime)}
+#toast{z-index:5;max-width:54vw;white-space:normal;text-align:center}
+#act{z-index:4}#sensor{font-variant-numeric:tabular-nums}
+@media(max-height:500px){#aux{top:68px;gap:3px}#aux button{font-size:11px;padding:6px 9px}#angleBar{top:54px}#mirror{top:21%}#cab #dash{height:25vh}#dial{font-size:10px}}
+@media(max-height:370px){#aux{top:65px}#aux button{padding:5px 7px}#wheel{width:35vh}}
 </style>
-<div id="warning" hidden></div><script>window.onerror=function(m,u,n){let a=document.getElementById("warning");a.hidden=false;a.textContent="Oyun hatası · Satır "+n+" · "+m+" — WebGL destekli bir tarayıcıda tekrar aç."}</script><canvas id="view"></canvas><div id="hud"><div id="rear" hidden><b>R</b></div><button id="mission" onclick="missions()"><span id="badge">P</span><div><small id="label"></small><div id="title"></div></div></button>
+<div id="warning" hidden></div><script>window.onerror=function(m,u,n){let a=document.getElementById("warning");a.hidden=false;a.textContent="Oyun hatası · Satır "+n+" · "+m+" — WebGL destekli bir tarayıcıda tekrar aç."}</script><canvas id="view"></canvas><div id="hud"><div id="cab" hidden><div id="mirrorL"></div><div id="mirrorR"></div><div id="mirror"></div><div id="dash"><span id="dial"></span></div></div>
+<div id="aux">
+<button id="routes" onclick="courseList()">⚑ Parkurlar</button>
+<div><button id="horn" aria-label="Korna">Korna</button><button onclick="centerView()" aria-label="Kamerayı ortala">◎</button></div>
+<button onclick="$('more').hidden=!$('more').hidden">Sürüş ▾</button>
+<section id="more" hidden>
+<button id="ign" onclick="ignition()">Kontak</button><button id="lamp" onclick="lightsToggle()">Far</button>
+<button id="bl" onclick="indicators(-1)">◀ Sol</button><button id="br" onclick="indicators(1)">Sağ ▶</button>
+<button id="haz" onclick="indicators(2)">△ Dörtlü</button><button id="traction" onclick="driveMode()">4×4</button>
+<button id="keep" onclick="holdSpeed()">Hızı tut</button><button onclick="$('more').hidden=true;viewList()">Kamera</button>
+</section></div>
+<div id="angleBar"></div><button id="apply" class="primary" hidden onclick="applyLayout()">Kaydet</button>
+<div id="rear" hidden><b>R</b></div><button id="mission" onclick="missions()"><span id="badge">P</span><div><small id="label"></small><div id="title"></div></div></button>
 <div id="speed"><b id="g">D</b> <b id="v">0</b> km/h</div><div id="top"></div>
 <div id="wheel"><svg viewBox="0 0 200 200"><defs><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#56616c"/><stop offset="1" stop-color="#101620"/></linearGradient></defs><circle cx="100" cy="100" r="88" stroke="#c9d5db" stroke-width="21" fill="none"/><circle cx="100" cy="100" r="88" stroke="#17202b" stroke-width="18" fill="none"/><path fill="url(#metal)" stroke="#94a2ae" stroke-width="2" d="M17 79L100 88 183 79 178 106 127 119 112 183 88 183 73 119 22 106Z"/><circle cx="100" cy="100" r="35" fill="#101b27" stroke="#707e89" stroke-width="3"/><path d="M80 108L96 88H106L90 108ZM96 108L112 88H122L106 108Z" fill="#c2fa56"/><path stroke="#c2fa56" stroke-width="20" d="M95 12H105"/></svg></div>
 <div id="pedals"><button id="brake"><i></i>FREN</button><button id="gas"><i></i>GAZ</button></div><button id="hand" onclick="handbrake()">Ⓟ　El freni</button><div id="gear"></div><div id="sensor"></div><button id="act" class="primary" hidden></button><div id="toast"></div></div>
@@ -39,7 +68,7 @@ try{Object.assign(prefs,window.cpInitial||JSON.parse(localStorage.cp3||'{}'))}ca
 const save=()=>{try{localStorage.cp3=JSON.stringify(prefs)}catch{}window.cpSave=JSON.stringify(prefs)}
 const scene=new T.Scene,camera=new T.PerspectiveCamera(54,1,.06,240),r=new T.WebGLRenderer({canvas:$('view'),antialias:true})
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();r.setPixelRatio(min(devicePixelRatio,prefs.quality?1.65:1));r.setSize(innerWidth,innerHeight,false)}
-onresize=resize;resize();$('view').addEventListener('webglcontextlost',e=>e.preventDefault())
+onresize=()=>{resize();layout()};resize();$('view').addEventListener('webglcontextlost',e=>e.preventDefault())
 scene.background=new T.Color(0x91cee8);scene.fog=new T.FogExp2(0xc1deec,.0105)
 scene.add(new T.HemisphereLight(0xfffaff,0xb0bdce,1.74))
 let sun=new T.DirectionalLight(0xffecd1,2.12);sun.position.set(-22,39,17);scene.add(sun);sun.castShadow=true;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap
@@ -111,7 +140,7 @@ wheels=[];for(let s of [-1,1]){
 if(!van){for(let j of [.36,1.44])box(body,j>1?paint:black,s*(u-.107),1.275,j,.059,.59,j>1?.18:.09).rotation.z=s*.26}
 box(body,black,s*(u+.046),1.108,-1.08,.23,.125,.18)
 box(body,paint,s*(u+.051),1.16,-1.08,.23,.052,.18)
-box(body,0xfaf4dc,s*.565,.799,-q,.48,.14,.045)
+box(body,lampMat,s*.565,.799,-q,.48,.14,.045)
 box(body,lights,s*(u-.33),.89,q+.036,.49,.121,.044)
 box(body,reverse,s*.465,.784,q+.033,.18,.045,.05)
 box(body,lights,s*.69,.35,q,.21,.044,.03)
@@ -124,7 +153,7 @@ for(let i=0;i<5;i++)box(spin,0xabbbc5,s*.135,0,0,.02,.415,.033).rotation.x=i*PI/
 box(body,black,0,.355,-q,1.32,.21,.047);box(body,black,0,.325,q,1.35,.2,.05)
 for(let side of [-1,1])sign(body,'34 ECE 09',0,.59,side*(q+.044),.61,.145,'#fafafa','#101927',side==1?0:PI)
 box(body,0xb5c2cc,0,1.013,q-.045,.115,.055,.055)
-loadBox=box(body,0xc29055,0,2.47,.3,1.15,.32,1.32);loadBox.visible=false
+loadBox=box(body,0xc29055,0,2.47,.3,1.15,.32,1.32);loadBox.visible=false;cabSetup()
 }
 const tasks=[['Düz park',0,-7,0,0,5,0],['Geri park',0,25,0,0,14,0],['Sağa dönüş',10.8,-7,0,0,0,90],['Sola dönüş',-10.8,-7,0,0,0,-90],['Dar geçit',15,5,0,15,16,0],['İki araç arası',7.2,25,180,7.2,12,180],['Çapraz yaklaşım',-3.6,-7,0,-14,5,45],['Geri manevra',-7.2,25,0,-15,16,90],['Paralel park',0,17.6,90,-6,13.8,90],['Usta parkı',3.6,-7,180,13,-1,-90],['Depodan teslimat',0,-19.8,0,0,-12,0],['Serbest sürüş',0,0,0,0,5,0]]
 let goal=group(),target=group(goal),tile=new T.MeshBasicMaterial({transparent:true,opacity:.33,color:0x29edbb,depthWrite:false}),edge=new T.MeshBasicMaterial({color:0x58ffcf})
@@ -139,33 +168,45 @@ function handbrake(){hand=!hand;$('hand').classList.toggle('on',hand);toast(hand
 let timer
 function toast(s){$('toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',2400)}
 function setGear(k){if(abs(speed)>.22&&(k=='P'||k=='D'&&speed<0||k=='R'&&speed>0))return toast('Önce frenle ve dur')
-gear=k;if(k=='P')speed=0;$('g').textContent=k;for(let b of $('gear').children)b.classList.toggle('on',b.textContent==k)}
+if(gear!=k){cruise=0;tone(196,.08)}gear=k;if(k=='P')speed=0;$('g').textContent=k;for(let b of $('gear').children)b.classList.toggle('on',b.textContent==k)}
 for(let k of 'PRND'){let b=document.createElement('button');b.textContent=k;b.onclick=()=>setGear(k);$('gear').append(b)}
 function destination(a,b,c){goal.position.set(a,0,b);target.rotation.y=-c*PI/180;goal.visible=index!=11}
 function start(i){
 $('act').hidden=true;
-hand=false;$('hand').classList.remove('on');index=i;let [name,a,b,c,u,v,t]=tasks[i];if(i==10)prefs.car=1;vehicle();x=u;z=v;yaw=t*PI/180;destination(a,b,c);orbit=speed=steer=elapsed=hits=changes=rough=lastDir=0;driveLog=[];playback=null;zoom=1;collision=done=cargo=false;setGear(i==1?'R':'D')
+hand=false;$('hand').classList.remove('on');index=i;let [name,a,b,c,u,v,t]=tasks[i];if([10,17,19].includes(i))prefs.car=1;vehicle();x=u;z=v;yaw=t*PI/180;destination(a,b,c);orbit=speed=steer=elapsed=hits=changes=rough=lastDir=0;driveLog=[];playback=null;zoom=1;collision=done=cargo=false;setGear(i==1?'R':'D')
 $('label').textContent=i<10?'PARK AKADEMİSİ  /  '+String(i+1).padStart(2,'0'):i==10?'KARİYER  /  01':'LİMAN  /  01'
-$('title').textContent=i==10?'Yükü al':name;$('toast').textContent='';save();resume()}
+$('title').textContent=i==10?'Yükü al':name;$('toast').textContent='';startCourse();engine=true;cruise=0;awd=false;headlights=night;signal=0;refreshTools();$('more').hidden=true;save();resume()}
 function distance(X,Z,A,o){
 let dx=o.x-X,dz=o.z-Z,c=cos(A),s=sin(A),C=abs(c),S=abs(s)
 return max(abs(dx)-(o.w+C*W+S*L)/2,abs(dz)-(o.d+C*L+S*W)/2,abs(dx*c+dz*s)-(W+C*o.w+S*o.d)/2,abs(dx*s-dz*c)-(L+S*o.w+C*o.d)/2)}
 function update(dt){
+ if(stage){moveGate(dt)
+ if(falling){falling+=dt;groundY-=9*dt*falling;roll+=dt*fallDir*3.7;if(falling>1.03)restoreGate();return}}
+
 let gas=max(throttle,keys.ArrowUp||keys.w?1:0),br=max(hand?1:0,braking,keys.ArrowDown||keys.s||keys[' ']?1:0)
 let dir=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0)
-if(dir)steer=clamp(steer+dt*dir*2.3,-1,1);else if(!held&&prefs.center)steer-=Math.sign(steer)*min(abs(steer),dt*(prefs.assist?2.5:1.4))
-let old=speed,acc=(van?2.45:3.25)*(cargo?.76:1),power=gear=='D'?1:gear=='R'?-1:0
+if(dir)steer=clamp(steer+dt*dir*2.3*(prefs.rate||1),-1,1);else if(!held&&prefs.center)steer-=Math.sign(steer)*min(abs(steer),dt*(prefs.assist?2.5:1.4)*(prefs.rate||1))
+if(br||hand||!engine||gear!='D')cruise=0
+ if(!engine)gas=0
+ if(cruise&&speed<=cruise)gas=max(gas,.47)
+ let old=speed,acc=(van?2.45:3.25)*(cargo?.76:1),power=gear=='D'?1:gear=='R'?-1:0
 if(gear=='P')speed=0
 else if(br||!gas||!power)speed-=Math.sign(speed)*min(abs(speed),dt*(br?(6.5+prefs.upgrade)*(cargo?.72:1)*br:1.18+.08*abs(speed)))
 else speed=clamp(speed+power*gas*dt*acc,-4.3,van?9:11)
 if(br&&abs(old)>5)rough+=dt*4
 if(abs(speed)>.08){let sign=Math.sign(speed);if(sign!=lastDir){changes++;lastDir=sign}}
-let delta=dt*speed*Math.tan(steer*(van?.555:.59))/B,a=yaw+delta,X=x+dt*speed*sin(yaw+delta/2)+(sin(a)-sin(yaw))*B/2,Z=z-dt*speed*cos(yaw+delta/2)-(cos(a)-cos(yaw))*B/2
+if(stage&&gear!='P'&&!br&&!hand){
+ speed-=sin(pitch)*dt*(awd?3.7:6.8)
+ if(power&&gas)speed+=power*abs(sin(pitch))*gas*dt*(van?9:5);if(!gas&&abs(speed)<.01&&abs(pitch)<.06)speed=0
+ }
+ if(cruise&&!throttle)speed=min(speed,cruise)
+ let delta=dt*speed*Math.tan(steer*(van?.555:.59))/B,a=yaw+delta,X=x+dt*speed*sin(yaw+delta/2)+(sin(a)-sin(yaw))*B/2,Z=z-dt*speed*cos(yaw+delta/2)-(cos(a)-cos(yaw))*B/2
 nearest=100;for(let o of obs)nearest=min(nearest,distance(X,Z,a,o))
-if(nearest<0){if(!collision){hits++;tone(115,.14);toast('Temas · Yön değiştir')}collision=true;speed=0}
+if(waiting&&Z<13){speed=0;Z=z;X=x;a=yaw;if(!collision){toast('Önce yük alanında dur ve P’ye al');throttle=0}}
+ if(nearest<0){if(!collision){hits++;tone(115,.14);toast('Temas · Yön değiştir')}collision=true;speed=0}
 else{if(nearest>.09)collision=false;x=X;z=Z;yaw=a}
-if(speed||elapsed)elapsed+=dt
-if(driveLog.length<3600&&elapsed>driveLog.length*.1)driveLog.push([x,z,yaw,steer,speed])
+ride(dt);if(speed||elapsed)elapsed+=dt
+if(driveLog.length<3600&&elapsed>driveLog.length*.1)driveLog.push([x,z,yaw,steer,speed,groundY,pitch,roll])
 body.rotation.x+=(clamp((speed-old)/dt,-7,4)*-.004-body.rotation.x)*dt*6;body.rotation.z+=((van?.003:.002)*speed*speed*steer-body.rotation.z)*dt*5
 for(let w of wheels)w.spin.rotation.x-=speed*dt/.351
 lights.color.set(br||gear=='P'?0xff7777:0xd71d15);reverse.color.set(gear=='R'?white:0x747e84)
@@ -178,84 +219,347 @@ let fit=m+(W*abs(cos(ang))+L*sin(ang))/2<1.68&&n+(L*abs(cos(ang))+W*sin(ang))/2<
 edge.color.set(fit?0xbaff40:dist<3?0xffb936:0x5effd4);tile.color.copy(edge.color)
 marker.visible=dist>4;marker.position.y=1.65+.11*sin(performance.now()/310)
 $('act').hidden=true
-let info=index==11?'Serbest sürüş':fit?'Frenle · P’ye al':dist<3?(angle>90?'Ters yön · Dön':('Yan '+round(m*100)+' cm · '+round(angle)+'°')):('↑ → ↓ ←'.split(' ')[(round((Math.atan2(dx,-dz)-yaw)/(PI/2))%4+4)%4]+'  '+dist.toFixed(1)+' m')
+if(stage)$('title').textContent=routeInfo()
+ let info=index==11?'Serbest sürüş':fit?'Frenle · P’ye al':dist<3?(angle>90?'Ters yön · Dön':('Yan '+round(m*100)+' cm · '+round(angle)+'°')):('↑ → ↓ ←'.split(' ')[(round((Math.atan2(dx,-dz)-yaw)/(PI/2))%4+4)%4]+'  '+dist.toFixed(1)+' m')
 if(nearest<1.65){info+='  |  '+max(0,round(nearest*100))+' cm';if(elapsed>beep&&speed){tone(910,.09);beep=elapsed+.12+nearest*.32}}else beep=0
-$('sensor').textContent=info;$('sensor').style.color=nearest<.5?'#ff956f':'white'
-if(index==11||!fit||gear!='P'||done)return
-if(index==10){let b=$('act');b.hidden=false;b.textContent=cargo?'Yükü indir':'Yükü al';b.onclick=()=>{if(cargo)finish(m,n,angle);else{cargo=true;loadBox.visible=true;destination(0,25,180);$('title').textContent='Yükü teslim et';toast('Yüklendi · Geri çık ve güneye ilerle');tone(600,.24);b.hidden=true}}}
+if(stage&&checkpoint<84&&!waiting&&nearest>1.65){let s=24-z;info='⚑ '+max(0,round((checkpoint?84:44)-s))+' m · '+(stage[checkpoint?2:1]=='hill'?'Rampada gaz ver':'Kontrol noktası')}
+ $('sensor').textContent=info;$('sensor').style.color=nearest<.5?'#ff956f':'white'
+if(index==11||!fit||gear!='P'||done||falling||(stage&&!waiting&&checkpoint<84))return
+if(index==10||freight){let b=$('act');b.hidden=false;b.textContent=cargo?'Yükü indir':'Yükü al';b.onclick=()=>{if(cargo)finish(m,n,angle);else{cargo=true;loadBox.visible=true;if(stage){waiting=false;destination(0,-70,0)}else destination(0,25,180);$('title').textContent='Yükü teslim et';toast(stage?'Yük sabitlendi · D ile ilerle':'Yüklendi · Geri çık ve güneye ilerle');tone(600,.24);b.hidden=true}}}
 else finish(m,n,angle)}
 function finish(m,n,a){
 done=true;tone(740,.33);let score=max(0,100-round(min(30,m*27+n*10)+min(25,hits*6)+min(15,a*1.25)+min(10,max(0,changes-2)*2)+min(10,max(0,elapsed-45)/6)+min(10,rough)))
-let pay=score*(index==10?10:3);prefs.coins+=pay;prefs.best[index]=max(prefs.best[index]||0,score);save();result={score,pay,m,n,a};summary()}
+let pay=score*(freight||index==10?10:stage?6:3);prefs.coins+=pay;prefs.best[index]=max(prefs.best[index]||0,score);save();result={score,pay,m,n,a};summary()}
 let result
-function summary(){let {score,pay,m,n,a}=result;menu('Görev tamamlandı','<h1><em>'+score+' / 100</em>　+'+pay+' ₺</h1><em>'+('★'.repeat(1+[50,70,85,95].filter(n=>score>=n).length))+'</em><p>Yanal sapma '+round(m*100)+' cm · Boyuna sapma '+round(n*100)+' cm · Açı '+a.toFixed(1)+'°<br>'+hits+' temas · '+changes+' manevra · '+round(elapsed)+' sn<br>'+ (hits?'Dar alanda gazı kısa dokunuşlarla kullan.':a>4?'Çizgilere paralel olduğunda direksiyonu düzelt.':m>.22?'İki yandaki boşlukları eşitle.':'İyi hizalama!')+'</p>',[['Sıradaki görev','start((index+1)%11)'],['Tekrar dene','start(index)'],['Sürüşü izle','replay()'],['Görevler','missions()']])}
+function summary(){let {score,pay,m,n,a}=result;menu('Görev tamamlandı','<h1><em>'+score+' / 100</em>　+'+pay+' ₺</h1><em>'+('★'.repeat(1+[50,70,85,95].filter(n=>score>=n).length))+'</em><p>Yanal sapma '+round(m*100)+' cm · Boyuna sapma '+round(n*100)+' cm · Açı '+a.toFixed(1)+'°<br>'+hits+' temas · '+changes+' manevra · '+round(elapsed)+' sn<br>'+ (hits?'Dar alanda gazı kısa dokunuşlarla kullan.':a>4?'Çizgilere paralel olduğunda direksiyonu düzelt.':m>.22?'İki yandaki boşlukları eşitle.':'İyi hizalama!')+'</p>',[['Sıradaki görev','start(index>=12?12+(index-11)%courses.length:(index+1)%11)'],['Tekrar dene','start(index)'],['Sürüşü izle','replay()'],['Görevler','missions()']])}
 function replay(){if(driveLog.length<2)return;playback=0;resume();$('act').hidden=true;toast('Tekrar · 2×')}
 const rearCam=new T.PerspectiveCamera(68,2,.06,120),rearMap=new T.WebGLRenderTarget(512,256),rearScene=new T.Scene(),flatCam=new T.OrthographicCamera(-1,1,1,-1,0,2)
 const screenQuad=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:rearMap.texture,depthTest:false,depthWrite:false}))
 screenQuad.position.z=-1;screenQuad.scale.x=-1;rearScene.add(screenQuad)
-function rearView(){
-const frame=$('rear')
-frame.hidden=gear!='R'||!prefs.auto||prefs.cam===2
-if(frame.hidden)return
-const rect=frame.getBoundingClientRect(),left=rect.left,bottom=innerHeight-rect.bottom
-const visible=car.visible,showMark=marker.visible
-car.visible=false;marker.visible=false
-rearCam.position.set(x-sin(yaw)*L/2,van?1.56:1.16,z+cos(yaw)*L/2)
-rearCam.lookAt(rearCam.position.x-3*sin(yaw),0,rearCam.position.z+3*cos(yaw))
-r.shadowMap.autoUpdate=false
-r.setRenderTarget(rearMap);r.render(scene,rearCam);r.setRenderTarget(null)
-r.setScissorTest(true);r.setScissor(left,bottom,rect.width,rect.height);r.setViewport(left,bottom,rect.width,rect.height)
-r.render(rearScene,flatCam)
-r.setScissorTest(false);r.setViewport(0,0,innerWidth,innerHeight)
-r.shadowMap.autoUpdate=true;car.visible=visible;marker.visible=showMark
+const portObs=obs, courses=[
+ ['Körfez köprüsü','bridge','bumps','Köprüden geç, kasislerde yavaşla.'],
+ ['Tersaneler','slalom','gate','Bariyerlerin açık yanından geç, yeşili bekle.'],
+ ['Dağ geçidi','hill','cross','Rampayı çık ve çapraz tümsekleri aş.'],
+ ['İkiz raylar','rails','bridge','Tekerlekleri iki ayrı platformda tut.'],
+ ['Vardiya değişimi','gate','slalom','Geçidi bekle, slalomdan sonra geri park et.'],
+ ['Fener ikmali','bridge','hill','Yükü al, köprü ve rampayı aş, yükü indir.'],
+ ['Kayalık kıyı','cross','rails','Dengeyi koru, dar raylara düz gir.'],
+ ['Gece sevkiyatı','bumps','gate','Yükü al ve bariyeri geç. Farları kullan.']
+]
+for(let [i,c] of courses.entries())tasks.push([c[0],0,-70,i===4?180:0,0,24,0])
+const names={bridge:'Dar köprü',bumps:'Kasisler',slalom:'Slalom',gate:'Hareketli bariyer',hill:'Dik rampa',rails:'İkiz raylar',cross:'Çapraz tümsekler'}
+let track,stage,groundY=0,vertical=0,pitch=0,roll=0,air=0,falling=0,fallDir=1,checkpoint=0,stageTime=0,barriers=[],freight=false,night=false,waiting=false,thud=0
+const waterColor=0x38899c
+function part(s){return !stage?null:s>=12&&s<=38?stage[1]:s>=52&&s<=78?stage[2]:null}
+function roadY(s,u){
+ let k=part(s),v=s-(s>=52?52:12)
+ if(k=='hill')return clamp(min(v-1,25-v)*.31,0,2.85)
+ if(k=='bridge')return .95*sin(PI*v/26)**2
+ if(k=='bumps'||k=='cross'){
+ let d=v+(k=='cross'?u*.69:0)
+ return d>2&&d<24?(k=='cross'?.42:.235)*max(0,cos((d-6)*PI/3.25))**2:0
+ }
+ return 0
 }
+function supported(s,u){
+ let k=part(s)
+ if(k=='rails')return abs(abs(u)-.91)<.49
+ if(k=='bridge')return abs(u)<1.72
+ return s>=-9&&s<=104&&abs(u)<(k?5.4:7)
+}
+function makeTrack(){
+ if(track){scene.remove(track);track.traverse(m=>{if(m.geometry&&m.geometry!==cube&&m.geometry!==tube)m.geometry.dispose();if(m.material?.map){m.material.map.dispose();m.material.dispose()}})}
+ world.visible=!stage;obs=stage?[]:portObs;barriers=[]
+ night=index===19;scene.background.set(night?0x122344:0x91cee8);scene.fog.color.set(night?0x172f49:0xc1deec)
+ scene.children.find(o=>o.isHemisphereLight).intensity=night?.58:1.74;sun.intensity=night?.37:2.12
+ sun.position.set(-22,39,stage?-16:17);sun.target.position.set(0,0,stage?-33:0);sun.target.updateMatrixWorld()
+ if(!stage){track=null;return}
+ track=group();box(track,waterColor,0,-4.4,-25,220,.6,280)
+ function obstacle(u,s,w,d,h,c){
+ let y=roadY(s,u),b=box(track,c,u,y+h/2,24-s,w,h,d)
+ obs.push({x:u,z:24-s,w,d});return b
+ }
+ function surface(start,len,l,rgt,col,dy=0){
+ let points=[],indices=[],N=Math.ceil(len*5),M=8
+ for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){
+ let s=start+i*len/N,u=l+(rgt-l)*j/M
+ points.push(u,roadY(s,u)+dy,24-s)
+ if(i&&j){let b=points.length/3-1;indices.push(b-M-2,b-M-1,b,b-M-2,b,b-1)}
+ }
+ let g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(points,3));g.setIndex(indices);g.computeVertexNormals()
+ let m=mesh(track,g,col,0,0,0);m.castShadow=false
+ }
+ for(let [s,len] of [[-9,21],[38,14],[78,26]]){
+ box(track,0x56626d,0,-.29,24-s-len/2,14,.58,len)
+ for(let side of [-1,1]){
+ box(track,white,side*6.65,.012,24-s-len/2,.11,.018,len)
+ for(let a=0;a<3;a++)box(track,steel,side*5,-2.25,24-s-len*(a+.5)/3,.85,4.5,.85)
+ }
+ }
+ for(let s of [12,52]){
+ let k=part(s),width=k=='bridge'?1.72:5.4
+ for(let side of [-1,1]){
+ let a=k=='rails'?.42:0,b=k=='rails'?1.4:width
+ surface(s,26,side<0?-b:a,side<0?-a:b,k=='rails'?0x9a653d:k=='bridge'?0x426579:0x53636d)
+ surface(s,26,side*b-.055,side*b+.055,yellow,.022)
+ if(a)surface(s,26,side*a-.04,side*a+.04,white,.025)
+ for(let j=0;j<=26;j+=6.5){
+ let h=roadY(s+j,side*b)
+ box(track,steel,side*(b-.2),(h-4.3)/2,24-s-j,.32,h+4.25,.4)
+ if(k!='rails')box(track,yellow,side*(b-.1),h+.24,24-s-j,.095,.47,.1)
+ }
+ }
+ if(k=='bumps'||k=='cross')for(let v of [6,12.5,19])surface(s+v-.23,.46,-5.38,5.38,0xffab20,.035)
+ if(k=='slalom')for(let j=0;j<3;j++){
+ let side=j%2===0?-1:1,t=s+3+j*10
+ obstacle(side*2.68,t,5.44,.48,.82,0xf0662a)
+ for(let a=0;a<5;a++)box(track,white,side*(a+.62),.45,24-t,.38,.65,.51).rotation.z=-.34
+ }
+ if(k=='gate'){
+ let t=s+13
+ for(let d of [-1,1]){obstacle(d*4.65,t,1.5,.8,4.8,ink);box(track,yellow,d*4.65,4.7,24-t,1.54,.3,.86)}
+ let gate=box(track,0xdd462d,0,1,24-t,7.8,.32,.35)
+ for(let j=-3;j<=3;j++)box(gate,white,j/7.8,0,0,.055,1.04,1.06)
+ let light=box(track,0xeb4939,-4.65,3.1,24-t+.45,.8,.8,.2),bound={x:0,z:24-t,w:7.8,d:.45}
+ obs.push(bound);barriers.push({gate,light,bound})
+ }
+ for(let d of [-1,1]){let a=d*5.9;box(track,steel,a,1.6,26-s,.17,3.2,.17);sign(track,k=='rails'?'1 + 1':k=='bridge'?'3.4 m':k=='gate'?'STOP':'10',a,2.7,26.12-s,2,1.1,'#112c3d','#c2fa56')}
+ }
+ for(let s of [44,84]){
+ for(let d of [-1,1])box(track,0xb4fa52,d*6.45,1.8,24-s,.16,3.6,.16)
+ for(let j=-6;j<=6;j++)box(track,j%2?white:ink,j,.017,24-s,.98,.02,.44)
+ }
+ for(let i=0;i<38;i++){
+ let side=i%2?1:-1,t=i*4.2-28,h=5+((i*17)%19)
+ mesh(track,new T.ConeGeometry(12,h,6),i%3?0x587c85:0x7f9994,side*(26+i%5*6),h*.5-4,24-t)
+ if(i%4==0){box(track,steel,-15,-2,24-t,.9,5,.9);box(track,yellow,-15,1,24-t,1,1,1)}
+ }
+ for(let d of [-1,1])for(let j of [0,1])box(track,j?0xab502d:steel,d*5,1.3+j*2.6,-74,3,2.6,7)
+ box(track,ink,0,2,-83,17,6,1);sign(track,'CARGO  /  09',0,3,-82.42,9,1.5,'#142538','#bffa5a')
+ for(let s of [7,94]){if(s==7&&!freight)continue;for(let d of [-1,1])box(track,white,d*1.8,.017,24-s,.1,.025,6.6)}
+ // Batch repeated scenery on each course.
+ track.updateMatrixWorld(true);let sets=new Map()
+ for(let o of [...track.children])if(o.geometry===cube&&!o.children.length&&!barriers.some(b=>b.light===o)){
+ let key=o.material.uuid+o.castShadow;if(!sets.has(key))sets.set(key,[]);sets.get(key).push(o)}
+ for(let list of sets.values()){if(list.length<2)continue;let b=new T.InstancedMesh(cube,list[0].material,list.length);list.forEach((o,i)=>{b.setMatrixAt(i,o.matrixWorld);o.removeFromParent()});b.receiveShadow=true;b.castShadow=list[0].castShadow;track.add(b)}
+}
+function resetRide(){groundY=vertical=pitch=roll=air=falling=thud=0;for(let w of wheels)w.m.position.y=.34}
+function startCourse(){
+ stage=courses[index-12];freight=index===17||index===19;waiting=freight;checkpoint=stageTime=0;resetRide();makeTrack()
+ if(stage){$('label').textContent='PARKUR  /  '+(index-11)+'  ·  0/2';$('title').textContent=tasks[index][0];if(waiting)destination(0,17,0);toast(stage[3])}
+}
+function restoreGate(){
+ x=0;z=24-checkpoint;yaw=steer=speed=orbit=0;hand=false;$('hand').classList.remove('on');resetRide();setGear('D');resetInput();hits++;toast('Kontrol noktası · D vitesi')
+}
+function moveGate(dt){
+ stageTime+=dt
+ for(let {gate,light,bound} of barriers){
+ let high=clamp((sin(stageTime*.96)+.2)*2,0,1),near=abs(z-bound.z)<L*.5+.55
+ if(near&&bound.x>50)high=1
+ gate.position.y=.86+high*3.15;bound.x=gate.position.y>(van?2.84:1.87)?100:0
+ light.material=materials[bound.x?0xb4fa52:0xdd462d]
+ }}
+function ride(dt){
+ if(!stage)return
+ let S=sin(yaw),C=cos(yaw),heights=[],left=0,right=0,front=0,back=0
+ for(let w of wheels){
+ let u=w.m.position.x,U=x+u*C-w.z*S,s=24-z-u*S-w.z*C
+ let h=roadY(s,U),ok=supported(s,U)
+ if(ok){if(u<0)left++;else right++;if(w.z<0)front++;else back++}
+ heights.push(h-(ok?0:.33))
+ }
+ const [lf,lr,rf,rr]=heights,y=(lf+lr+rf+rr)/4
+ let targetPitch=Math.atan((lf+rf-lr-rr)/(2*B)),targetRoll=Math.atan((rf+rr-lf-lr)/(2*(W-.112)))
+ let before=vertical
+ vertical+=((y-groundY)*149-vertical*19)*dt;groundY+=vertical*dt
+ pitch+=(targetPitch-pitch)*min(1,dt*11);roll+=(targetRoll-roll)*min(1,dt*12)
+ thud=max(0,thud-dt)
+ if(thud===0&&before>.21&&vertical<=.21&&abs(speed)>1){tone(74,.19);thud=.29;if(abs(speed)>4)rough+=1.5}
+ wheels.forEach((w,i)=>w.m.position.y=.34+clamp(heights[i]-groundY+w.z*sin(pitch)-w.m.position.x*sin(roll),-.16,.16))
+ if(!left||!right||!front||!back||abs(roll)+abs(speed*speed*Math.tan(steer*.59)/B)*(cargo?.076:.047)>1.06)air+=dt
+ else air=0
+ if(air>.19){fallDir=!left?1:!right?-1:Math.sign(steer)||1;falling=.01;speed=0;tone(91,.45);toast('Denge kayboldu')}
+ if(!waiting&&left+right==4&&abs(x)<6){
+ let s=24-z,next=s>=84?84:s>=44?44:0
+ if(next>checkpoint){checkpoint=next;tone(860,.21);$('label').textContent='PARKUR  /  '+(index-11)+'  ·  '+(next==44?1:2)+'/2';toast(next==44?'Kontrol noktası · '+names[stage[2]]:index==16?'Son adım · Geri park':'Son adım · Park et')}
+ }
+}
+function routeInfo(){
+ if(!stage)return ''
+ let s=24-z
+ if(waiting)return 'Yükü al'
+ if(s>=81)return index==16?'Geri park':freight?'Yükü indir':'Park et'
+ let k=stage[s<40?1:2]
+ if(k=='gate'&&barriers[0].bound.z<z)return barriers[0].bound.x?'Geçiş açık':'Kırmızı · Bekle'
+ return names[k]
+}
+let engine=true,cruise=0,awd=false,headlights=false,flash=0,signal=0,engineMix,rpm=850,shift=1,shifting=0,noiseGain,hornGain,customizing=false
+function soundInit(){
+ if(!ac||engineMix)return
+ engineMix=ac.createGain();engineMix.gain.value=0;engineMix.connect(ac.destination)
+ let motors=[]
+ for(let i of [1,2,3,4,6]){
+ let o=ac.createOscillator(),gain=ac.createGain();o.type=i===1?'triangle':'sine';o.frequency.value=30
+ gain.gain.value=.6/i;o.connect(gain);gain.connect(engineMix);o.start();motors.push({o,i})
+ }
+ engineMix.motors=motors
+ let data=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),a=data.getChannelData(0)
+ for(let j=0;j<a.length;j++)a[j]=Math.random()*2-1
+ let noise=ac.createBufferSource(),filter=ac.createBiquadFilter()
+ noise.buffer=data;noise.loop=true;filter.type='lowpass';filter.frequency.value=600
+ noiseGain=ac.createGain();noiseGain.gain.value=0;noise.connect(filter);filter.connect(noiseGain);noiseGain.connect(ac.destination);noise.start()
+ hornGain=ac.createGain();hornGain.gain.value=0;hornGain.connect(ac.destination)
+ for(let f of [349,440]){let o=ac.createOscillator();o.type='triangle';o.frequency.value=f;o.connect(hornGain);o.start()}
+}
+function quiet(){if(engineMix)for(let n of [noiseGain,engineMix,hornGain])n.gain.setTargetAtTime(0,ac.currentTime,.024)}
+let nextTick=0,revTick=0
+function driveSound(dt){
+ if(!engineMix)return
+ let t=ac.currentTime,v=abs(speed),gas=max(throttle,keys.w||keys.ArrowUp?1:0),k=shift
+ if(v>shift*4.2&&shift<3)shift++
+ else if(shift>1&&v<(shift-1)*4.2-.9)shift--
+ if(k!=shift)shifting=.19
+ shifting=max(0,shifting-dt)
+ let target=engine?(van?700:855)+v*(van?510:635)/shift+(shifting?0:gas*(gear=='P'||gear=='N'?3100:760))+sin(t*9)*14:0
+ rpm+=(target-rpm)*min(1,dt*7)
+ for(let {o,i} of engineMix.motors)o.frequency.setTargetAtTime(max(22,rpm/30)*i,t,.039)
+ let level=prefs.sound?(prefs.cam==4?.55:1):0
+ engineMix.gain.setTargetAtTime(engine?level*(.057+gas*.077+v*.006+(cargo?.018:0))*(shifting?.55:1):0,t,.055)
+ noiseGain.gain.setTargetAtTime(level*v*(stage&&['bridge','rails'].includes(part(24-z))?.009:.004),t,.06)
+ 
+ if(!cruise&&$('keep').classList.contains('on'))refreshTools()
+ if(engine&&gear=='R'&&t>revTick){tone(670,.13);revTick=t+1.22}
+ if(signal&&t>nextTick){tone(425,.071);nextTick=t+.51}
+}
+function ignition(){engine=!engine;cruise=0;tone(engine?152:89,.32);toast(engine?'Motor çalışıyor':'Kontak kapalı');refreshTools()}
+function lightsToggle(){headlights=!headlights;refreshTools()}
+function holdSpeed(){cruise=cruise?0:gear=='D'&&speed>.65?speed:0;toast(cruise?'Hız sabitlendi':'Sabitleme kapalı · D ile ilerle');refreshTools()}
+function indicators(v){signal=signal===v?0:v;refreshTools()}
+function driveMode(){if(!van)return toast('4×4 için Atlas Van seç');awd=!awd;refreshTools()}
+function refreshTools(){for(let [id,state] of Object.entries({ign:engine,lamp:headlights,keep:cruise,traction:awd,bl:signal==-1,br:signal==1,haz:signal==2}))$(id).classList.toggle('on',!!state)}
+$('horn').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);if(hornGain&&prefs.sound)hornGain.gain.setTargetAtTime(.17,ac.currentTime,.015)}
+$('horn').onlostpointercapture=()=>{if(hornGain)hornGain.gain.setTargetAtTime(0,ac.currentTime,.02)}
+const beam=new T.SpotLight(0xfff3d7,0,30,.61,.64,1.5),lampMat=new T.MeshBasicMaterial(),bulbs=[new T.MeshBasicMaterial(),new T.MeshBasicMaterial()]
+scene.add(beam,beam.target)
+function lightCar(){
+ let t=performance.now(),blink=t%1000<500
+ bulbs.forEach((b,i)=>b.color.set(blink&&(signal==2||signal==i*2-1)?0xffba15:0x743319))
+ lampMat.color.set(headlights?0xfffbea:0x9ca9b3)
+ beam.intensity=headlights?140:0
+ beam.position.set(x+sin(yaw)*2,groundY+1,z-cos(yaw)*2);beam.target.position.set(x+sin(yaw)*11,groundY+sin(pitch)*10,z-cos(yaw)*11)
+}
+function cabSetup(){
+ for(let s of [-1,1]){
+ box(body,bulbs[s<0?0:1],s*(W/2-.16),.897,L/2+.061,.115,.123,.046)
+ box(body,bulbs[s<0?0:1],s*.74,.8,-L/2-.034,.1,.12,.03)
+ }
+}
+function viewport(id,offset,angle){
+ const b=$(id).getBoundingClientRect(),X=b.left,Y=innerHeight-b.bottom
+ rearCam.aspect=b.width/b.height;rearCam.fov=id=='rear'?68:48;rearCam.updateProjectionMatrix()
+ rearCam.position.set(x-sin(yaw)*(id=='rear'?L/2:.18)+cos(yaw)*offset,groundY+(van?1.56:1.16),z+cos(yaw)*(id=='rear'?L/2:.18)+sin(yaw)*offset)
+ rearCam.lookAt(rearCam.position.x-3*sin(yaw+angle),groundY+(id=='rear'?0:.78)-sin(pitch)*3,rearCam.position.z+3*cos(yaw+angle))
+ r.setRenderTarget(rearMap);r.render(scene,rearCam);r.setRenderTarget(null)
+ r.setScissorTest(true);r.setScissor(X,Y,b.width,b.height);r.setViewport(X,Y,b.width,b.height)
+ r.render(rearScene,flatCam);r.setScissorTest(false);r.setViewport(0,0,innerWidth,innerHeight)
+}
+function rearView(){
+ const cab=prefs.cam==4,reverseView=gear=='R'&&prefs.auto&&prefs.cam!==2
+ $('rear').hidden=!reverseView;$('cab').hidden=!cab
+ $('mirror').hidden=!cab||reverseView
+ if(!cab&&!reverseView)return
+ const visible=car.visible,showMark=marker.visible
+ car.visible=false;marker.visible=false;r.shadowMap.autoUpdate=false
+ if(reverseView)viewport('rear',0,0)
+ if(cab){
+ $('dial').textContent=round(rpm/100)*100+' rpm  ·  '+round(abs(speed)*3.6)+' km/h'
+ viewport('mirrorL',-W/2,.39);viewport('mirrorR',W/2,-.39)
+ if(!reverseView)viewport('mirror',0,0)
+ }
+ r.shadowMap.autoUpdate=true;car.visible=visible;marker.visible=showMark
+}
+const camNames=['Takip','Kuş bakışı · 360°','Geri görüş','Ön tampon','Kokpit','Sol ön teker','Sağ arka teker','Kaput']
+function cameraNext(){prefs.cam=(prefs.cam+1)%camNames.length;centerView();save();toast(camNames[prefs.cam])}
+function centerView(){zoom=1;orbit=0}
+function viewList(){menu('Kamera','',camNames.map((n,i)=>[n,'prefs.cam='+i+';centerView();save();resume()']).concat([['Geri','pause()']]))}
+function courseList(){menu('Parkurlar · v0.2','<p>İki kontrol noktası, ardından park. Düşersen son geçişten devam edersin.</p>',[['Liman görevleri','missions()'],['Geri','pause()'],...courses.map(([s],i)=>[(i+1)+' · '+s+(prefs.best[i+12]!=null?' ✓ '+prefs.best[i+12]:''),'start('+(12+i)+')'])])}
+function configDrive(){menu('Kontroller','<p>Pedalı basılı tutup yukarı kaydırarak gücü artır. Direksiyon açısı ön tekerleklerin yönünü gösterir.</p>',[['Geri','pause()'],['Yerleşimi düzenle','arrange()'],...['Hassasiyet','Dönüş hızı','Tuş boyutu','Saydamlık'].map((s,i)=>[s+' · %'+round(100*(prefs[['sens','rate','size','opacity'][i]]||1)),'cycle('+i+')']),['Dar alan kamerası · '+(prefs.tight?'Açık':'Kapalı'),'prefs.tight=!prefs.tight;save();configDrive()'],['Sıfırla','prefs.pos={};prefs.size=prefs.opacity=prefs.rate=prefs.sens=1;save();layout();configDrive()']])}
+function cycle(i){let k=['sens','rate','size','opacity'][i],a=[[.65,.8,1,1.25,1.55],[.7,1,1.35,1.7],[.78,.9,1,1.12],[.5,.72,.85,1]][i];prefs[k]=a[(a.indexOf(prefs[k])+1)%a.length];save();layout();configDrive()}
+let moving
+function arrange(){customizing=true;$('modal').hidden=true;$('hud').classList.add('edit');$('apply').hidden=false}
+function applyLayout(){moving=null;customizing=false;$('hud').classList.remove('edit');$('apply').hidden=true;save();resume()}
+let movable=['wheel','pedals','gear','hand','aux']
+for(let id of movable){
+ let b=$(id)
+ b.addEventListener('pointerdown',e=>{if(!customizing)return;e.stopImmediatePropagation();b.setPointerCapture(e.pointerId);let rect=b.getBoundingClientRect();moving={id,dx:e.clientX-rect.left,dy:e.clientY-rect.top}},true)
+ b.addEventListener('pointermove',e=>{if(!customizing||moving?.id!=id)return;e.stopImmediatePropagation();prefs.pos??={};prefs.pos[id]=[(e.clientX-moving.dx)/innerWidth,(e.clientY-moving.dy)/innerHeight];reposition()},true)
+ b.addEventListener('click',e=>{if(customizing)e.stopImmediatePropagation()},true)
+}
+function reposition(){for(let id of movable){
+ let b=$(id),s=b.style,p=prefs.pos?.[id];s.opacity=prefs.opacity||1;s.scale=prefs.size||1;s.transformOrigin=p?'center':id=='aux'?'left top':'center bottom'
+ if(p){let scale=prefs.size||1;s.left=(clamp(p[0]*innerWidth,5,innerWidth-b.offsetWidth*scale-5)+(scale-1)*b.offsetWidth/2)+'px';s.top=(clamp(p[1]*innerHeight,4,innerHeight-b.offsetHeight*scale-5)+(scale-1)*b.offsetHeight/2)+'px';s.right=s.bottom='auto'}
+ else{s.top='';s.bottom='';if(id=='aux')s.left=s.right=''}
+}}
 function render(){
-car.position.set(x,0,z);car.rotation.y=-yaw;for(let w of wheels)if(w.z<0)w.m.rotation.y=-steer*.59
+car.position.set(x,groundY,z);car.rotation.set(pitch,-yaw,roll,'YXZ');lightCar()
+ $('angleBar').textContent=(signal&&performance.now()%1000<500?(signal==-1?'◀ ':signal==1?'▶ ':'◀ ▶ '):'')+(engine?(steer<-.02?'↖ ':steer>.02?'↗ ':'↑ ')+round(abs(steer)*(van?31.8:33.8))+'°':'Motor kapalı')+(cruise?' · SABİT':'')+(hand?' · EL FRENİ':'')
+ for(let w of wheels)if(w.z<0)w.m.rotation.y=-steer*(van?.555:.59)
 $('wheel').style.transform='rotate('+steer*prefs.turn/2+'deg)';$('v').textContent=round(abs(speed)*3.6)
 let mode=prefs.cam
 let a=yaw+orbit,f=sin(a),k=-cos(a),h=van?1.2:0
-car.visible=mode!=3&&mode!=2
-if(mode==1){camera.position.set(x-f*.02,16*zoom,z-k*.02);camera.lookAt(x,0,z)}
+let tight=prefs.tight&&nearest<.65&&mode==0&&gear!='R'
+ car.visible=mode!=3&&mode!=2&&mode!=4
+if(mode==4||mode==7||mode==5||mode==6){
+ let front=mode!==6,right=mode===6?1:-1,wheelCam=mode===5||mode===6
+ let dx=wheelCam?right*(W/2+.36):mode===4?-.31:0,dz=wheelCam?(front?B/2-.85:-B/2+.85):mode===7?1.41:.4
+ let look=front?1:-1
+ camera.position.set(x+cos(yaw)*dx+sin(yaw)*dz,groundY+(wheelCam?.94:mode==4?(van?1.78:1.29):1.18)+sin(pitch)*dz,z+sin(yaw)*dx-cos(yaw)*dz)
+ camera.lookAt(camera.position.x+f*look*(wheelCam?1.65:8),groundY+(wheelCam?0:.4)+sin(pitch)*look*(wheelCam?1.65:8),camera.position.z+k*look*(wheelCam?1.65:8))
+ }else if(mode==1||tight){camera.position.set(x-f*.02,16*zoom,z-k*.02);camera.lookAt(x,0,z)}
 else if(mode==2||mode==3){let s=mode==2?-1:1;camera.position.set(x+sin(yaw)*s*L/2,1.36+h*.48,z-cos(yaw)*s*L/2);camera.lookAt(camera.position.x+s*f*6,.04,camera.position.z+s*k*6)}
 else{let d=(7.3+h)*zoom;for(let o of obs){for(let b=2.8;b<d;b+=.45)if(abs(x-f*b-o.x)<o.w/2+.14&&abs(z-k*b-o.z)<o.d/2+.14&&o.z==-28)d=b-.25}
 camera.position.set(x-f*d,(4.15+h)*zoom,z-k*d);camera.lookAt(x+f*2.25,.45,z+k*2.25)}
-guide.visible=gear=='R'&&prefs.assist
-if(guide.visible){let p=x-B/2*sin(yaw),q=z+B/2*cos(yaw),u=yaw;for(let i=0;i<16;i++){u-=.33*Math.tan(steer*.59)/B;p-=.33*sin(u);q+=.33*cos(u);for(let j of [0,1]){let b=dots[i*2+j],off=(j-.5)*W;b.position.set(p+off*cos(u)-(L-B)/2*sin(u),.08,q+off*sin(u)+(L-B)/2*cos(u));b.rotation.y=-u}}}
+if(mode<4)camera.position.y+=groundY
+ if(mode==0&&!tight&&stage){camera.position.y=max(camera.position.y,roadY(24-camera.position.z,camera.position.x)+2.3);camera.lookAt(x+f*2.25,groundY+.45+pitch*1.7,z+k*2.25)}
+ guide.visible=gear=='R'&&prefs.assist
+if(guide.visible){let p=x-B/2*sin(yaw),q=z+B/2*cos(yaw),u=yaw;for(let i=0;i<16;i++){u-=.33*Math.tan(steer*.59)/B;p-=.33*sin(u);q+=.33*cos(u);for(let j of [0,1]){let b=dots[i*2+j],off=(j-.5)*W;b.position.set(p+off*cos(u)-(L-B)/2*sin(u),.08,q+off*sin(u)+(L-B)/2*cos(u));b.position.y+=roadY(24-b.position.z,b.position.x);b.rotation.y=-u}}}
 r.render(scene,camera);rearView()}
-function resetInput(){keys={};held=false;throttle=braking=0;for(let id of ['brake','gas'])$(id).classList.remove('on')}
-function menu(title,content,buttons){paused=true;resetInput();$('modal').hidden=false;$('panel').innerHTML='<small>CARGO & PARK　 /　'+prefs.coins+' ₺</small><h1>'+title+'</h1>'+content+'<section>'+buttons.map(([s,fn],i)=>'<button class="'+(i?'':'primary')+'" onclick="'+fn+'">'+s+'</button>').join('')+'</section>';$('panel').scrollTop=0}
+function resetInput(){quiet();keys={};held=false;throttle=braking=0;for(let id of ['brake','gas'])$(id).classList.remove('on')}
+function menu(title,content,buttons){$('more').hidden=true;paused=true;resetInput();$('modal').hidden=false;$('panel').innerHTML='<small>CARGO & PARK　 /　'+prefs.coins+' ₺</small><h1>'+title+'</h1>'+content+'<section>'+buttons.map(([s,fn],i)=>'<button class="'+(i?'':'primary')+'" onclick="'+fn+'">'+s+'</button>').join('')+'</section>';$('panel').scrollTop=0}
 function resume(){paused=false;$('modal').hidden=true;resetInput()}
-function rescue(){
+function rescue(){if(stage){restoreGate();resume();return}
 let i=driveLog.length-1;while(i>0&&hypot(driveLog[i][0]-x,driveLog[i][1]-z)<3)i--
 if(i>0){[x,z,yaw]=driveLog[i]}else{x=tasks[index][4];z=tasks[index][5];yaw=tasks[index][6]*PI/180}speed=steer=orbit=0;setGear('P');hits++;resume();toast('Araç kurtarıldı · P vitesi')}
-function pause(){if(done){playback=null;return summary()}menu('Mola','<p>'+tasks[index][0]+'　·　'+round(elapsed)+' saniye　·　'+hits+' temas</p>',[['Devam et','resume()'],['Görevler','missions()'],['Garaj','garage()'],['Ayarlar','options()'],['Yeniden başlat','start(index)'],['Nasıl oynanır?','help()'],['Aracı kurtar','rescue()'],['Tam ekran','full()']])}
-function missions(){menu('Görev seç','',[['Geri','pause()'],['Serbest sürüş','start(11)'],...tasks.slice(0,11).map(([s],i)=>[(i<10?i+1+'. ':'')+s+(i in prefs.best?' ✓ '+prefs.best[i]:''),'start('+i+')'])])}
-function garage(){menu('Garaj','<p>Seçili araç · '+(prefs.car?'Atlas Van · 5,25 m':'Poyraz GT · 4,18 m')+'<br>Araç seçimi görevi yeniden başlatır. Teslimatta panelvan kullanılır.</p>',[['Poyraz GT','prefs.car=0;start(index==10?0:index)'],['Atlas Van','prefs.car=1;start(index)'],['Renk değiştir','colorChange()'],[prefs.upgrade?'Fren yükseltildi ✓':'Spor fren · 450 ₺','upgrade()'],['Geri','pause()']])}
+function pause(){if(done){playback=null;return summary()}menu('Mola','<p>'+tasks[index][0]+'　·　'+round(elapsed)+' saniye　·　'+hits+' temas</p>',[['Devam et','resume()'],['Görevler','missions()'],['⚑ Parkurlar','courseList()'],['Kamera','viewList()'],['Kontroller','configDrive()'],['Garaj','garage()'],['Ayarlar','options()'],['Yeniden başlat','start(index)'],['Nasıl oynanır?','help()'],['Aracı kurtar','rescue()'],['Tam ekran','full()']])}
+function missions(){menu('Görev seç','',[['Geri','pause()'],['⚑ Parkurlar','courseList()'],['Serbest sürüş','start(11)'],...tasks.slice(0,11).map(([s],i)=>[(i<10?i+1+'. ':'')+s+(i in prefs.best?' ✓ '+prefs.best[i]:''),'start('+i+')'])])}
+function garage(){menu('Garaj','<p>Seçili araç · '+(prefs.car?'Atlas Van · 5,25 m':'Poyraz GT · 4,18 m')+'<br>Araç seçimi görevi yeniden başlatır. Teslimatta panelvan kullanılır.</p>',[['Poyraz GT','prefs.car=0;start(index==10||freight?0:index)'],['Atlas Van','prefs.car=1;start(index)'],['Renk değiştir','colorChange()'],[prefs.upgrade?'Fren yükseltildi ✓':'Spor fren · 450 ₺','upgrade()'],['Geri','pause()']])}
 function colorChange(){prefs.paint=(prefs.paint+1)%4;save();vehicle();loadBox.visible=cargo;render();pause();if(!done)resume()}
 function upgrade(){if(!prefs.upgrade&&prefs.coins>=450){prefs.coins-=450;prefs.upgrade=1;save();garage()}else if(!prefs.upgrade)$('panel').querySelector('p').textContent='450 ₺ için birkaç görev tamamla.'}
-function options(){menu('Ayarlar','',[['Geri','pause()'],['Direksiyon · '+prefs.turn+'°','change(0)'],...['Sürüş desteği','Geri görüş penceresi','Ses','Yüksek çözünürlük','Otomatik merkezleme','Solak düzeni'].map((s,i)=>[s+' · '+(prefs[['assist','auto','sound','quality','center','left'][i]]?'Açık':'Kapalı'),'change('+(i+1)+')'])])}
-function layout(){let l=prefs.left?'right':'left',b=prefs.left?'left':'right';$('rear').style[b]='var(--pad)';$('rear').style[l]='auto';$('hand').style[b]='var(--pad)';$('hand').style[l]='auto';$('wheel').style[l]='var(--pad)';$('wheel').style[b]='auto';$('pedals').style[b]='var(--pad)';$('pedals').style[l]='auto';$('gear').style[b]='calc(var(--pad) + min(30vh,190px) + 26px)';$('gear').style[l]='auto'}
+function options(){menu('Ayarlar','',[['Geri','pause()'],['Kontroller','configDrive()'],['Direksiyon · '+prefs.turn+'°','change(0)'],...['Sürüş desteği','Geri görüş penceresi','Ses','Yüksek çözünürlük','Otomatik merkezleme','Solak düzeni'].map((s,i)=>[s+' · '+(prefs[['assist','auto','sound','quality','center','left'][i]]?'Açık':'Kapalı'),'change('+(i+1)+')'])])}
+function layout(){let l=prefs.left?'right':'left',b=prefs.left?'left':'right';$('hud').classList.toggle('lefthand',prefs.left);$('rear').style[b]='var(--pad)';$('rear').style[l]='auto';$('hand').style[b]='var(--pad)';$('hand').style[l]='auto';$('wheel').style[l]='var(--pad)';$('wheel').style[b]='auto';$('pedals').style[b]='var(--pad)';$('pedals').style[l]='auto';$('gear').style[b]='calc(var(--pad) + min(30vh,190px) + 26px)';$('gear').style[l]='auto';reposition()}
 function change(i){let k=['','assist','auto','sound','quality','center','left'][i];if(i)prefs[k]=!prefs[k];else prefs.turn={360:540,540:900,900:360}[prefs.turn];save();layout();resize();options()}
-function help(){menu('Nasıl oynanır?','<p>Sol başparmağınla direksiyonu çevir. Sağda gaza kısa dokun veya basılı tutup yukarı kaydır. Frene basıp durduğunda vitesi değiştir.</p><p>D ileri · R geri · N boş · P park<br>Aracın burnunu hedefteki okla aynı yöne getir. Alan yeşil olduğunda dur ve P’ye al. Görev başlığına dokunarak bölüm seçebilirsin.</p><p>Kamerayı sürükle, iki parmakla yakınlaştır. Bilgisayarda oklar, boşluk (fren), 1–4 (P/R/N/D), C (kamera) ve Esc (menü).</p>',[['Sürüşe dön','resume()'],['Geri','pause()']])}
+function help(){menu('Nasıl oynanır?','<p>Direksiyonu çevir. Parkurlar düğmesiyle yeni rotaları aç. Sürüş menüsünde kontak, far, sinyal ve hız sabitleme var. Sağda gaza kısa dokun veya basılı tutup yukarı kaydır. Frene basıp durduğunda vitesi değiştir.</p><p>D ileri · R geri · N boş · P park<br>Aracın burnunu hedefteki okla aynı yöne getir. Alan yeşil olduğunda dur ve P’ye al. Görev başlığına dokunarak bölüm seçebilirsin.</p><p>Kokpit ve tekerlek kameraları için Mola → Kamera. ◎ ile görüşü ortala. Kamerayı sürükle, iki parmakla yakınlaştır. Bilgisayarda oklar, boşluk (fren), 1–4 (P/R/N/D), C (kamera) ve Esc (menü).</p>',[['Sürüşe dön','resume()'],['Geri','pause()']])}
 function full(){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>toast('Tam ekran desteklenmiyor'));else toast('Tam ekran için Scriptable sürümünü aç');resume()}
-function cameraNext(){prefs.cam=(prefs.cam+1)%4;orbit=0;zoom=1;save();toast(['Takip','Kuş bakışı','Geri görüş','Ön tampon'][prefs.cam])}
+
 for(let [label,path,fn] of [['Kamera','M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',cameraNext],['Tam ekran','M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',full],['Duraklat','M8 5v14m8-14v14',pause]]){let b=document.createElement('button');b.title=label;b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+path+'" fill="none" stroke="currentColor" stroke-width="'+(fn==pause?4:2)+'" stroke-linecap="round" stroke-linejoin="round"/></svg>';b.onclick=fn;$('top').append(b)}
 function control(id,down,move,up){let b=$(id),pid;b.onpointerdown=e=>{if(pid!=null)return;pid=e.pointerId;b.setPointerCapture(pid);down(e)};b.onpointermove=e=>{if(pid===e.pointerId)move(e)};b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>{if(pid===e.pointerId){pid=null;up()}}}
 let turnAngle
 function angle(e){let b=$('wheel').getBoundingClientRect();return Math.atan2(e.clientY-b.top-b.height/2,e.clientX-b.left-b.width/2)}
-control('wheel',e=>{held=true;turnAngle=angle(e)},e=>{let a=angle(e),d=a-turnAngle;steer=clamp(steer+Math.atan2(sin(d),cos(d))*360/PI/prefs.turn,-1,1);turnAngle=a},()=>held=false)
+control('wheel',e=>{held=true;turnAngle=angle(e)},e=>{let a=angle(e),d=a-turnAngle;steer=clamp(steer+Math.atan2(sin(d),cos(d))*360/PI/prefs.turn*(prefs.sens||1),-1,1);turnAngle=a},()=>held=false)
 for(let id of ['gas','brake']){let sy;function pedal(n){if(id=='gas')throttle=n;else braking=n;$(id).classList.toggle('on',n>0)}control(id,e=>{sy=e.clientY;pedal(id=='gas'?.52:1)},e=>pedal(clamp((id=='gas'?.52:1)+(sy-e.clientY)/100,.12,1)),()=>pedal(0))}
 let touches=new Map(),gap=()=>{let [a,b]=touches.values();return hypot(a.x-b.x,a.y-b.y)}
 $('view').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);touches.set(e.pointerId,e)}
 $('view').onpointermove=e=>{if(!touches.has(e.pointerId))return;let b=touches.get(e.pointerId),d=touches.size==2?gap():0;touches.set(e.pointerId,e);if(d)zoom=clamp(zoom*d/max(1,gap()),.72,1.65);else orbit-=(e.x-b.x)*.009}
 $('view').onlostpointercapture=e=>touches.delete(e.pointerId)
 onwheel=e=>{if(!paused)zoom=clamp(zoom+e.deltaY*.001,.72,1.65)}
-onkeydown=e=>{let k=e.key;if(k=='Escape')return paused&&!done?resume():pause();if(paused)return;keys[k]=1;if('1234'.includes(k))setGear('PRND'[+k-1]);if(k=='c'&&!e.repeat)cameraNext()}
+onkeydown=e=>{try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume();soundInit()}catch{}if(customizing)return;let k=e.key;if(k=='Escape')return paused&&!done?resume():pause();if(paused)return;keys[k]=1;if('1234'.includes(k))setGear('PRND'[+k-1]);if(k=='c'&&!e.repeat)cameraNext()}
 onkeyup=e=>keys[e.key]=0;onblur=()=>{if(!paused)pause()}
-document.addEventListener('pointerdown',()=>{try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume()}catch{}})
+document.addEventListener('pointerdown',()=>{try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume();soundInit()}catch{}},true)
+document.addEventListener('visibilitychange',()=>{if(document.hidden){quiet();if(!paused)pause()}})
+document.addEventListener('touchend',()=>{try{if(ac?.state!='running')ac?.resume()}catch{}})
 let last=0
-function frame(t){requestAnimationFrame(frame);let dt=min(.08,(t-last)/1000);last=t;if(innerWidth<innerHeight){resetInput();return}if(paused)return
-if(playback!=null){playback+=dt*20;if(playback>=driveLog.length){playback=null;return summary()}[x,z,yaw,steer,speed]=driveLog[Math.floor(playback)]}
+function frame(t){requestAnimationFrame(frame);let dt=min(.08,(t-last)/1000);last=t;if(innerWidth<innerHeight){resetInput();return}if(paused)return;driveSound(dt)
+if(playback!=null){playback+=dt*20;if(playback>=driveLog.length){playback=null;return summary()}[x,z,yaw,steer,speed,groundY,pitch,roll]=driveLog[Math.floor(playback)]}
 else{while(dt>0){update(min(dt,.016));dt-=.016}evaluate()}render()}
 layout();start(0);requestAnimationFrame(frame)
 </script><!--
