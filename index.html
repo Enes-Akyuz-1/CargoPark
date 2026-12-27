@@ -208,7 +208,7 @@ function autoLayer(root,cam,w,h,draw){
  let objects=[car,rig,...(world.visible?traffic4.children:[])].filter(o=>o?.visible)
  for(let obj of objects){autoLayer(obj,cam,w,h,draw);obj.visible=false}
  s.traverseVisible(m=>{
- if(!m.isMesh&&!m.isSprite||m.material.map===asphalt||job&&m.parent===track&&m.geometry===cube&&m.scale.x>20&&m.position.y<0)return
+ if(!m.isMesh&&!m.isSprite||m.material.map===asphalt||job&&m.geometry===cube&&m.scale.x>20&&m.position.y<0)return
  if(m.isInstancedMesh){for(let j=0;j<m.count;j++){m.getMatrixAt(j,inst);local.multiplyMatrices(m.matrixWorld,inst);if(inst.elements[5]<.8&&inst.elements[5]>.35&&abs(inst.elements[13]+.29)<.01)continue;model(m,local,w,h,draw)}}
  else model(m,m.matrixWorld,w,h,draw)
  })
@@ -426,7 +426,7 @@ function machine5(i){
  }
  beacon5=new T.MeshBasicMaterial({color:yellow})
  cyl(solid,iron,0,3.19,cabZ,.139,.069);cyl(solid,beacon5,0,3.307,cabZ,.103,.177)
- let exhaust=farm?-1.14:tip?-.99:1.38
+ let exhaust=farm?-1.14:tip?-1.214:1.38
  cyl(solid,iron,.69,2.214,exhaust,.082,1.9);cyl(solid,metal,.69,2.179,exhaust,.105,1.02)
  for(let j=0;j<6;j++)cyl(solid,iron,.69,1.81+.132*j,exhaust,.107,.022)
  if(!tip){
@@ -502,8 +502,8 @@ function machine5(i){
 function yard5(){
  world.visible=false;obs=[];track=group()
  let slab=group(track)
- box(slab,0x938471,0,-.12,0,136,.23,146)
- box(slab,0x696869,0,-.046,0,23,.092,60)
+ if(!r.fallback)box(slab,0x938471,0,-.12,0,136,.23,146)
+ if(!r.fallback)box(slab,0x696869,0,-.046,0,23,.092,60)
  if(!r.fallback){
  let gravel=box(track,new T.MeshStandardMaterial({map:asphalt,color:0xe7c59e}),0,.003,0,23,.004,60);gravel.castShadow=false
  }
@@ -1389,7 +1389,7 @@ const camNames=['Takip','Kuş bakışı · 360°','Geri görüş','Ön tampon','
 function cameraNext(){prefs.cam=(prefs.cam+1)%camNames.length;centerView();save();toast(camNames[prefs.cam])}
 function centerView(){zoom=1;orbit=0}
 function viewList(){menu('Kamera','',camNames.map((n,i)=>[n,'prefs.cam='+i+';centerView();save();resume()']).concat([['Geri','pause()']]))}
-function courseList(){menu('Parkurlar · v0.5','<p>İki kontrol noktası, ardından park. Düşersen son geçişten devam edersin.</p>',[['Şantiye · Yük taşı','siteMenu()'],['Liman görevleri','missions()'],['Geri','pause()'],...courses.map(([s],i)=>[(i+1)+' · '+s+(prefs.best[i+12]!=null?' ✓ '+prefs.best[i+12]:''),'start('+(12+i)+')'])])}
+function courseList(){menu('Parkurlar · v0.5.1','<p>İki kontrol noktası, ardından park. Düşersen son geçişten devam edersin.</p>',[['Şantiye · Yük taşı','siteMenu()'],['Liman görevleri','missions()'],['Geri','pause()'],...courses.map(([s],i)=>[(i+1)+' · '+s+(prefs.best[i+12]!=null?' ✓ '+prefs.best[i+12]:''),'start('+(12+i)+')'])])}
 function configDrive(){menu('Kontroller','<p>Pedalı basılı tutup yukarı kaydırarak gücü artır. Direksiyon açısı ön tekerleklerin yönünü gösterir.</p>',[['Geri','pause()'],['Yerleşimi düzenle','arrange()'],...['Hassasiyet','Dönüş hızı','Tuş boyutu','Saydamlık'].map((s,i)=>[s+' · %'+round(100*(prefs[['sens','rate','size','opacity'][i]]||1)),'cycle('+i+')']),['Dar alan kamerası · '+(prefs.tight?'Açık':'Kapalı'),'prefs.tight=!prefs.tight;save();configDrive()'],['Sıfırla','prefs.pos={};prefs.size=prefs.opacity=prefs.rate=prefs.sens=1;save();layout();configDrive()']])}
 function cycle(i){let k=['sens','rate','size','opacity'][i],a=[[.65,.8,1,1.25,1.55],[.7,1,1.35,1.7],[.78,.9,1,1.12],[.5,.72,.85,1]][i];prefs[k]=a[(a.indexOf(prefs[k])+1)%a.length];save();layout();configDrive()}
 let moving
