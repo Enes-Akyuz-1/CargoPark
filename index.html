@@ -53,6 +53,13 @@ i{width:75%;flex:1;background:repeating-linear-gradient(0deg,currentColor 0 4px,
 #rain6{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(106deg,transparent 0 16px,#b5d7ff17 17px,transparent 18px 30px);animation:rain6 .48s linear infinite}
 @keyframes rain6{to{background-position:-94px 150px}}
 @media(max-height:520px){.desk{padding:9px;gap:6px}.desk section{gap:6px}.desk button{font-size:12px;min-height:33px;padding:7px 4px}#panel.home6{width:43vw}#nav6{top:44%;width:13vh;height:13vh}.marque{top:6vh}#stat6{top:22%}}
+#meters7{position:absolute;top:64px;left:50%;transform:translateX(-50%);display:flex;gap:5px;align-items:center;z-index:3}
+#meters7 #angleBar{position:static;transform:none}
+#wear7{padding:6px 10px;background:#101c29e8;border-radius:9px;font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#hud.clean7:not(.edit){background:none}
+.clean7:not(.edit) :is(#aux,#nav6,#mission,#speed,#stat6,#angleBar,#sensor,#top button:nth-child(-n+2),#meters7:not(.flash7),#toast){display:none!important}
+.clean7 #meters7{top:14px}
+@media(max-height:500px){#meters7{top:53px}#stat6{top:80px}}
 </style>
 <div id="warning" hidden></div><script>window.onerror=function(m,u,n){let a=document.getElementById("warning");a.hidden=false;a.textContent="Oyun hatası · Satır "+n+" · "+m+" — WebGL destekli bir tarayıcıda tekrar aç."}</script><canvas id="view"></canvas><div id="hud"><div id="cab" hidden><div id="mirrorL"></div><div id="mirrorR"></div><div id="mirror"></div><div id="dash"><span id="dial"></span></div></div>
 <div id="rain6" hidden></div><button id="nav6" hidden onclick="map6()"></button><div id="stat6" hidden></div><div id="aux">
@@ -65,7 +72,7 @@ i{width:75%;flex:1;background:repeating-linear-gradient(0deg,currentColor 0 4px,
 <button id="haz" onclick="indicators(2)">△ Dörtlü</button><button id="traction" onclick="driveMode()">4×4</button>
 <button id="keep" onclick="holdSpeed()">Hızı tut</button><button onclick="$('more').hidden=true;viewList()">Kamera</button>
 </section></div>
-<div id="angleBar"></div><button id="apply" class="primary" hidden onclick="applyLayout()">Kaydet</button>
+<div id="meters7"><div id="angleBar"></div><button id="wear7" onclick="quote7()"></button></div><button id="apply" class="primary" hidden onclick="applyLayout()">Kaydet</button>
 <div id="rear" hidden><b>R</b></div><button id="mission" onclick="missions()"><span id="badge">P</span><div><small id="label"></small><div id="title"></div></div></button>
 <div id="speed"><b id="g">D</b> <b id="v">0</b> km/h</div><div id="top"></div>
 <div id="wheel"><svg id="rim" viewBox="0 0 200 200"><defs><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#56616c"/><stop offset="1" stop-color="#101620"/></linearGradient></defs><circle cx="100" cy="100" r="88" stroke="#c9d5db" stroke-width="21" fill="none"/><circle cx="100" cy="100" r="88" stroke="#17202b" stroke-width="18" fill="none"/><path fill="url(#metal)" stroke="#94a2ae" stroke-width="2" d="M17 79L100 88 183 79 178 106 127 119 112 183 88 183 73 119 22 106Z"/><circle cx="100" cy="100" r="35" fill="#101b27" stroke="#707e89" stroke-width="3"/><path d="M80 108L96 88H106L90 108ZM96 108L112 88H122L106 108Z" fill="#c2fa56"/><path stroke="#c2fa56" stroke-width="20" d="M95 12H105"/></svg></div>
@@ -147,7 +154,7 @@ function home(){
  if(trip&&!done)snapshot6();home6=true;preview6(C.selected);home6=true;showroom6()
  $('modal').hidden=false;$('modal').className='lobby';$('panel').className='home6'
  let count=Object.keys(C.passed).length
- $('panel').innerHTML='<div class="marque"><small>ROAD TO EMPIRE　 /　 1.0</small><h1>CARGO<em>PARK</em></h1><div>'+fleet[view6][0]+'　·　'+esc(plate(view6))+'</div></div><div class="desk"><div class="balance"><b>'+license()+'</b><button onclick="profile6()">'+esc(C.name||'Yeni sürücü')+' ✎</button><em>'+money(C.cash)+'</em></div><button class="primary" onclick="advance()">'+(!C.name?'Kariyere başla':C.trip?'Göreve devam et':'Kariyere devam et')+'　→</button><section>'+[['Akademi · '+count+'/29','academy()'],['Ehliyetlerim','licenses6()'],['Açık dünya','roam6()'],['Görev merkezi','board6()'],['Araç galerisi','shop()'],['Garajım','myGarage()'],['Şirketim','company6()'],['İstatistikler','stats6()'],['Ayarlar','options()'],['Serbest oyun','sandbox6()']].map(([s,a])=>'<button onclick="'+a+'">'+s+'</button>').join('')+'</section></div>'
+ $('panel').innerHTML='<div class="marque"><small>ROAD TO EMPIRE　 /　 1.1</small><h1>CARGO<em>PARK</em></h1><div>'+fleet[view6][0]+'　·　'+esc(plate(view6))+'</div></div><div class="desk"><div class="balance"><b>'+license()+'</b><button onclick="profile6()">'+esc(C.name||'Yeni sürücü')+' ✎</button><em>'+money(C.cash)+'</em></div><button class="primary" onclick="advance()">'+(!C.name?'Kariyere başla':C.trip?'Göreve devam et':'Kariyere devam et')+'　→</button><section>'+[['Akademi · '+count+'/29','academy()'],['Ehliyetlerim','licenses6()'],['Açık dünya','roam6()'],['Görev merkezi','board6()'],['Araç galerisi','shop()'],['Garajım','myGarage()'],['Şirketim','company6()'],['İstatistikler','stats6()'],['Ayarlar','options()'],['Serbest oyun','sandbox6()']].map(([s,a])=>'<button onclick="'+a+'">'+s+'</button>').join('')+'</section></div>'
  $('panel').scrollTop=0
 }
 function advance(){if(!C.name)return profile6();if(C.trip)return launch6(C.trip);if(lv()<4)return academy();board6()}
@@ -235,7 +242,7 @@ function savePlate(id,reset=false){
 function custom6(id){
  if(!owned(id))return shop()
  let t=spec(id)
- card(fleet[id][0],'<p>'+esc(plate(id))+' · Enerji %'+round(t.fuel)+' · Hasar %'+round(t.damage)+'</p>',[['Aracı seç','choose6('+id+')'],['Plaka','editPlate('+id+')'],['Renk değiştir','tint6('+id+')'],['Garajım','myGarage()'],...upgrades6.map((s,k)=>[s+(t[k]?' ✓':' · '+money(400+100*k)),'up6('+id+','+k+')'])])
+ card(fleet[id][0],'<p>'+esc(plate(id))+' · Enerji %'+round(t.fuel)+' · Hasar %'+round(t.damage)+'</p>',[['Aracı seç','choose6('+id+')'],...(t.damage?[['Tamir · '+money(t.damage*18),'quote7('+id+')']]:[]),['Plaka','editPlate('+id+')'],['Renk değiştir','tint6('+id+')'],['Garajım','myGarage()'],...upgrades6.map((s,k)=>[s+(t[k]?' ✓':' · '+money(400+100*k)),'up6('+id+','+k+')'])])
 }
 function choose6(id){if(owned(id)){C.selected=id;save();home()}}
 function tint6(id){let t=spec(id);t.paint=((t.paint||0)+1)%6;save();inspect6(id)}
@@ -410,7 +417,7 @@ function city(){
  }
 }
 function snapshot6(){
- if(!trip||exam6||done)return
+ if(!trip||exam6||done||blocked7)return
  Object.assign(trip,{x,z,yaw,beta,hits,elapsed,loaded:cargo})
  C.trip=trip;save()
 }
@@ -431,7 +438,7 @@ function roadStep(dt,old){
  if(cross&&!t.cross&&speed&&((t.time+n*3)%17<6)&&t.meters>14){t.tickets++;toast('Kırmızı ışık · 150 ₺')}
  t.cross=cross
  if(abs(speed)*3.6>limit6()+1){t.over=(t.over||0)+dt;if(t.over>2){t.over=-5;t.tickets++;toast('Hız ihlali · 150 ₺')}}else t.over=0
- if(hits>t.hits){t.damage+=6;t.hits=hits;if(cargo&&!job)t.goods=max(.1,t.goods-.078)}
+ 
  if(job){t.left=job.left;t.refills=job.refills;t.goods=job.left/(1+job.refills)}
  t.gas+=ds*(truck?.106:.067)*(tune6[5]?.68:1)
  if(t.own){let s=spec(t.id);s.fuel=max(0,s.fuel-ds*(truck?.056:.037)*(tune6[5]?.68:1));s.damage=min(100,t.damage+(t.initialDamage||0))}
@@ -457,7 +464,7 @@ function roadUI(){
  $('label').textContent=(exam6?'A4 SINAVI':license())+' / '+(exam6?.n||t.label)
  $('title').textContent=(t.via?'Kontrol':zones6[dest])+' · '+round(d)+' m'
  let s=spec(t.id),red=(t.time+3*(clamp(round(z/96)+1,0,2)*3+clamp(round(x/96)+1,0,2)))%17<6
- $('stat6').textContent=(red?'🔴':'🟢')+' '+limit6()+' km/sa · '+weatherNames[weather6]+(t.own?' · '+(ev?'Şarj':'Depo')+' %'+round(s.fuel)+' · Hasar %'+round(s.damage):'')+(cargo?' · Yük %'+round(t.goods*100):'')
+ $('stat6').textContent=(red?'🔴':'🟢')+' '+limit6()+' km/sa · '+weatherNames[weather6]+(t.own?' · '+(ev?'Şarj':'Depo')+' %'+round(s.fuel):'')+(cargo?' · Yük %'+round(t.goods*100):'')
  $('sensor').textContent=job?.busy?'%'+round(job.time/2.9*100):fit&&gear!=='P'?'Dur ve P’ye al':gear==='P'&&!fit?'D’ye al · '+arrow:arrow+' '+(t.via?'Kontrol':zones6[dest])
  $('sensor').style.color='white';b.hidden=true
  if(fit&&gear==='P'&&!done&&!job?.busy){
@@ -479,7 +486,7 @@ function settle6(){
  if(exam6)return grade6()
  let bonus=!hits&&!t.tickets&&elapsed<230&&t.goods>.99?1.1:1
  let gross=round(t.fee*(t.own?1:.75)*bonus*t.goods*max(.62,1-max(0,elapsed-230)/1000))
- let cost=round(t.gas*3+t.damage*12+t.tickets*150+t.meters*.09),net=max(0,gross-cost)
+ let cost=round(t.gas*3+(t.own?0:t.damage*12)+t.tickets*150+t.meters*.09),net=max(0,gross-cost)
  C.completed++;C.km+=t.meters/1000;C.cash+=net;C.gross+=gross;C.spent+=min(cost,gross)
  if(t.own)spec(t.id).profit+=net
  C.trip=null;save();tone(721,.22)
@@ -505,7 +512,7 @@ function service6(){
 }
 function repair6(){
  let s=spec(trip.id),cost=round((100-s.fuel)*4+s.damage*18)
- if(charge(cost)){s.fuel=100;s.damage=trip.damage=trip.initialDamage=0;s.profit-=cost;snapshot6();resume()}
+ if(charge(cost)){s.fuel=100;s.damage=trip.damage=trip.initialDamage=0;s.profit=(s.profit||0)-cost;damage7=0;meter7();snapshot6();resume()}
 }
 function company6(){
  let co=C.company
@@ -537,11 +544,11 @@ function assign6(i,id,j){
 function roadPause(){
  if(done)return exam6?examReport():receipt6()
  snapshot6()
- card(exam6?'A'+(exam6.k+1)+' · '+exam6.n:trip.label,'<p>'+round(elapsed)+' sn · '+hits+' temas</p>',[['Devam et','resume()'],exam6?['Tekrar dene','test6(exam6.k,exam6.i)']:['Harita','map6()'],['Ayarlar','options()'],['Kamera','viewList()'],['Kurtar','retry6()'],back6])
+ card(exam6?'A'+(exam6.k+1)+' · '+exam6.n:trip.label,'<p>'+round(elapsed)+' sn · '+hits+' temas</p>',[['Devam et','resume()'],...fixButton7(),[clean7?'Tam ekrandan çık':'Tam ekran','full()'],exam6?['Tekrar dene','test6(exam6.k,exam6.i)']:['Harita','map6()'],['Ayarlar','options()'],['Kamera','viewList()'],['Kurtar','retry6()'],back6])
 }
 function retry6(){
  if(exam6)return test6(exam6.k,exam6.i)
- let t=trip;t.x=t.z=t.yaw=t.beta=null;t.hits++;launch6(t)
+ let t=trip;t.x=t.z=t.yaw=t.beta=null;launch6(t)
 }
 function goHome6(){if(trip&&!done)snapshot6();home()}
 function hook6(){
@@ -1523,12 +1530,12 @@ hand=false;$('hand').classList.remove('on');index=i;job=i>=21||trip&&prefs.car>=
 $('label').textContent=i<10?'PARK AKADEMİSİ  /  '+String(i+1).padStart(2,'0'):i==10?'KARİYER  /  01':'LİMAN  /  01'
 $('title').textContent=i==10?'Yükü al':name;$('toast').textContent='';startCourse();if(trip)roadStart();rpm=ev?0:voices4[prefs.car][0];shift=1;load4=previous4=shifting=0;engine=true;cruise=0;awd=false;headlights=night;signal=0;refreshTools();$('more').hidden=true;if(state6==='free'){prefs.sandboxCar=prefs.car;prefs.sandboxTrailer=prefs.trailer}
  if(exam6)$('badge').textContent='A'+(exam6.k+1);else $('badge').textContent='P'
- save();if(!front6)resume()}
+ begin7();save();if(!front6)resume()}
 function distance(X,Z,A,o,W0=W,L0=L){let W=W0,L=L0
 let dx=o.x-X,dz=o.z-Z,c=cos(A),s=sin(A),C=abs(c),S=abs(s)
 return max(abs(dx)-(o.w+C*W+S*L)/2,abs(dz)-(o.d+C*L+S*W)/2,abs(dx*c+dz*s)-(W+C*o.w+S*o.d)/2,abs(dx*s-dz*c)-(L+S*o.w+C*o.d)/2)}
 function update(dt){
- if(done)return;if(job?.busy){workStep(dt,0);return}
+ if(done||blocked7)return;if(job?.busy){workStep(dt,0);return}
  if(stage){moveGate(dt)
  if(falling){falling+=dt;groundY-=9*dt*falling;roll+=dt*fallDir*3.7;if(falling>1.03)restoreGate();return}}
 
@@ -1555,7 +1562,7 @@ let next=beta+speed*dt*sin(yaw-beta)/6.45,tow=rig&&!detached&&trailerPose(X,Z,a,
 nearest=100;for(let o of obs){nearest=min(nearest,distance(X,Z,a,o));if(tow)nearest=min(nearest,distance(tow.x,tow.z,next,o,2.5,10))}
 if(rig&&!detached&&cos(a-next)<.37&&cos(a-next)<cos(yaw-beta)){speed=0;toast('Dorse açısı fazla · D ile düzelt');return}
 if(waiting&&Z<13){speed=0;Z=z;X=x;a=yaw;if(!collision){toast('Önce yük alanında dur ve P’ye al');throttle=0}}
- if(nearest<0){if(!collision){hits++;tone(115,.14);toast('Temas · Yön değiştir')}collision=true;speed=0}
+ if(nearest<0){if(!collision){hit7();if(blocked7)return}collision=true;speed=0}
 else{if(nearest>.09)collision=false;x=X;z=Z;yaw=a;beta=next;drawTrailer()}
 ride(dt);if(job)workStep(dt,old);if(trip)roadStep(dt,old);if(speed||elapsed)elapsed+=dt
 if(driveLog.length<3600&&elapsed>driveLog.length*.1)driveLog.push([x,z,yaw,steer,speed,groundY,pitch,roll,beta])
@@ -1566,7 +1573,7 @@ lights.color.set(br||gear=='P'?0xff7777:0xd71d15);reverse.color.set(gear=='R'?wh
 }
 let ac,beep=0
 function tone(h,d){if(!ac||!prefs.sound)return;let o=ac.createOscillator(),g=ac.createGain();o.frequency.value=h;o.connect(g);g.connect(ac.destination);g.gain.value=.048;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}
-function evaluate(){if(done)return;if(exam6?.hook)return hook6();if(trip)return roadUI();if(job)return workUI();
+function evaluate(){if(done||blocked7)return;if(exam6?.hook)return hook6();if(trip)return roadUI();if(job)return workUI();
 let dx=goal.position.x-(tail?.x??x),dz=goal.position.z-(tail?.z??z),A=-target.rotation.y,m=abs(dx*cos(A)+dz*sin(A)),n=abs(dx*sin(A)-dz*cos(A)),ang=Math.acos(clamp(cos((tail?.a??yaw)-A),-1,1)),dist=hypot(dx,dz),angle=ang*180/PI
 let fit=rig?m+1.25*abs(cos(ang))+5*sin(ang)<1.68&&n+5*abs(cos(ang))+1.25*sin(ang)<5.76&&angle<9:m+(W*abs(cos(ang))+L*sin(ang))/2<1.68&&n+(L*abs(cos(ang))+W*sin(ang))/2<3.1&&angle<12
 edge.color.set(fit?0xbaff40:dist<3?0xffb936:0x5effd4);tile.color.copy(edge.color)
@@ -1721,7 +1728,7 @@ function startCourse(){
  if(stage){$('label').textContent='PARKUR  /  '+(index-11)+'  ·  0/2';$('title').textContent=tasks[index][0];if(waiting)destination(0,17,0);toast(stage[3])}
 }
 function restoreGate(){
- x=0;z=24-checkpoint;yaw=steer=speed=orbit=0;hand=false;$('hand').classList.remove('on');resetRide();setGear('D');resetInput();hits++;toast('Kontrol noktası · D vitesi')
+ x=0;z=24-checkpoint;yaw=steer=speed=orbit=0;hand=false;$('hand').classList.remove('on');resetRide();setGear('D');resetInput();toast('Kontrol noktası · D vitesi')
 }
 function moveGate(dt){
  stageTime+=dt
@@ -1884,9 +1891,9 @@ function rearView(){
 }
 const camNames=['Takip','Kuş bakışı · 360°','Geri görüş','Ön tampon','Kokpit','Sol ön teker','Sağ arka teker','Kaput']
 function cameraNext(){prefs.cam=(prefs.cam+1)%camNames.length;centerView();save();toast(camNames[prefs.cam])}
-function centerView(){zoom=1;orbit=0}
+function centerView(){zoom=1;orbit=tilt7=0}
 function viewList(){menu('Kamera','',camNames.map((n,i)=>[n,'prefs.cam='+i+';centerView();save();resume()']).concat([['Geri','pause()']]))}
-function courseList(){menu('Parkurlar · v1.0','<p>İki kontrol noktası, ardından park. Düşersen son geçişten devam edersin.</p>',[['Şantiye · Yük taşı','siteMenu()'],['Liman görevleri','missions()'],['Geri','pause()'],...courses.map(([s],i)=>[(i+1)+' · '+s+(prefs.best[i+12]!=null?' ✓ '+prefs.best[i+12]:''),'start('+(12+i)+')'])])}
+function courseList(){menu('Parkurlar · v1.1','<p>İki kontrol noktası, ardından park. Düşersen son geçişten devam edersin.</p>',[['Şantiye · Yük taşı','siteMenu()'],['Liman görevleri','missions()'],['Geri','pause()'],...courses.map(([s],i)=>[(i+1)+' · '+s+(prefs.best[i+12]!=null?' ✓ '+prefs.best[i+12]:''),'start('+(12+i)+')'])])}
 function configDrive(){menu('Kontroller','<p>Pedalı basılı tutup yukarı kaydırarak gücü artır. Direksiyon açısı ön tekerleklerin yönünü gösterir.</p>',[['Geri','pause()'],['Yerleşimi düzenle','arrange()'],...['Hassasiyet','Dönüş hızı','Tuş boyutu','Saydamlık'].map((s,i)=>[s+' · %'+round(100*(prefs[['sens','rate','size','opacity'][i]]||1)),'cycle('+i+')']),['Dar alan kamerası · '+(prefs.tight?'Açık':'Kapalı'),'prefs.tight=!prefs.tight;save();configDrive()'],['Sıfırla','prefs.pos={};prefs.size=prefs.opacity=prefs.rate=prefs.sens=1;save();layout();configDrive()']])}
 function cycle(i){let k=['sens','rate','size','opacity'][i],a=[[.65,.8,1,1.25,1.55],[.7,1,1.35,1.7],[.78,.9,1,1.12],[.5,.72,.85,1]][i];prefs[k]=a[(a.indexOf(prefs[k])+1)%a.length];save();layout();configDrive()}
 let moving
@@ -1932,7 +1939,7 @@ if(job?.busy){car.visible=true;let a=yaw-1.21;camera.position.set(x-sin(a)*9,5.5
  if(mode===0||mode===1){let d=mode===1?.05:min(14*zoom,!trip&&k<0?(23.1+mz)/(-k):100);camera.position.set(mx-f*d,(mode===1?23:16)*zoom,mz-k*d);camera.lookAt(mx,.68,mz)}
  if(mode===2){camera.position.set(tail.x-5.18*sin(beta),2,tail.z+5.18*cos(beta));camera.lookAt(tail.x-10*sin(beta),.14,tail.z+10*cos(beta))}
  }
- guide.visible=gear=='R'&&prefs.assist
+ elevate7(mode,tight);guide.visible=gear=='R'&&prefs.assist
 if(guide.visible&&!rig){let p=x-B/2*sin(yaw),q=z+B/2*cos(yaw),u=yaw;for(let i=0;i<16;i++){u-=.33*Math.tan(steer*lock)/B;p-=.33*sin(u);q+=.33*cos(u);for(let j of [0,1]){let b=dots[i*2+j],off=(j-.5)*W;b.position.set(p+off*cos(u)-(L-B)/2*sin(u),.08,q+off*sin(u)+(L-B)/2*cos(u));b.position.y+=roadY(24-b.position.z,b.position.x);b.rotation.y=-u}}}
 if(guide.visible&&rig){
  let u=yaw,b=beta,p=x-B/2*sin(u),q=z+B/2*cos(u)
@@ -1940,21 +1947,125 @@ if(guide.visible&&rig){
  for(let j of [0,1]){let dot=dots[i*2+j],off=(j-.5)*2.5;dot.position.set(p+off*cos(b)-8.85*sin(b),.08,q+off*sin(b)+8.85*cos(b));dot.rotation.y=-b}}
  }
  r.render(scene,camera);rearView()}
-function resetInput(){quiet();keys={};held=false;throttle=braking=0;for(let id of ['brake','gas'])$(id).classList.remove('on')}
+function resetInput(){touches.clear();quiet();keys={};held=false;throttle=braking=0;for(let id of ['brake','gas'])$(id).classList.remove('on')}
 function menu(title,content,buttons){$('modal').className='';$('panel').className='';$('more').hidden=true;paused=true;resetInput();$('modal').hidden=false;$('panel').innerHTML='<small>CARGOPARK　 /　'+(state6==='free'?prefs.coins:C.cash)+' ₺</small><h1>'+title+'</h1>'+content+'<section>'+buttons.map(([s,fn],i)=>'<button class="'+((title.startsWith('Garaj ·')?!s.endsWith('✓'):i)?'':'primary')+'" onclick="'+fn+'">'+s+'</button>').join('')+'</section>';$('panel').scrollTop=0}
-function resume(){if(front6)return home();$('hud').hidden=false;paused=false;$('modal').hidden=true;resetInput()}
+function resume(){if(blocked7)return fail7();if(front6)return home();$('hud').hidden=false;paused=false;$('modal').hidden=true;resetInput()}
 function rescue(){if(job){start(index);return}if(stage){restoreGate();resume();return}
 let i=driveLog.length-1;while(i>0&&hypot(driveLog[i][0]-x,driveLog[i][1]-z)<3)i--
-if(i>0){[x,z,yaw,,,,,,beta]=driveLog[i]}else{beta=tasks[index][6]*PI/180;x=tasks[index][4];z=tasks[index][5];yaw=tasks[index][6]*PI/180}speed=steer=orbit=0;setGear('P');hits++;resume();toast('Araç kurtarıldı · P vitesi')}
-function pause(){if(front6)return home();if(exam6||trip)return roadPause();if(done){playback=null;return summary()}menu('Mola','<p>'+tasks[index][0]+'　·　'+round(elapsed)+' saniye　·　'+hits+' temas</p>',[['Devam et','resume()'],back6,['Görevler','missions()'],['⚑ Parkurlar','courseList()'],['Kamera','viewList()'],['Kontroller','configDrive()'],['Garaj · '+fleet[prefs.car][0],'garage()'],['Ayarlar','options()'],['Yeniden başlat','start(index)'],['Nasıl oynanır?','help()'],['Aracı kurtar','rescue()'],['Tam ekran','full()']])}
+if(i>0){[x,z,yaw,,,,,,beta]=driveLog[i]}else{beta=tasks[index][6]*PI/180;x=tasks[index][4];z=tasks[index][5];yaw=tasks[index][6]*PI/180}speed=steer=orbit=0;setGear('P');resume();toast('Araç kurtarıldı · P vitesi')}
+function pause(){if(blocked7)return fail7();if(front6)return home();if(exam6||trip)return roadPause();if(done){playback=null;return summary()}menu('Mola','<p>'+tasks[index][0]+'　·　'+round(elapsed)+' saniye　·　'+hits+' temas</p>',[['Devam et','resume()'],...fixButton7(),back6,['Görevler','missions()'],['⚑ Parkurlar','courseList()'],['Kamera','viewList()'],['Kontroller','configDrive()'],['Garaj · '+fleet[prefs.car][0],'garage()'],['Ayarlar','options()'],['Yeniden başlat','start(index)'],['Nasıl oynanır?','help()'],['Aracı kurtar','rescue()'],[clean7?'Tam ekrandan çık':'Tam ekran','full()']])}
 function missions(){menu('Görev seç','',[['Şantiye · Yük taşı','siteMenu()'],['Geri','pause()'],['⚑ Parkurlar','courseList()'],['Serbest sürüş','start(11)'],['Dorse parkı','pick(prefs.car>=5&&prefs.car<10?prefs.car:5)'],...tasks.slice(0,11).map(([s],i)=>[(i<10?i+1+'. ':'')+s+(i in prefs.best?' ✓ '+prefs.best[i]:''),'start('+i+')'])])}
 function colorChange(){prefs.paint=(prefs.paint+1)%4;save();vehicle();loadBox.visible=cargo;render();pause();if(!done)resume()}
 function upgrade(){if(!prefs.upgrade&&prefs.coins>=450){prefs.coins-=450;prefs.upgrade=1;save();garage()}else if(!prefs.upgrade)$('panel').querySelector('p').textContent='450 ₺ için birkaç görev tamamla.'}
 function options(){menu('Ayarlar','',[['Geri','pause()'],['Kontroller','configDrive()'],['Direksiyon · '+prefs.turn+'°','change(0)'],...['Sürüş desteği','Geri görüş penceresi','Ses','Yüksek çözünürlük','Otomatik merkezleme','Solak düzeni'].map((s,i)=>[s+' · '+(prefs[['assist','auto','sound','quality','center','left'][i]]?'Açık':'Kapalı'),'change('+(i+1)+')'])])}
 function layout(){let l=prefs.left?'right':'left',b=prefs.left?'left':'right';$('hud').classList.toggle('lefthand',prefs.left);$('rear').style[b]='var(--pad)';$('rear').style[l]='auto';$('hand').style[b]='var(--pad)';$('hand').style[l]='auto';$('wheel').style[l]='var(--pad)';$('wheel').style[b]='auto';$('pedals').style[b]='var(--pad)';$('pedals').style[l]='auto';$('gear').style[b]='calc(var(--pad) + min(30vh,190px) + 26px)';$('gear').style[l]='auto';reposition()}
 function change(i){let k=['','assist','auto','sound','quality','center','left'][i];if(i)prefs[k]=!prefs[k];else prefs.turn={360:540,540:900,900:360}[prefs.turn];save();layout();resize();options()}
-function help(){menu('Nasıl oynanır?','<p>Direksiyonu çevir. Parkurlar düğmesiyle yeni rotaları aç. Sürüş menüsünde kontak, far, sinyal ve hız sabitleme var. Sağda gaza kısa dokun veya basılı tutup yukarı kaydır. Frene basıp durduğunda vitesi değiştir.</p><p>D ileri · R geri · N boş · P park<br>Aracın burnunu hedefteki okla aynı yöne getir. Alan yeşil olduğunda dur ve P’ye al. Görev başlığına dokunarak bölüm seçebilirsin.</p><p>Kokpit ve tekerlek kameraları için Mola → Kamera. ◎ ile görüşü ortala. Kamerayı sürükle, iki parmakla yakınlaştır. Bilgisayarda oklar, boşluk (fren), 1–4 (P/R/N/D), C (kamera) ve Esc (menü).</p>',[['Sürüşe dön','resume()'],['Geri','pause()']])}
-function full(){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>toast('Tam ekran desteklenmiyor'));else toast('Tam ekran için Scriptable sürümünü aç');resume()}
+function help(){menu('Nasıl oynanır?','<p>Direksiyonu çevir. Parkurlar düğmesiyle yeni rotaları aç. Sürüş menüsünde kontak, far, sinyal ve hız sabitleme var. Sağda gaza kısa dokun veya basılı tutup yukarı kaydır. Frene basıp durduğunda vitesi değiştir.</p><p>D ileri · R geri · N boş · P park<br>Aracın burnunu hedefteki okla aynı yöne getir. Alan yeşil olduğunda dur ve P’ye al. Görev başlığına dokunarak bölüm seçebilirsin.</p><p>Kokpit ve tekerlek kameraları için Mola → Kamera. ◎ ile görüşü ortala. Direksiyonun karşı tarafında yatay veya dikey sürükle, iki parmakla yakınlaştır. Üç çarpışmada başa dönersin. Hasar göstergesinden tamir yapabilirsin. Bilgisayarda oklar, boşluk (fren), 1–4 (P/R/N/D), C (kamera) ve Esc (menü).</p>',[['Sürüşe dön','resume()'],['Geri','pause()']])}
+let tilt7=0,clean7=false,blocked7=false,damage7=0,strikes7=0,flash7
+prefs.wear7??={}
+function cleanView7(on){
+ clean7=on
+ $('hud').classList.toggle('clean7',on)
+ $('more').hidden=true
+ let b=$('top').children[2]
+ b.title=on?'Tam ekrandan çık':'Tam ekran'
+ b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+(on?'M3 9h6V3M15 3v6h6M3 15h6v6M15 21v-6h6':'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6')+'" stroke="currentColor" stroke-width="2" fill="none"/></svg>'
+}
+function full(){
+ cleanView7(!clean7)
+ try{
+ if(clean7&&!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})
+ else if(!clean7&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})
+ }catch{}
+ if(paused)resume()
+}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)cleanView7(false)})
+function meter7(){
+ let b=$('wear7')
+ b.textContent='Hasar %'+damage7+' · '+strikes7+'/3'
+ b.style.color=strikes7>=2||damage7>=65?'#ff907e':damage7?'#ffd175':'var(--lime)'
+}
+function begin7(){
+ tilt7=0;blocked7=false;strikes7=trip?.strikes7??min(2,trip?.hits||0)
+ damage7=trip?.own?spec(trip.id).damage:trip?trip.damage:state6==='free'?prefs.wear7[prefs.car]||0:0
+ clearTimeout(flash7);$('meters7').classList.remove('flash7');meter7()
+}
+function hit7(){
+ hits++;strikes7++
+ let loss=min(100-damage7,6+round(abs(speed)*2))
+ damage7+=loss
+ if(trip){
+ trip.strikes7=strikes7;trip.hits=hits;trip.damage+=loss
+ if(trip.own)spec(trip.id).damage=damage7
+ if(cargo&&!job)trip.goods=max(.1,trip.goods-.078)
+ }else if(state6==='free')prefs.wear7[prefs.car]=damage7
+ meter7();tone(115,.14)
+ clearTimeout(flash7);$('meters7').classList.add('flash7')
+ flash7=setTimeout(()=>$('meters7').classList.remove('flash7'),2300)
+ if(strikes7<3){
+ toast(strikes7===2?'Son hak · Bir çarpışmada daha başa dönersin':'Çarpışma · Hasar %'+damage7)
+ snapshot6();save();return
+ }
+ blocked7=true;speed=0;cruise=0
+ if(trip&&!exam6)C.trip=null
+ save();fail7()
+}
+function fail7(){
+ card('3/3 · Yeniden başla','<p>'+fleet[prefs.car][0]+' · Hasar %'+damage7+'<br>Üç kez çarptın. Bu deneme sona erdi.</p>',[['Baştan başla','restart7()'],...fixButton7(),back6])
+}
+function restart7(){
+ if(!blocked7)return
+ if(exam6)return test6(exam6.k,exam6.i)
+ if(!trip)return start(index)
+ let t=newTrip6(trip.i,trip.id,trip.a,trip.b)
+ t.own=trip.own;t.label=trip.label;t.fee=trip.fee;t.weather=trip.weather
+ launch6(t)
+}
+function fixButton7(){return damage7?[['Tamir · '+money(damage7*18),'quote7()']]:[]}
+function return7(id){
+ if(id>=0)return custom6(id)
+ if(blocked7)return fail7()
+ pause()
+}
+function quote7(id=-1){if(id<0&&!damage7)return pause()
+ let d=id>=0?spec(id).damage:damage7,cost=d*18,balance=state6==='free'?prefs.coins:C.cash
+ let can=d&&balance>=cost
+ card('Araç tamiri','<p>'+fleet[id>=0?id:prefs.car][0]+' · Hasar %'+d+'<br>Tamir '+money(cost)+' · Bakiye '+money(balance)+(can?'':' · Bakiye yetersiz')+(id<0?'<br>Tamir çarpışma sayısını sıfırlamaz.':'')+'</p>',[...(can?[['Tamir et · '+money(cost),'fix7('+id+')']]:[]),['Geri','return7('+id+')']])
+}
+function fix7(id){
+ let d=id>=0?spec(id).damage:damage7,cost=d*18
+ if(!d)return return7(id)
+ if(state6==='free'){if(prefs.coins<cost)return;prefs.coins-=cost;prefs.wear7[prefs.car]=0}
+ else if(!charge(cost))return
+ let target=id>=0?id:trip?.own?trip.id:-1
+ if(target>=0){
+ let s=spec(target);s.damage=0;s.profit=(s.profit||0)-cost
+ if(C.trip?.own&&C.trip.id===target)C.trip.damage=C.trip.initialDamage=0
+ }
+ if(id<0){
+ if(trip)trip.damage=trip.initialDamage=0
+ damage7=0;meter7();snapshot6()
+ }
+ save()
+ if(id>=0||blocked7)return return7(id)
+ resume();toast('Tamir tamamlandı · Hasar %0')
+}
+function wheelSide7(e){
+ let w=$('wheel').getBoundingClientRect(),cx=w.left+w.width/2
+ return (cx<innerWidth/2?e.clientX<=innerWidth/2:e.clientX>=innerWidth/2)||Math.abs(e.clientX-cx)<w.width*.69&&Math.abs(e.clientY-w.top-w.height/2)<w.height*.69
+}
+function elevate7(mode,tight){
+ if(!tilt7||job?.busy)return
+ if(mode>=2){camera.rotateX(tilt7*.78);return}
+ let p=camera.position,X=rig?(x+tail.x)/2:x,Z=rig?(z+tail.z)/2:z,Y=groundY+(rig?.68:.57)
+ let high=mode===1||tight&&!rig,dist=hypot(p.x-X,p.z-Z),rad=hypot(dist,p.y-Y)
+ let theta=clamp(Math.atan2(p.y-Y,dist)+tilt7,.065,PI/2-.002),d=rad*cos(theta)
+ p.set(X-sin(yaw+orbit)*d,Y+rad*sin(theta),Z+cos(yaw+orbit)*d)
+ if(stage)p.y=max(p.y,roadY(24-p.z,p.x)+1.1)
+ let look=rig||high?0:1.87*cos(theta)
+ camera.lookAt(X+sin(yaw+orbit)*look,Y,Z-cos(yaw+orbit)*look)
+}
+
 
 for(let [label,path,fn] of [['Garaj','M2 20V8L12 3L22 8V20H18V11H6V20Z M7 15H17 M7 19H17',garage],['Kamera','M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',cameraNext],['Tam ekran','M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',full],['Duraklat','M8 5v14m8-14v14',pause]]){let b=document.createElement('button');b.title=label;b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+path+'" fill="none" stroke="currentColor" stroke-width="'+(fn==pause?4:2)+'" stroke-linecap="round" stroke-linejoin="round"/></svg>';b.onclick=fn;$('top').append(b)}
 function control(id,down,move,up){let b=$(id),pid;b.onpointerdown=e=>{if(pid!=null)return;pid=e.pointerId;b.setPointerCapture(pid);down(e)};b.onpointermove=e=>{if(pid===e.pointerId)move(e)};b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>{if(pid===e.pointerId){pid=null;up()}}}
@@ -1963,9 +2074,9 @@ function angle(e){let b=$('wheel').getBoundingClientRect();let dx=e.clientX-b.le
 control('wheel',e=>{held=true;turnAngle=angle(e)},e=>{let a=angle(e);if(a==null||turnAngle==null){turnAngle=a;return}let d=a-turnAngle;steer=clamp(steer+Math.atan2(sin(d),cos(d))*360/PI/prefs.turn*(prefs.sens||1),-1,1);turnAngle=a},()=>held=false)
 for(let id of ['gas','brake']){let sy;function pedal(n){if(id=='gas')throttle=n;else braking=n;$(id).classList.toggle('on',n>0)}control(id,e=>{sy=e.clientY;pedal(id=='gas'?.52:1)},e=>pedal(clamp((id=='gas'?.52:1)+(sy-e.clientY)/100,.12,1)),()=>pedal(0))}
 let touches=new Map(),gap=()=>{let [a,b]=touches.values();return hypot(a.x-b.x,a.y-b.y)}
-$('view').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);touches.set(e.pointerId,e)}
-$('view').onpointermove=e=>{if(!touches.has(e.pointerId))return;let b=touches.get(e.pointerId),d=touches.size==2?gap():0;touches.set(e.pointerId,e);if(d)zoom=clamp(zoom*d/max(1,gap()),.72,1.65);else orbit-=(e.x-b.x)*.009}
-$('view').onlostpointercapture=e=>touches.delete(e.pointerId)
+$('view').onpointerdown=e=>{if(paused||customizing||wheelSide7(e)||touches.size>=2)return;e.target.setPointerCapture(e.pointerId);touches.set(e.pointerId,e)}
+$('view').onpointermove=e=>{if(!touches.has(e.pointerId))return;let b=touches.get(e.pointerId),d=touches.size==2?gap():0;touches.set(e.pointerId,e);if(d)zoom=clamp(zoom*d/max(1,gap()),.72,1.65);else{orbit-=(e.x-b.x)*.009;tilt7=clamp(tilt7+(e.y-b.y)*.005,-1.38,1.45)}}
+$('view').onpointerup=$('view').onpointercancel=$('view').onlostpointercapture=e=>touches.delete(e.pointerId)
 onwheel=e=>{if(!paused)zoom=clamp(zoom+e.deltaY*.001,.72,1.65)}
 onkeydown=e=>{if(unloading)return;try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume();soundInit()}catch{}if(customizing)return;let k=e.key;if(k=='Escape')return front6?home():paused&&!done?resume():pause();if(paused)return;keys[k]=1;if('1234'.includes(k))setGear('PRND'[+k-1]);if(k=='c'&&!e.repeat)cameraNext()}
 onkeyup=e=>keys[e.key]=0;onblur=()=>{if(!paused)pause()}
