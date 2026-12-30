@@ -66,7 +66,7 @@ i{width:75%;flex:1;background:repeating-linear-gradient(0deg,currentColor 0 4px,
 #rail9{position:absolute;top:4px;left:4px;right:4px;height:calc(25% - 2px);background:var(--lime);border-radius:14px;transition:transform .15s ease-out;pointer-events:none}
 #gear.drag8 #rail9{transition:none;box-shadow:0 0 12px #c2fa5655}
 #hint8{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);color:white;background:#101c29f5;font-size:12px;padding:7px 11px;white-space:nowrap;border-radius:12px;pointer-events:none}
-.desk section button:first-child{grid-column:1/-1;background:#1f4353;color:#c4fc66}.desk{max-height:88vh;overflow:auto;touch-action:pan-y}.desk button{touch-action:pan-y}</style>
+.desk section button:first-child{grid-column:1/-1;background:#1f4353;color:#c4fc66}.desk{max-height:88vh;overflow:auto;touch-action:pan-y}.desk button{touch-action:pan-y}#panel.home6 h1{font-size:clamp(24px,4vw,54px)}.desk{max-height:92vh}#panel.home6 .balance span{font-size:12px;color:#b6c7d6}.sheet a{pointer-events:auto}@media(max-height:430px){#panel.home6 .desk button{min-height:32px;padding:6px 4px}#panel.home6 .desk{gap:5px}} </style>
 <div id="warning" hidden></div><script>window.onerror=function(m,u,n){let a=document.getElementById("warning");a.hidden=false;a.textContent="Oyun hatası · Satır "+n+" · "+m+" — WebGL destekli bir tarayıcıda tekrar aç."}</script><canvas id="view"></canvas><div id="hud"><div id="cab" hidden><div id="mirrorL"></div><div id="mirrorR"></div><div id="mirror"></div><div id="dash"><span id="dial"></span></div></div>
 <div id="rain6" hidden></div><button id="nav6" hidden onclick="map6()"></button><div id="stat6" hidden></div><div id="aux">
 <div><button id="routes" onclick="courseList()">⚑ Parkurlar</button><button id="site6" onclick="siteMenu()" style="color:#ffc24b">Şantiye</button></div>
@@ -139,7 +139,7 @@ function preview6(id){
  }
 function showroom6(){
  if(!home6)return
- let d=(truck?10:6.45)*max(1,1.75*innerHeight/innerWidth)
+ let d=(truck?8.4:6.45)*max(1,1.75*innerHeight/innerWidth)
  if(!studio6){
  studio6=group()
  if(!r.fallback){
@@ -156,11 +156,11 @@ function showroom6(){
  camera.setViewOffset(innerWidth,innerHeight,round(innerWidth*.207),0,innerWidth,innerHeight)
  r.render(scene,camera);camera.clearViewOffset()
 }
-function home(){ist=null;
+function home(){platesTruckOpen=false;run25=ist=null;
  if(trip&&!done)snapshot6();home6=true;preview6(C.selected);home6=true;showroom6()
  $('modal').hidden=false;$('modal').className='lobby';$('panel').className='home6'
  let count=Object.keys(C.passed).length
- $('panel').innerHTML='<div class="marque"><small>ROAD TO EMPIRE　 /　 1.3 · İSTANBUL</small><h1>CARGO<em>PARK</em></h1><div>'+fleet[view6][0]+'　·　'+esc(plate(view6))+'</div></div><div class="desk"><div class="balance"><b>'+license()+'</b><button onclick="profile6()">'+esc(C.name||'Yeni sürücü')+' ✎</button><em>'+money(C.cash)+'</em></div><button class="primary" onclick="advance()">'+(!C.name?'Kariyere başla':C.trip?'Göreve devam et':'Kariyere devam et')+'　→</button><section>'+[['İstanbul turu ↗','istMenu()'],['Akademi · '+count+'/29','academy()'],['Ehliyetlerim','licenses6()'],['Açık dünya','roam6()'],['Görev merkezi','board6()'],['Araç galerisi','shop()'],['Garajım','myGarage()'],['Şirketim','company6()'],['İstatistikler','stats6()'],['Ayarlar','options()'],['Serbest oyun','sandbox6()']].map(([s,a])=>'<button onclick="'+a+'">'+s+'</button>').join('')+'</section></div>'
+ $('panel').innerHTML='<div class="marque"><small>ROAD TO EMPIRE　 /　 CLASSIC  /  2.5</small><h1>CARGO<em>PARK</em></h1><div>'+fleet[view6][0]+'　·　'+esc(plate(view6))+'</div></div><div class="desk"><div class="balance"><b>'+license()+'</b><button onclick="profile6()">'+esc(C.name||'Yeni sürücü')+' ✎</button><em>'+money(C.cash)+'</em></div><button class="primary" onclick="advance()">'+(!C.name?'Kariyere başla':C.trip?'Göreve devam et':'Kariyere devam et')+'　→</button><section>'+[['Truck Empire ↗','hub25()'],['Akademi · '+count+'/29','academy()'],['Ehliyetlerim','licenses6()'],['Açık dünya','roam6()'],['Görev merkezi','board6()'],['Araç galerisi','shop()'],['Garajım','myGarage()'],['Şirketim','company6()'],['İstatistikler','stats6()'],['Ayarlar','options()'],['Serbest oyun','sandbox6()']].map(([s,a])=>'<button onclick="'+a+'">'+s+'</button>').join('')+'</section></div>'
  $('panel').scrollTop=0
 }
 function advance(){if(!C.name)return profile6();if(C.trip)return launch6(C.trip);if(lv()<4)return academy();board6()}
@@ -233,7 +233,9 @@ function buy6(id){
 function myGarage(){
  card('Garajım','<p>'+(C.owned.length?'Aracını seç, geliştir veya plakasını değiştir.':'İlk araban için görev yap. Serbest oyunda tüm plakalar açık.')+'</p>',[back6,['Galeri','shop()'],['Plakalar','plates6()'],...C.owned.map(id=>[fleet[id][0]+' · '+esc(plate(id)),'custom6('+id+')'])])
 }
-function plates6(){card('Araç plakaları','<p>Her araç için ayrı bir plaka kaydedebilirsin.</p>',[back6,...fleet.map(([name],i)=>[name+'<br>'+esc(plate(i)),'editPlate('+i+')'])])}
+let platesTruckOpen=false
+function platesTruck25(){platesTruckOpen=true;plates6()}
+function plates6(){card('Araç plakaları','<p>Her araç için ayrı bir plaka kaydedebilirsin.</p>',[platesTruckOpen?hubBack:back6,...fleet.map(([name],i)=>[name+'<br>'+esc(plate(i)),'editPlate('+i+')'])])}
 function editPlate(id){
  card('Plaka · '+fleet[id][0],input6('plate6','2–12 karakter · Harf, rakam ve boşluk',plate(id),12)+'<p id="err6"></p>',[['Kaydet','savePlate('+id+')'],['34 ECE 09’a dön','savePlate('+id+',true)'],front6?['Geri','plates6()']:['Geri','garage()']])
 }
@@ -241,7 +243,7 @@ function savePlate(id,reset=false){
  let p=reset?'34 ECE 09':$('plate6').value.toLocaleUpperCase('tr-TR').trim().replace(/ +/g,' ')
  if(!/^[A-ZÇĞİÖŞÜ0-9 ]{2,12}$/.test(p))return $('err6').textContent='2–12 harf veya rakam gir. Boşluk kullanabilirsin.'
  prefs.plates[id]=p;save()
- if(front6)return inspect6(id)
+ if(front6)return platesTruckOpen?plates6():inspect6(id)
  if(id===prefs.car){for(let root of [body,rig])root?.traverse(o=>{if(o.userData.plate6){let c=o.material.map.image,g=c.getContext('2d');g.fillStyle='#fafafa';g.fillRect(0,0,512,256);g.fillStyle='#101820';g.font='900 190px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(p,256,140,470);o.material.map.needsUpdate=true}})}
  resume();toast('Plaka · '+p)
 }
@@ -703,7 +705,7 @@ function autoLayer(root,cam,w,h,draw){
  if(!stage){g.fillStyle=front6?'#283a48':ist?'#81925d':job&&!trip?'#817667':'#667078' ;g.fillRect(0,cam===rearCam?h*.27:h*.13,w,h)}
  s.updateMatrixWorld();cam.updateMatrixWorld();cameraIn=cam;mv.copy(cam.matrixWorldInverse);vp.multiplyMatrices(cam.projectionMatrix,mv);frustum.setFromProjectionMatrix(vp)
  let draw=[]
- let objects=[car,rig,...(world.visible?traffic4.children:ist?ist.cars.map(v=>v.o):trip?traffic6.map(q=>q.mover):[])].filter(o=>o?.visible)
+ let objects=[car,rig,second25,...(world.visible?traffic4.children:ist?ist.cars.map(v=>v.o):trip?traffic6.map(q=>q.mover):[])].filter(o=>o?.visible)
  for(let obj of objects){autoLayer(obj,cam,w,h,draw);obj.visible=false}
  s.traverseVisible(m=>{
  if(!m.isMesh&&!m.isSprite||m.material.map===asphalt||(job||trip)&&m.geometry===cube&&m.scale.x>20&&m.position.y<0)return
@@ -853,9 +855,11 @@ function tractor(){
  cyl(body,rubber,0,1.03,B/2,.54,.14)
  wheels=[];for(let zz of [-B/2,B/2-.64,B/2+.64])axle(car,u,zz,wheels)
  for(let s of [-1,1])sign(body,plate(prefs.car),0,.61,s*(q+.1),.66,.15,'#fff','#111',s==1?0:PI)
- cabSetup();loadBox=group(body)
+ detail25(q,u,front,long,roof,id);cabSetup();loadBox=group(body)
  if(prefs.trailer===3)return
- rig=group();axles=[];doors=[];legs=[];openAngle=0
+ axles=[];doors=[];legs=[];openAngle=0
+ if(run25){trailer25();if(run25.k===3)trailer25(true);return}
+ rig=group()
  box(rig,steel,0,1.22,0,2.5,.28,10)
  for(let zz of [1.45,2.6,3.75])axle(rig,1.22,zz,axles)
  for(let s of [-1,1]){
@@ -883,11 +887,15 @@ function tractor(){
  }
 }
 function trailerPose(X,Z,A,b){
- return {x:X-B/2*sin(A)-3.85*sin(b),z:Z+B/2*cos(A)+3.85*cos(b),a:b}
+ let l=run25?run25.len/2-1:3.85;return {x:X-B/2*sin(A)-l*sin(b),z:Z+B/2*cos(A)+l*cos(b),a:b}
 }
 function drawTrailer(){
  if(!rig)return
- if(!detached)tail=trailerPose(x,z,yaw,beta);rig.position.set(tail.x,0,tail.z);rig.rotation.y=-beta
+ if(!detached)tail=trailerPose(x,z,yaw,beta);rig.position.set(tail.x,0,tail.z);rig.rotation.y=-beta;draw25()
+ if(run25&&['ramp','down'].includes(run25.kind))for(let [m,t] of [[rig,tail],[second25,back25]])if(m){
+ let slope=run25.kind==='down'?-.09:.09
+ m.position.y=2.52-slope*clamp(t.z,-28,28);m.rotation.x=abs(t.z)<28?slope:0
+ }
  doors.forEach((d,i)=>d.rotation.y=(i?1:-1)*openAngle*1.56)
  legs.forEach(l=>{l.scale.y=.45+.64*openAngle;l.position.y=1.095-l.scale.y/2})
 }
@@ -1155,7 +1163,7 @@ function shiftReport(){
  menu('Teslimat tamamlandı','<h1><em>%'+result.score+' korundu</em>　+'+result.pay+' ₺</h1><p>'+v+' · '+m+'<br>'+kg+' kg teslim edildi · '+(n*(1+job.refills)-kg)+' kg döküldü<br>'+hits+' temas · '+round(elapsed)+' saniye</p>',[['Sonraki makine','siteStart('+((job.id+1)%3)+')'],['Tekrar dene','start(index)'],['Şantiye','siteMenu()'],['Liman','start(0)']])
 }
 
-function garage(){if(ist)return pause();if(exam6||trip)return editPlate(prefs.car);
+function garage(){if(run25)return pause();if(ist)return pause();if(exam6||trip)return editPlate(prefs.car);
  const ids=[2,3,4,10,11,12,5,6,7,8,9,0,1]
  menu('Garaj · '+fleet[prefs.car][0],'<p>Stilize modeller · Araç seçimi görevi yeniden başlatır. Çekiciler limanda kullanılır.</p>',
  [['Plaka · '+esc(plate(prefs.car)),'editPlate(prefs.car)'],back6,...ids.map(i=>['<span style="display:inline-block;border:1px solid #ffffff88;border-radius:50%;width:12px;height:12px;margin-right:6px;background:#'+fleet[i][1].toString(16).padStart(6,'0')+'"></span>'+fleet[i][0]+(i==prefs.car?' ✓':''),'pick('+i+')'])].concat([['Geri','pause()'],[prefs.upgrade?'Fren yükseltildi ✓':'Spor fren · 450 ₺','upgrade()']],prefs.car<2?[['Renk değiştir','colorChange()']]:[]))
@@ -1492,7 +1500,7 @@ for(let j of [-3,-1,1,3])parked(j*3.6,25,j<0?0x538594:white)
 for(let j of [-1,1])parked(j*6.4,17.6,j<0?0x416c8b:0xa73427,true)
 if(!r.fallback)combine4(traffic4);else for(let p of traffic4.children)combine4(p)
 let car,van,W,L,B,wheels,lights,reverse,paint,loadBox,body
-function vehicle(){
+function vehicle(){cleanup25();
 for(let root of [car,rig])if(root){scene.remove(root);root.traverse(o=>{if(o.material&&!keep4.has(o.material)&&![lampMat,...bulbs].includes(o.material)&&![...Object.values(materials)].includes(o.material)){o.material.map?.dispose();o.material.dispose()}if(o.geometry&&o.geometry!==cube&&o.geometry!==tube)o.geometry.dispose()})}
 detached=false;rig=tail=null;car=group();body=group(car);let id=prefs.car;van=id===1;truck=id>=5;ev=id===3||id===4
 ;[,,W,L,B,lock,accel]=fleet[id]
@@ -1529,7 +1537,7 @@ function paint8(k,pos='PRND'.indexOf(k)){
 function hint8(msg){
  let h=$('hint8');h.textContent=msg;h.hidden=false;clearTimeout(hintTimer8);hintTimer8=setTimeout(()=>h.hidden=true,1600)
 }
-function setGear(k){
+function setGear(k){if(run25?.lifting||run25?.paid&&!run25.loaded&&k!=="P")return;
  if(job?.busy)return
  if(abs(speed)>.22&&(k==='P'||k==='D'&&speed<0||k==='R'&&speed>0)){
  hint8('Önce dur');sh8.animate?.([{translate:'0'},{translate:'-4px'},{translate:'4px'},{translate:'0'}],{duration:210})
@@ -1569,7 +1577,7 @@ sh8.onpointerup=e=>{
  if(gear===k&&typeof navigator!=='undefined')navigator.vibrate?.(12)
 }
 sh8.onpointercancel=sh8.onlostpointercapture=e=>{if(drag8?.id===e.pointerId)cancel8()}
-function destination(a,b,c){goal.position.set(a,0,b);target.rotation.y=-c*PI/180;goal.visible=index!=11}
+function destination(a,b,c){goal.position.set(a,0,b);target.rotation.y=-c*PI/180;goal.visible=index!=11||!!run25?.exam}
 function start(i){
  if(studio6)studio6.visible=false;hideRoad();$('hud').hidden=front6;home6=false
  $('modal').className='';$('panel').className=''
@@ -1587,12 +1595,20 @@ hand=false;$('hand').classList.remove('on');index=i;job=i>=21||(trip||ist)&&pref
 $('label').textContent=i<10?'PARK AKADEMİSİ  /  '+String(i+1).padStart(2,'0'):i==10?'KARİYER  /  01':'LİMAN  /  01'
 $('title').textContent=i==10?'Yükü al':name;$('toast').textContent='';startCourse();if(trip)roadStart();rpm=ev?0:voices4[prefs.car][0];shift=1;load4=previous4=shifting=0;engine=true;cruise=0;awd=false;headlights=night;signal=0;refreshTools();$('more').hidden=true;if(state6==='free'){prefs.sandboxCar=prefs.car;prefs.sandboxTrailer=prefs.trailer}
  if(exam6)$('badge').textContent='A'+(exam6.k+1);else $('badge').textContent='P'
- begin7();if(ist)istReady();save();if(!front6)resume()}
+ begin7();if(ist)istReady();if(run25?.exam)ready25();else if(run25)tourReady25();save();if(!front6)resume()}
 function distance(X,Z,A,o,W0=W,L0=L){let W=W0,L=L0
 let dx=o.x-X,dz=o.z-Z,c=cos(A),s=sin(A),C=abs(c),S=abs(s)
 return max(abs(dx)-(o.w+C*W+S*L)/2,abs(dz)-(o.d+C*L+S*W)/2,abs(dx*c+dz*s)-(W+C*o.w+S*o.d)/2,abs(dx*s-dz*c)-(L+S*o.w+C*o.d)/2)}
 function update(dt){
- if(done||blocked7)return;if(job?.busy){workStep(dt,0);return}
+ if(done||blocked7)return
+ if(run25){
+ let w=run25;elapsed+=dt
+ if(w.exam&&elapsed>w.limit)return result25(true)
+ if(w.lifting)return liftStep25(dt)
+ if(speed<-.12)w.reversed=true
+ if(w.paid&&!w.loaded){speed=0;return}
+ }
+ if(job?.busy){workStep(dt,0);return}
  if(stage){moveGate(dt)
  if(falling){falling+=dt;groundY-=9*dt*falling;roll+=dt*fallDir*3.7;if(falling>1.03)restoreGate();return}}
 
@@ -1602,26 +1618,48 @@ if(dir)steer=clamp(steer+dt*dir*2.3*(prefs.rate||1),-1,1);else if(!held&&prefs.c
 if(br||hand||!engine||gear!='D')cruise=0
  if(!engine)gas=0
  if(cruise&&speed<=cruise)gas=max(gas,.47)
- let old=speed,acc=accel*(tune6[0]?1.21:1)*(cargo?.76:1)*(trip?.own?1-tune6.damage*.004:1),power=gear=='D'?1:gear=='R'?-1:0
+ let old=speed,acc=accel*(run25?.loaded&&run25.k?1/(1+run25.k*.097+[.09,.02,.15,.26,.05,.05,.22][run25.load%7]):1)*(tune6[0]?1.21:1)*(cargo?.76:1)*(trip?.own?1-tune6.damage*.004:1),power=gear=='D'?1:gear=='R'?-1:0
 if(trip?.own&&tune6.fuel<=0){gas=0;cruise=0}
 if(gear=='P')speed=0
-else if(br||!gas||!power)speed-=Math.sign(speed)*min(abs(speed),dt*(br?(6.5+(state6==='free'?prefs.upgrade:tune6[1]||0))*(trip&&weather6===1&&!tune6[6]?.79:1)*(cargo?.72:1)*br:(ev?1.76:1.18)+.08*abs(speed)))
+else if(br||!gas||!power)speed-=Math.sign(speed)*min(abs(speed),dt*(br?(6.5*(run25?.kind==='rain'||run25?.weather===1?.73:1)+(state6==='free'?prefs.upgrade:tune6[1]||0))*(trip&&weather6===1&&!tune6[6]?.79:1)*(cargo?.72:1)*br:(ev?1.76:1.18)+.08*abs(speed)))
 else speed=clamp(speed+power*gas*dt*acc,truck?-2.5:-4.3,ist?(prefs.car>=10?11:truck?22:29):trip?truck?12:18:truck?7:van?9:11)
 if(br&&abs(old)>5)rough+=dt*4;if(trip&&abs(speed)>7&&abs(steer)>.6&&!tune6[3])rough+=dt*1.6
 if(abs(speed)>.08){let sign=Math.sign(speed);if(sign!=lastDir){changes++;lastDir=sign}}
-if(stage&&gear!='P'&&!br&&!hand){
+if(run25){
+ let w=run25,force=abs(speed*speed*Math.tan(steer*lock)/B)/(ist?1+.01*speed*speed:1)
+ w.peak=max(w.peak,force/2)
+ if(w.loaded&&w.k){
+ w.loss=min(1,w.loss+dt*(max(0,force-3.5)*.007+(br&&abs(speed)>8?.009:0))*(w.load===2?1.6:1))
+ roll=clamp(-steer*force*.009,-.095,.095)
+ }
+ if(['down','ramp'].includes(w.kind)){
+ let slope=(w.kind==='down'?-1:1)*.09
+ pitch=abs(z)<28?slope:0
+ groundY=2.52-slope*clamp(z,-28,28)
+ if(!br&&gear!=='P')speed-=sin(pitch)*dt*7
+ }
+ }
+ if(stage&&gear!='P'&&!br&&!hand){
  speed-=sin(pitch)*dt*(awd?3.7:6.8)
  if(power&&gas)speed+=power*abs(sin(pitch))*gas*dt*(van?9:5);if(!gas&&abs(speed)<.01&&abs(pitch)<.06)speed=0
  }
  if(cruise&&!throttle)speed=min(speed,cruise)
  let delta=dt*speed*Math.tan(steer*lock*(ist?1/(1+.01*speed*speed):1)*(tune6[4]?1.085:1)*(trip&&abs(speed)>7&&!tune6[3]?.88:1))/B,a=yaw+delta,X=x+dt*speed*sin(yaw+delta/2)+(sin(a)-sin(yaw))*B/2,Z=z-dt*speed*cos(yaw+delta/2)-(cos(a)-cos(yaw))*B/2
-let next=beta+speed*dt*sin(yaw-beta)/6.45,tow=rig&&!detached&&trailerPose(X,Z,a,next)
-nearest=ist?istBound(X,Z,tow):100;for(let o of obs){nearest=min(nearest,distance(X,Z,a,o));if(tow)nearest=min(nearest,distance(tow.x,tow.z,next,o,2.5,10))}
+let next=beta+speed*dt*sin(yaw-beta)/(run25?max(4,run25.len-2.35):6.45),tow=rig&&!detached&&trailerPose(X,Z,a,next)
+let next2=angle25, tow2
+if(second25&&!run25.loose&&tow){
+ let h=(run25.len+1.38)/2
+ let vx=tow.x-tail.x-h*(sin(next)-sin(beta)),vz=tow.z-tail.z+h*(cos(next)-cos(beta))
+ next2+=(vx*cos(angle25)+vz*sin(angle25))/(h+2.35)
+ if(cos(next-next2)<.46&&cos(next-next2)<cos(beta-angle25)){speed=0;toast('İkinci dorse · D ile düzelt');return}
+ tow2=pose25(tow,next2)
+}
+nearest=ist?istBound(X,Z,tow):100;if(ist&&tow2)nearest=min(nearest,6.25-istClosest(tow2.x,tow2.z)[1]);for(let o of obs){nearest=min(nearest,distance(X,Z,a,o));if(tow)nearest=min(nearest,distance(tow.x,tow.z,next,o,2.5,run25?.len||10));if(tow2)nearest=min(nearest,distance(tow2.x,tow2.z,next2,o,2.5,8))}
 if(rig&&!detached&&cos(a-next)<.37&&cos(a-next)<cos(yaw-beta)){speed=0;toast('Dorse açısı fazla · D ile düzelt');return}
 if(waiting&&Z<13){speed=0;Z=z;X=x;a=yaw;if(!collision){toast('Önce yük alanında dur ve P’ye al');throttle=0}}
  if(nearest<0){if(!collision){hit7();if(blocked7)return}collision=true;speed=0}
-else{if(nearest>.09)collision=false;x=X;z=Z;yaw=a;beta=next;drawTrailer()}
-ride(dt);if(ist)istTick(dt);if(job)workStep(dt,old);if(trip)roadStep(dt,old);if(speed||elapsed)elapsed+=dt
+else{if(nearest>.09)collision=false;x=X;z=Z;yaw=a;beta=next;angle25=next2;drawTrailer()}
+ride(dt);if(ist)istTick(dt);if(job)workStep(dt,old);if(trip)roadStep(dt,old);if(!run25&&(speed||elapsed))elapsed+=dt
 if(driveLog.length<3600&&elapsed>driveLog.length*.1)driveLog.push([x,z,yaw,steer,speed,groundY,pitch,roll,beta])
 body.rotation.x+=(clamp((speed-old)/dt,-7,4)*-.004-body.rotation.x)*dt*6;body.rotation.z+=((van?.003:.002)*speed*speed*steer-body.rotation.z)*dt*5
 for(let w of wheels)w.spin.rotation.x-=speed*dt/(w.rad||.48)
@@ -1630,7 +1668,7 @@ lights.color.set(br||gear=='P'?0xff7777:0xd71d15);reverse.color.set(gear=='R'?wh
 }
 let ac,beep=0
 function tone(h,d){if(!ac||!prefs.sound)return;let o=ac.createOscillator(),g=ac.createGain();o.frequency.value=h;o.connect(g);g.connect(ac.destination);g.gain.value=.048;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}
-function evaluate(){if(done||blocked7)return;if(ist)return istUI();if(exam6?.hook)return hook6();if(trip)return roadUI();if(job)return workUI();
+function evaluate(){if(done||blocked7||run25?.lifting)return;if(run25?.exam)return examUI();if(ist)return istUI();if(exam6?.hook)return hook6();if(trip)return roadUI();if(job)return workUI();
 let dx=goal.position.x-(tail?.x??x),dz=goal.position.z-(tail?.z??z),A=-target.rotation.y,m=abs(dx*cos(A)+dz*sin(A)),n=abs(dx*sin(A)-dz*cos(A)),ang=Math.acos(clamp(cos((tail?.a??yaw)-A),-1,1)),dist=hypot(dx,dz),angle=ang*180/PI
 let fit=rig?m+1.25*abs(cos(ang))+5*sin(ang)<1.68&&n+5*abs(cos(ang))+1.25*sin(ang)<5.76&&angle<9:m+(W*abs(cos(ang))+L*sin(ang))/2<1.68&&n+(L*abs(cos(ang))+W*sin(ang))/2<3.1&&angle<12
 edge.color.set(fit?0xbaff40:dist<3?0xffb936:0x5effd4);tile.color.copy(edge.color)
@@ -1709,7 +1747,7 @@ function makeTrack(){
  night=index===19;scene.background=night||r.fallback?new T.Color(night?0x122344:0x91cee8):sky5;scene.fog.color.set(night?0x172f49:0xc1deec)
  scene.children.find(o=>o.isHemisphereLight).intensity=night?.58:1.74;sun.intensity=night?.37:2.12
  sun.position.set(-22,39,stage?-16:17);sun.target.position.set(0,0,stage?-33:0);sun.target.updateMatrixWorld()
- scene.fog.density=.0105;if(ist)return istWorld();if(trip)return city();if(job)return yard5();if(!stage){track=null;return}
+ scene.fog.density=.0105;if(ist)return istWorld();if(run25?.exam)return yard25();if(trip)return city();if(job)return yard5();if(!stage){track=null;return}
  track=group();box(track,waterColor,0,-4.4,-25,220,.6,280)
  function obstacle(u,s,w,d,h,c){
  let y=roadY(s,u),b=box(track,c,u,y+h/2,24-s,w,h,d)
@@ -1925,7 +1963,8 @@ function viewport(id,offset,angle){
  const b=$(id).getBoundingClientRect(),X=b.left,Y=innerHeight-b.bottom
  rearCam.aspect=b.width/b.height;rearCam.fov=id=='rear'?68:48;rearCam.updateProjectionMatrix()
  rearCam.position.set(x-sin(yaw)*(id=='rear'?L/2:.18)+cos(yaw)*offset,groundY+(van?1.56:1.16),z+cos(yaw)*(id=='rear'?L/2:.18)+sin(yaw)*offset)
- if(rig&&id=='rear'){rearCam.position.set(tail.x-5.14*sin(beta),1.65,tail.z+5.14*cos(beta));rearCam.lookAt(tail.x-8.5*sin(beta),0,tail.z+8.5*cos(beta))}
+ if(rig&&id=='rear'&&run25){let t=back25||tail,q=run25.len/2+.22;rearCam.position.set(t.x-q*sin(t.a),1.75,t.z+q*cos(t.a));rearCam.lookAt(t.x-(q+4)*sin(t.a),0,t.z+(q+4)*cos(t.a))}
+ else if(rig&&id=='rear'){rearCam.position.set(tail.x-5.14*sin(beta),1.65,tail.z+5.14*cos(beta));rearCam.lookAt(tail.x-8.5*sin(beta),0,tail.z+8.5*cos(beta))}
  else rearCam.lookAt(rearCam.position.x-3*sin(yaw+angle),groundY+(id=='rear'?0:.78)-sin(pitch)*3,rearCam.position.z+3*cos(yaw+angle))
  r.setRenderTarget(rearMap);r.render(scene,rearCam);r.setRenderTarget(null)
  r.setScissorTest(true);r.setScissor(X,Y,b.width,b.height);r.setViewport(X,Y,b.width,b.height)
@@ -1950,7 +1989,7 @@ const camNames=['Takip','Kuş bakışı · 360°','Geri görüş','Ön tampon','
 function cameraNext(){prefs.cam=(prefs.cam+1)%camNames.length;centerView();save();toast(camNames[prefs.cam])}
 function centerView(){zoom=1;orbit=tilt7=0}
 function viewList(){menu('Kamera','',camNames.map((n,i)=>[n,'prefs.cam='+i+';centerView();save();resume()']).concat([['Geri','pause()']]))}
-function courseList(){menu('Parkurlar · v1.3','<p>İki kontrol noktası, ardından park. Düşersen son geçişten devam edersin.</p>',[['Şantiye · Yük taşı','siteMenu()'],['Liman görevleri','missions()'],['Geri','pause()'],...courses.map(([s],i)=>[(i+1)+' · '+s+(prefs.best[i+12]!=null?' ✓ '+prefs.best[i+12]:''),'start('+(12+i)+')'])])}
+function courseList(){menu('Parkurlar · v2.5','<p>İki kontrol noktası, ardından park. Düşersen son geçişten devam edersin.</p>',[['Şantiye · Yük taşı','siteMenu()'],['Liman görevleri','missions()'],['Geri','pause()'],...courses.map(([s],i)=>[(i+1)+' · '+s+(prefs.best[i+12]!=null?' ✓ '+prefs.best[i+12]:''),'start('+(12+i)+')'])])}
 function configDrive(){menu('Kontroller','<p>Pedalı basılı tutup yukarı kaydırarak gücü artır. Direksiyon açısı ön tekerleklerin yönünü gösterir.</p>',[['Geri','pause()'],['Yerleşimi düzenle','arrange()'],...['Hassasiyet','Dönüş hızı','Tuş boyutu','Saydamlık'].map((s,i)=>[s+' · %'+round(100*(prefs[['sens','rate','size','opacity'][i]]||1)),'cycle('+i+')']),['Dar alan kamerası · '+(prefs.tight?'Açık':'Kapalı'),'prefs.tight=!prefs.tight;save();configDrive()'],['Sıfırla','prefs.pos={};prefs.size=prefs.opacity=prefs.rate=prefs.sens=1;save();layout();configDrive()']])}
 function cycle(i){let k=['sens','rate','size','opacity'][i],a=[[.65,.8,1,1.25,1.55],[.7,1,1.35,1.7],[.78,.9,1,1.12],[.5,.72,.85,1]][i];prefs[k]=a[(a.indexOf(prefs[k])+1)%a.length];save();layout();configDrive()}
 let moving
@@ -1976,7 +2015,7 @@ drawTrailer();car.position.set(x,groundY,z);car.rotation.set(pitch,-yaw,roll,'YX
 $('rim').style.transform='rotate('+steer*prefs.turn/2+'deg)';$('v').textContent=round(abs(speed)*3.6)
 let mode=job?.busy?0:prefs.cam
 let a=yaw+orbit,f=sin(a),k=-cos(a),h=truck?3.25:van?1.2:0
-let tight=!ist&&prefs.tight&&nearest<.65&&mode==0&&gear!='R'
+let tight=!run25&&!ist&&prefs.tight&&nearest<.65&&mode==0&&gear!='R'
  car.visible=mode!=3&&mode!=2&&mode!=4
 if(mode==4||mode==7||mode==5||mode==6){
  let front=mode!==6,right=mode===6?1:-1,wheelCam=mode===5||mode===6
@@ -1992,13 +2031,18 @@ if(job?.busy){car.visible=true;let a=yaw-1.21;camera.position.set(x-sin(a)*9,5.5
  if(mode<4)camera.position.y+=groundY
  if(mode==0&&!tight&&stage){camera.position.y=max(camera.position.y,roadY(24-camera.position.z,camera.position.x)+2.3);camera.lookAt(x+f*2.25,groundY+.45+pitch*1.7,z+k*2.25)}
  if(rig){
- let mx=(x+tail.x)/2,mz=(z+tail.z)/2
- if(mode===0||mode===1){let d=mode===1?.05:min(14*zoom,!trip&&!ist&&k<0?(23.1+mz)/(-k):100);camera.position.set(mx-f*d,(mode===1?23:16)*zoom,mz-k*d);camera.lookAt(mx,.68,mz)}
- if(mode===2){camera.position.set(tail.x-5.18*sin(beta),2,tail.z+5.18*cos(beta));camera.lookAt(tail.x-10*sin(beta),.14,tail.z+10*cos(beta))}
+ let mx=(x+(back25||tail).x)/2,mz=(z+(back25||tail).z)/2
+ if(mode===0||mode===1){let d=mode===1?.05:min((second25?20:run25?.len===13?16:14)*zoom,!run25&&!trip&&!ist&&k<0?(23.1+mz)/(-k):100);camera.position.set(mx-f*d,(mode===1?(second25?31:23):second25?17:run25?11:16)*zoom+groundY,mz-k*d);camera.lookAt(mx,.68+groundY,mz)}
+ if(mode===2&&run25){let t=back25||tail,d=run25.len/2+.3;camera.position.set(t.x-d*sin(t.a),2,t.z+d*cos(t.a));camera.lookAt(t.x-(d+5)*sin(t.a),0,t.z+(d+5)*cos(t.a))}
+ else if(mode===2){camera.position.set(tail.x-5.18*sin(beta),2,tail.z+5.18*cos(beta));camera.lookAt(tail.x-10*sin(beta),.14,tail.z+10*cos(beta))}
  }
  elevate7(mode,tight);guide.visible=gear=='R'&&prefs.assist
 if(guide.visible&&!rig){let p=x-B/2*sin(yaw),q=z+B/2*cos(yaw),u=yaw;for(let i=0;i<16;i++){u-=.33*Math.tan(steer*lock)/B;p-=.33*sin(u);q+=.33*cos(u);for(let j of [0,1]){let b=dots[i*2+j],off=(j-.5)*W;b.position.set(p+off*cos(u)-(L-B)/2*sin(u),.08,q+off*sin(u)+(L-B)/2*cos(u));b.position.y+=roadY(24-b.position.z,b.position.x);b.rotation.y=-u}}}
-if(guide.visible&&rig){
+if(guide.visible&&rig&&run25){
+ let t=back25||tail
+ for(let i=0;i<32;i++){let l=run25.len/2+.5+.35*Math.floor(i/2),s=i%2?1.25:-1.25;dots[i].position.set(t.x-l*sin(t.a)+s*cos(t.a),.08,t.z+l*cos(t.a)+s*sin(t.a));dots[i].rotation.y=-t.a}
+}
+else if(guide.visible&&rig){
  let u=yaw,b=beta,p=x-B/2*sin(u),q=z+B/2*cos(u)
  for(let i=0;i<16;i++){b-=.33*sin(u-b)/6.45;u-=.33*Math.tan(steer*lock)/B;p-=.33*sin(u);q+=.33*cos(u)
  for(let j of [0,1]){let dot=dots[i*2+j],off=(j-.5)*2.5;dot.position.set(p+off*cos(b)-8.85*sin(b),.08,q+off*sin(b)+8.85*cos(b));dot.rotation.y=-b}}
@@ -2010,7 +2054,7 @@ function resume(){if(blocked7)return fail7();if(front6)return home();$('hud').hi
 function rescue(){if(job){start(index);return}if(stage){restoreGate();resume();return}
 let i=driveLog.length-1;while(i>0&&hypot(driveLog[i][0]-x,driveLog[i][1]-z)<3)i--
 if(i>0){[x,z,yaw,,,,,,beta]=driveLog[i]}else{beta=tasks[index][6]*PI/180;x=tasks[index][4];z=tasks[index][5];yaw=tasks[index][6]*PI/180}speed=steer=orbit=0;setGear('P');resume();toast('Araç kurtarıldı · P vitesi')}
-function pause(){if(blocked7)return fail7();if(ist)return istMap();if(front6)return home();if(exam6||trip)return roadPause();if(done){playback=null;return summary()}menu('Mola','<p>'+tasks[index][0]+'　·　'+round(elapsed)+' saniye　·　'+hits+' temas</p>',[['Devam et','resume()'],...fixButton7(),back6,['Görevler','missions()'],['⚑ Parkurlar','courseList()'],['Kamera','viewList()'],['Kontroller','configDrive()'],['Garaj · '+fleet[prefs.car][0],'garage()'],['Ayarlar','options()'],['Yeniden başlat','start(index)'],['Nasıl oynanır?','help()'],['Aracı kurtar','rescue()'],[clean7?'Tam ekrandan çık':'Tam ekran','full()']])}
+function pause(){if(done&&run25)return;if(blocked7)return fail7();if(run25)return run25.exam?truckPause():map25();if(ist)return istMap();if(front6)return home();if(exam6||trip)return roadPause();if(done){playback=null;return summary()}menu('Mola','<p>'+tasks[index][0]+'　·　'+round(elapsed)+' saniye　·　'+hits+' temas</p>',[['Devam et','resume()'],...fixButton7(),back6,['Görevler','missions()'],['⚑ Parkurlar','courseList()'],['Kamera','viewList()'],['Kontroller','configDrive()'],['Garaj · '+fleet[prefs.car][0],'garage()'],['Ayarlar','options()'],['Yeniden başlat','start(index)'],['Nasıl oynanır?','help()'],['Aracı kurtar','rescue()'],[clean7?'Tam ekrandan çık':'Tam ekran','full()']])}
 function missions(){menu('Görev seç','',[['Şantiye · Yük taşı','siteMenu()'],['Geri','pause()'],['⚑ Parkurlar','courseList()'],['Serbest sürüş','start(11)'],['Dorse parkı','pick(prefs.car>=5&&prefs.car<10?prefs.car:5)'],...tasks.slice(0,11).map(([s],i)=>[(i<10?i+1+'. ':'')+s+(i in prefs.best?' ✓ '+prefs.best[i]:''),'start('+i+')'])])}
 function colorChange(){prefs.paint=(prefs.paint+1)%4;save();vehicle();loadBox.visible=cargo;render();pause();if(!done)resume()}
 function upgrade(){if(!prefs.upgrade&&prefs.coins>=450){prefs.coins-=450;prefs.upgrade=1;save();garage()}else if(!prefs.upgrade)$('panel').querySelector('p').textContent='450 ₺ için birkaç görev tamamla.'}
@@ -2068,9 +2112,9 @@ function hit7(){
  save();fail7()
 }
 function fail7(){
- card('3/3 · Yeniden başla','<p>'+fleet[prefs.car][0]+' · Hasar %'+damage7+'<br>Üç kez çarptın. Bu deneme sona erdi.</p>',[['Baştan başla','restart7()'],...fixButton7(),back6])
+ card('3/3 · Yeniden başla','<p>'+fleet[prefs.car][0]+' · Hasar %'+damage7+'<br>Üç kez çarptın. Bu deneme sona erdi.</p>',[['Baştan başla','restart7()'],...fixButton7(),run25?hubBack:back6])
 }
-function restart7(){if(ist)return istGo();
+function restart7(){if(run25)return redo25();if(ist)return istGo();
  if(!blocked7)return
  if(exam6)return test6(exam6.k,exam6.i)
  if(!trip)return start(index)
@@ -2078,13 +2122,13 @@ function restart7(){if(ist)return istGo();
  t.own=trip.own;t.label=trip.label;t.fee=trip.fee;t.weather=trip.weather
  launch6(t)
 }
-function fixButton7(){return ist?[]:damage7?[['Tamir · '+money(damage7*18),'quote7()']]:[]}
+function fixButton7(){return ist||run25?[]:damage7?[['Tamir · '+money(damage7*18),'quote7()']]:[]}
 function return7(id){
  if(id>=0)return custom6(id)
  if(blocked7)return fail7()
  pause()
 }
-function quote7(id=-1){if(ist)return pause();if(id<0&&!damage7)return pause()
+function quote7(id=-1){if(run25)return pause();if(ist)return pause();if(id<0&&!damage7)return pause()
  let d=id>=0?spec(id).damage:damage7,cost=d*18,balance=state6==='free'?prefs.coins:C.cash
  let can=d&&balance>=cost
  card('Araç tamiri','<p>'+fleet[id>=0?id:prefs.car][0]+' · Hasar %'+d+'<br>Tamir '+money(cost)+' · Bakiye '+money(balance)+(can?'':' · Bakiye yetersiz')+(id<0?'<br>Tamir çarpışma sayısını sıfırlamaz.':'')+'</p>',[...(can?[['Tamir et · '+money(cost),'fix7('+id+')']]:[]),['Geri','return7('+id+')']])
@@ -2154,13 +2198,13 @@ function istSvg(line,at=null){
  return '<svg style="width:100%;height:clamp(92px,30vh,211px);background:#0b2133;border-radius:14px" viewBox="-5 -5 245 167"><defs><pattern id="mapgrid" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 14V0H14" stroke="#20394a" fill="none"/></pattern></defs><rect width="240" height="162" fill="url(#mapgrid)"/><polyline points="'+path+'" stroke="#314e62" stroke-width="9" fill="none"/><polyline points="'+path+'" stroke="#a7f352" stroke-width="3" fill="none"/>'+dot(0,'white',4)+dot(line.length-1,'#ffb954',4)+(at==null?'':dot(at,'#11d5ff',5))+'<g fill="white" font-size="10"><text x="4" y="28">Hadımköy</text><text x="228" text-anchor="end" y="70">Başakşehir</text><text x="224" y="13">↑ K</text></g></svg>'
 }
 function istSource(){
- let o={type:'FeatureCollection',attribution:'© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright',features:istData.map(d=>({type:'Feature',properties:{osmWays:d.ways,roadNamesByVertex:d.names},geometry:{type:'LineString',coordinates:d.points.map(([a,b])=>[28.7+a/83900,41.1-b/111100])}}))}
- let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/geo+json'}));a.download='CargoPark-Istanbul-ODbL.geojson';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)
+ let o={type:'FeatureCollection',attribution:'© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright',features:istData.concat(routes25.map((v,i)=>({points:path25(i)}))).map(d=>({type:'Feature',properties:{osmWays:d.ways,roadNamesByVertex:d.names},geometry:{type:'LineString',coordinates:d.points.map(([a,b])=>[28.7+a/83900,41.1-b/111100])}}))}
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/geo+json'}));a.download='CargoPark-TR-ODbL.geojson';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)
 }
 function istMenu(i=prefs.route10||0,rev=prefs.rev10||0){
  let d=istData[i],id=prefs.auto10??5,t=prefs.load10??0,semi=id>=5&&id<=9
- card('İstanbul · Yol turu',istSvg(d.points)+'<p>'+ends10[rev]+' → '+ends10[1-rev]+' · '+km10((d.points.length-1)*10)+' sürüş<br>'+istNames[i]+' · Yaklaşık 1/4 ölçek · Serbest tur<br>Yollar sadeleştirildi. Çevre ve trafik kurgusal.</p><small style="letter-spacing:0;text-transform:none">© <a style="color:inherit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap katkıcıları</a> · Geofabrik · ODbL 1.0</small>',
- [['Sürüşe başla','istGo()'],['Yönü çevir','istMenu('+i+','+(1-rev)+')'],['Rota · '+(i?'Kuzey':'Güney')+' yoluna geç','istMenu('+(1-i)+','+rev+')'],['Araç · '+fleet[id][0],'istCars()'],...(semi?[[loads[t]+' ›','prefs.load10=((prefs.load10??0)+1)%4;istMenu()']]:[]),['Trafik · '+(prefs.noCars10?'Kapalı':'Açık'),'prefs.noCars10=!prefs.noCars10;istMenu()'],['Yol verisini indir','istSource()'],back6])
+ card('İstanbul · Yol turu',istSvg(d.points)+'<p>'+ends10[rev]+' → '+ends10[1-rev]+' · '+km10((d.points.length-1)*(prefs.real25?40:10))+' sürüş<br>'+istNames[i]+' · '+(prefs.real25?'1/1':'1/4')+' ölçek · Serbest tur<br>Yollar sadeleştirildi. Çevre ve trafik kurgusal.</p><small style="letter-spacing:0;text-transform:none">© <a style="color:inherit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap katkıcıları</a> · Geofabrik · ODbL 1.0</small>',
+ [['Sürüşe başla','istGo()'],['Ölçek · '+(prefs.real25?'1/1':'1/4'),'prefs.real25=!prefs.real25;istMenu()'],['Yönü çevir','istMenu('+i+','+(1-rev)+')'],['Rota · '+(i?'Kuzey':'Güney')+' yoluna geç','istMenu('+(1-i)+','+rev+')'],['Araç · '+fleet[id][0],'istCars()'],...(semi?[[loads[t]+' ›','prefs.load10=((prefs.load10??0)+1)%4;istMenu()']]:[]),['Trafik · '+(prefs.noCars10?'Kapalı':'Açık'),'prefs.noCars10=!prefs.noCars10;istMenu()'],['Yol verisini indir','istSource()'],back6])
  prefs.route10=i;prefs.rev10=rev;save()
 }
 function istCars(){
@@ -2168,7 +2212,9 @@ function istCars(){
 }
 function istGo(){
  let id=prefs.auto10??5,d=istData[prefs.route10],rev=prefs.rev10
- let pts=d.points.map(([a,b])=>[a/4,b/4]);if(rev)pts.reverse()
+ let pts=d.points.map(([a,b])=>[a/4,b/4])
+ if(prefs.real25){let src=d.points;pts=src.slice(1).flatMap(([a,b],i)=>Array.from({length:4},(_,j)=>[src[i][0]+(a-src[i][0])*j/4,src[i][1]+(b-src[i][1])*j/4]));pts.push(src.at(-1))}
+ if(rev)pts.reverse()
  let n=pts.length-1
  ist={pts,rev,n,d,near:2,tiles:new Map(),cars:[],clock:-1,end:ends10[1-rev]}
  front6=home6=false;state6='tour';exam6=trip=report6=null
@@ -2180,12 +2226,12 @@ function istSample(j,off=0){
  return [a+u*(c-a)+off*cos(ang),b+u*(d-b)+off*sin(ang),ang]
 }
 function istPlace(j){
- ist.near=j;[x,z,yaw]=istSample(j,3);beta=yaw;speed=steer=0;collision=false;hand=false;$('hand').classList.remove('on');setGear('P');drawTrailer();centerView();istTiles();istUI(true)
+ ist.near=j;[x,z,yaw]=istSample(j,3);angle25=beta=yaw;speed=steer=0;collision=false;hand=false;$('hand').classList.remove('on');setGear('P');drawTrailer();centerView();istTiles();istUI(true)
 }
 function istWorld(){
  world.visible=false;goal.visible=false;track=group();obs=[];scene.fog.density=.008
  ist.tiles.clear();ist.cars=[];ist.clock=-1
- if(!r.fallback)box(track,0x81925d,0,-.19,0,7000,.18,7000)
+ if(!r.fallback)box(track,0x81925d,0,-.19,0,36000,.18,36000)
  if(!prefs.noCars10)for(let i=0;i<3;i++){
  let o=group(track);coach4(o,o,[2,3,4][i],enamel([0xc64a35,0xc6ccd1,0x1a566a][i]),true);combine4(o)
  ist.cars.push({o,j:18+i*19,b:{x:0,z:0,w:2,d:4}})
@@ -2194,7 +2240,7 @@ function istWorld(){
 function istReady(){
  $('site6').hidden=true;$('routes').textContent='Rota';$('routes').onclick=$('mission').onclick=istMap
  $('nav6').hidden=false;$('badge').textContent='34';$('label').textContent='İSTANBUL  /  '+ist.end.toLocaleUpperCase('tr')
- istPlace(2);istTick(0);toast('D’ye kaydır · Sağ şeridi takip et')
+ istPlace(run25?3:2);istTick(0);toast('D’ye kaydır · Sağ şeridi takip et')
 }
 function istTile(k){
  let g=group(track),{n}=ist
@@ -2215,7 +2261,26 @@ function istTile(k){
  box(p,white,5.88*s,7.92,0,.82,.05,.22)
  }
  if(i%2===0){box(p,white,s*7.12,.41,0,.14,.87,.14);box(p,0xdb602a,s*7.12,.71,0,.15,.13,.15)}
- let j=ist.rev?n-i:i,city=j<130||n-j<85||prefs.route10&&j>245&&j<432
+ let j=ist.rev?n-i:i,city=j<93||n-j<85||!run25&&prefs.route10&&j>245&&j<432
+ if(run25){
+ let id=run25.i,mid=round(n*.5),d=j-mid
+ if([4,9,26].includes(id)&&abs(d)<14){
+ box(p,0x347b99,s*54,-.075,0,92,.036,24)
+ if(abs(d)===8){box(p,silver,s*8,11,0,1.15,22,1.56);box(p,steel,0,19,0,16,.69,.66)}
+ if(abs(d)<=12)box(p,white,s*8,7+13*Math.pow(sin(d*PI/16),2),0,.12,.15,11)
+ continue
+ }
+ if([2,3,17,18].includes(id)&&abs(d)<9){
+ box(p,0x5e6268,s*8,4,0,.8,8,12);box(p,steel,0,8,0,16,.52,12)
+ box(p,white,s*5,7.6,0,.28,.1,6);continue
+ }
+ if([6,11,19].includes(id)&&!city){
+ for(let a=0;a<4;a++)box(p,a%2?0xc1ad73:0xad965c,s*(18+a*16),-.07,0,16,.036,14)
+ if(j%31===0){cyl(p,white,41*s,12,0,.63,24);for(let a=0;a<3;a++){let angle=a*2*PI/3+j;box(p,white,s*41+6*sin(angle),24+6*cos(angle),.7,.75,12,.24).rotation.z=-angle}}
+ continue
+ }
+ if([7,16,22,24].includes(id)&&!city&&s===1){box(p,0x35819a,67,-.072,0,103,.03,25);continue}
+ }
  let far=city?26:17+(i*17%25)
  let [tx,tz]=istSample(i+.5,s*far),[hx,hz]=istSample(i+.5,s*93)
  if(ist.pts.some(([u,v])=>(u-tx)**2+(v-tz)**2<(city?22:12)**2))continue
@@ -2287,26 +2352,28 @@ function istTick(dt){
  Object.assign(v.b,{x:a,z:b,w:2+2*abs(sin(c)),d:2+2*abs(cos(c))});obs.push(v.b)
  }
 }
-function istMap(){
+function istMap(){if(run25)return map25();
  let {n,near,rev,d,end}=ist
- card('İstanbul · '+end,istSvg(d.points,round(rev?n-near:near))+'<p>'+istNames[prefs.route10]+' · Kalan '+km10(10*(n-near))+' · '+round(elapsed)+' sn<br>Sağ şeridi takip et. Son noktada sarı çizgiler arasında dur ve P’ye al.</p><small>© OpenStreetMap katkıcıları · ODbL</small>',
+ card('İstanbul · '+end,istSvg(d.points,round((rev?n-near:near)/(prefs.real25?4:1)))+'<p>'+istNames[prefs.route10]+' · Kalan '+km10(10*(n-near))+' · '+round(elapsed)+' sn<br>Sağ şeridi takip et. Son noktada sarı çizgiler arasında dur ve P’ye al.</p><small>© OpenStreetMap katkıcıları · ODbL</small>',
  [['Sürüşe dön','resume()'],['Yola geri koy','istRecover()'],['Kamera','viewList()'],['Ayarlar','options()'],['Baştan başla','istGo()'],['Tur seçimi','home();istMenu()'],back6])
 }
 function istRecover(){
- istPlace(clamp(Math.floor(ist.near)-1,2,ist.n-2));istTick(0);resume()
+ istPlace(clamp(Math.floor(ist.near)-1,run25?3:2,ist.n-2));istTick(0);resume()
 }
 function istUI(force=false){
  let {n,near,d,rev,pts,end}=ist,dist=(n-near)*10
  istTiles()
  let [a,b,c]=istSample(n,3),fit=hypot(a-x,b-z)<5.2&&cos(c-yaw)>.8
+ if(run25&&shipment25(fit))return
  if(fit&&gear==='P'&&!done){
+ if(run25)return finishRoad25()
  done=true;let key='tur'+prefs.route10+rev
  prefs[key]=(prefs[key]||0)+1;save()
  card(end+' · Varış','<p>'+km10(n*10)+' · '+round(elapsed)+' sn · '+hits+' temas<br>Bu yönde tamamlanan tur · '+prefs[key]+'</p>',[['Dönüşe başla','prefs.rev10=1-prefs.rev10;istGo()'],['Yeni tur','home();istMenu()'],back6]);return
  }
  if(!force&&Math.floor(elapsed*7)===ist.clock)return
  ist.clock=Math.floor(elapsed*7)
- let name=d.names.filter(([i])=>i<=(rev?n-near:near)).pop()?.[1]||end
+ let name=d.names.filter(([i])=>i<=(rev?n-near:near)/(prefs.real25?4:1)).pop()?.[1]||end
  $('title').textContent=name.replace('Hadımköy İstnabul','Hadımköy İstanbul')
  let k=round(near),ahead=istSample(min(n,near+6)),diff=Math.atan2(ahead[0]-x,z-ahead[1])-yaw
  $('sensor').textContent=fit?'Dur · P’ye al':dist<14?'Sarı alana park et':(cos(diff)<0?'Ters yön':abs(sin(diff))<.17?'↑':sin(diff)<0?'↖':'↗')+' · '+(dist>=1000?km10(dist):round(dist)+' m')
@@ -2315,9 +2382,417 @@ function istUI(force=false){
  $('nav6').innerHTML='<svg viewBox="-92 -130 184 184"><g transform="rotate('+(-yaw*180/PI)+')"><polyline points="'+path+'" fill="none" stroke="#506c81" stroke-width="26"/><polyline points="'+path+'" fill="none" stroke="#b4f853" stroke-width="6"/></g><path fill="white" stroke="#113047" stroke-width="3" d="M0 -19L13 11L0 6L-13 11Z"/></svg>'
 }
 
+const E25=prefs.empire??={passed:[],cash:0,jobs:0,car:5,rig:2,load:0,route:0,rev:0}
+let run25=null,second25=null,angle25=0,back25=null,parts25=[],tm25=0
+const rigs25=['Çekici','Kısa · 7 m','Uzun · 13 m','Çift · 2 × 8 m'],cargo25=['Kuru yük','Tekstil','Tanker','İş makinesi','Türbin kanadı','Yat','Makine parçası','Tomruk','Soğuk zincir','Otomobil','Çelik boru','Dökme yük','Elektronik','Hayvan taşıma'],brand25=['Marmara Hat','Ege Lojistik','Toros Nakliyat','Kuzey Filo','Anadolu Ağır Nakliye']
+const schools25=[
+'İlk hareket:go|Hassas fren:stop|Şerit takibi:narrow|Dar koridor:lane|Slalom:snake|Keskin dönüş:turn|İleri park:park|Geri park:back|Paralel park:parallel|T1 finali:final',
+'Dorseye yaklaş:hook|Kilidi bağla:hook|Bağlantı kontrolü:check|Düz sürüş:go|Viraj takibi:turn|Slalom:snake|Geri sürüş:back|Depo kapısı:dock|Yük al:load|Yük boşalt:drop|Dorseyi bırak:release|T2 finali:final',
+'Dar sokak:lane|90° geri park:right|45° yanaşma:diag|Kör taraf:blind|Paralel park:parallel|Dar köprü:bridge|Döner kavşak:circle|Rampada kalkış:ramp|Yokuş inişi:down|Depodan çıkış:exit|Yük dengesi:balance|Dar dönüş:turn|Gece teslimatı:night|T3 finali:final',
+'İkinci dorse:hook|Bağlantı kontrolü:check|Düz sürüş:go|Geniş dönüş:turn|Çift slalom:snake|Dar köprü:bridge|Geri sürüş:back|Açı düzeltme:align|Eğimli yol:ramp|Park girişi:park|Depo yanaşması:dock|İlk teslimat:drop|İki durak:multi|Sırayla ayır:release|Yağmurda sürüş:rain|T4 finali:final'
+].flatMap((row,k)=>row.split('|').map((v,i)=>{let [name,kind]=v.split(':');return {name,kind,k,i,limit:([75,110,150,210][k]+(i%4)*8+(['final','multi','parallel','right','blind','circle'].includes(kind)?90:0))}}))
+const level25=()=>[10,22,36,52].filter(v=>E25.passed.length>=v).length
+const hubBack=['Tır merkezi','hub25()'],min25=[70,75,80,85],clock25=s=>Math.floor(max(0,s)/60)+':'+String(Math.floor(max(0,s))%60).padStart(2,'0')
+function hub25(){
+ if(trip&&!done)snapshot6()
+ run25=ist=null;home6=true;preview6(E25.car);home6=true;car.rotation.y=2.48;showroom6()
+ $('modal').hidden=false;$('modal').className='lobby';$('panel').className='home6'
+ let n=E25.passed.length,k=level25()
+ $('panel').innerHTML='<div class="marque"><small>CARGOPARK　 /　 2.5</small><h1>TRUCK <em>EMPIRE</em></h1><div>'+fleet[E25.car][0]+' · '+esc(plate(E25.car))+'</div></div><div class="desk"><div class="balance"><b>'+(k?'T'+k:'Aday')+'</b><span>'+n+'/52 sınav</span><em>'+money(E25.cash)+'</em></div><button class="primary" onclick="'+(n===52?'offers25()':'brief25('+n+')')+'">'+(n===52?'Şirket teklifleri':'T'+(k+1)+' · '+schools25[n].name)+'　→</button><section>'+[['Sürücü akademisi','school25()'],['Türkiye turu','tour25()'],['İş merkezi'+(k<4?' · T4':''),'offers25()'],['Çekiciler','pick25(true)'],['İstanbul turu','istMenu()'],['Plakalar','platesTruck25()'],['CargoPark Classic','home()']].map(([s,a])=>'<button onclick="'+a+'">'+s+'</button>').join('')+'</section></div>'
+ $('panel').scrollTop=0
+}
+function school25(k=min(3,level25())){
+ let n=E25.passed.length
+ card('T'+(k+1)+' · '+rigs25[k],'<p>Geçiş '+min25[k]+'/100 · '+n+'/52 tamamlandı. Üç çarpışmada sınav biter.</p>',
+ [hubBack,...[0,1,2,3].map(j=>['T'+(j+1)+(level25()>j?' ✓':k===j?' ●':''),'school25('+j+')']),...schools25.flatMap((o,j)=>o.k===k?[[(j+1)+' · '+o.name+'<br>'+(j<n?'✓ '+E25.passed[j].score+' puan':j>n?'Kilitli':clock25(o.limit)),j<=n?'brief25('+j+')':'locked25()']]:[])])
+}
+function locked25(){card('Sıradaki sınavı tamamla','<p>Önceki sınavı geçince bu bölüm açılır.</p>',[['Devam','brief25('+E25.passed.length+')'],hubBack])}
+function brief25(j){
+ let o=schools25[j];if(!o||j>E25.passed.length)return school25()
+ let hint=({stop:'18 km/sa altında kal ve çizgide dur.',hook:'R ile yavaşça yaklaş. Bağlantı çizgisinde P’ye al.',check:'Bağlantıyı onayla, ardından kapıdan geç.',parallel:'Yanındaki iki bariyer arasına paralel park et.',right:'Sağdaki koya geri manevra yap.',blind:'Solundaki koya geri manevra yap.',diag:'Dorseyi eğik çizgilerle hizala ve geri gir.',balance:'Yükü sarsmadan dönüşleri tamamla.',bridge:'Köprü girişinde ortalan. Bariyerlere dikkat.',multi:'İki bölgede sırayla teslimat yap.',release:'İşaretli alanda park et ve bağlantıları çöz.',final:'Kapıları sırayla geç. Son alanda park et.',ramp:'Rampada kaymadan hareket et.',circle:'Adanın çevresinde işaretleri sırayla takip et.'})[o.kind]||'İşaretleri takip et ve hedefte dur.'
+ card('T'+(o.k+1)+' · '+o.name,'<p>'+rigs25[o.k]+' · '+clock25(o.limit)+' · En az '+min25[o.k]+' puan</p><p>'+hint+' Hedef yeşil olduğunda P’ye al. Sarı kapılarda durmana gerek yok. Süre sürüş ekranı açılınca başlar.</p>',[['Sınava başla','exam25('+j+')'],['Sınavlar','school25('+o.k+')'],hubBack])
+}
+function pick25(trucks=false){
+ card('Araç seç','<p>Çekicilerde dorse ve yük seçebilirsin.</p>',[trucks?hubBack:['Geri','tour25()'],...[5,6,7,8,9,...(trucks?[]:[0,1,2,3,4,10,11,12])].map(j=>[fleet[j][0]+'<br>'+fleet[j][3]+' m · '+esc(plate(j)),(trucks?'E25.car=':'E25.free=')+j+';save();'+(trucks?'hub25()':'tour25()')])])
+}
+function lengths25(k){return [0,7,13,8][k]}
+function detail25(q,u,f,long,roof,id){
+ let badge=['FH AERO','T 900','CASCADIA','FH 12','362'][id-5]
+ sign(body,badge,0,2.22,f-.09,1.18,.174,'#172331','#d9e7ee',PI)
+ for(let s of [-1,1]){
+ bevel4(body,alloy4,s*(u-.14),1.02,.32,.26,.66,1.25,.09)
+ for(let z of [-.11,.75])box(body,bright4,s*(u-.01),1.02,z,.046,.56,.08)
+ for(let i=0;i<5;i++)box(body,lampMat,s*(.62+i*.105),1.018,-q-.091,.073,.07,.042)
+ for(let j=0;j<2;j++)box(body,bright4,s*(u+.07),2.54+j*.4,f+.19,.26,.033,.08)
+ bevel4(body,alloy4,s*(u+.134),2.68,f+.259,.18,.48,.034,.016)
+ box(body,trim4,s*(u+.013),2.27,f+.74,.025,.042,1.32)
+ for(let z of [.18,1.41])box(body,trim4,s*(u+.013),1.8,f+z,.02,1,.022)
+ box(body,trim4,s*.53,2.568,f-.052,.87,.028,.037).rotation.z=s*.19
+ cyl(body,bright4,s*.97,roof+.12,f+1.76,.041,.43)
+ for(let j=0;j<4;j++)box(body,0xffac30,s*(u+.015),.625,-q+.42+j*(L-.91)/3,.04,.055,.15)
+ box(body,trim4,s*.98,.41,B/2+1.19,.5,.52,.075)
+ for(let j=0;j<4;j++)box(body,0xc72821,s*(.69+j*.096),.737,q+.044,.076,.079,.03)
+ for(let j=0;j<3;j++)box(body,bright4,s*.49,1.72+j*.23,f+2.533,.071,.04,.14)
+ }
+ for(let j=-2;j<=2;j++)bevel4(body,lampMat,j*.33,roof+.032,f+.4,.21,.068,.106,.028)
+ for(let j=-1;j<2;j++){
+ let pts=Array.from({length:35},(_,k)=>new V(j*.19+.042*cos(k*1.67),1.96-.66*sin(PI*k/34)+.04*sin(k*1.67),f+2.5+k*.025))
+ mesh(body,new T.TubeGeometry(new T.CatmullRomCurve3(pts),36,.021,5,false),[0xc23330,0xe8ae26,0x232d34][1+j],0,0,0)
+ }
+}
+
+function trailer25(second=false){
+ let p=group(),ch=group(p),d=run25.len,q=d/2,k=run25.load,skin=group(p),c=[0x237b92,0xa14639,0xd8e2df,0xe6a52b,0xdce0dc,0xfafafa,0x546e87][k%7]
+ if(second)second25=p;else rig=p
+ box(ch,steel,0,1.14,0,2.52,.25,d)
+ for(let j=0;j<(d>10?3:2);j++)axle(p,1.23,q-.96-1.08*j,axles)
+ for(let s of [-1,1]){
+ box(ch,bright4,s*1.245,1.22,0,.058,.09,d)
+ box(ch,trim4,s*.89,.72,-q+2,.155,.61,.2)
+ for(let i=0;i<d;i++)box(ch,i%2?yellow:white,1.264*s,1.14,-q+i+.48,.032,.082,.38)
+ box(ch,lights,s*.92,.99,q+.02,.46,.145,.08)
+ box(ch,reverse,s*.61,.99,q+.02,.14,.145,.08)
+ box(ch,rubber,s*.95,.39,q-.32,.55,.55,.06)
+ box(ch,steel,s*1.11,.75,-.62,.095,.09,d*.37)
+ }
+ box(ch,silver,0,.64,q-.12,2.35,.14,.12)
+ sign(ch,plate(prefs.car),0,.88,q+.072,.71,.16,'#fff','#111')
+ if(second)box(ch,steel,0,.88,-q-.64,.24,.16,1.38)
+ if(k===2){
+ cyl(skin,alloy4,0,2.42,0,1.13,d-.66).rotation.x=PI/2
+ for(let s of [-1,1]){
+ mesh(skin,new T.SphereGeometry(1,20,12),alloy4,0,2.42,s*(q-.33),1.13,1.13,.31)
+ box(skin,0xb5332a,1.126*s,2.42,0,.04,.19,d-.68)
+ }
+ for(let j=-1;j<=1;j++){cyl(skin,trim4,0,2.42,j*q*.62,1.15,.07).rotation.x=PI/2;cyl(skin,steel,0,3.57,j*q*.62,.39,.13)}
+ }else if(k===3){
+ for(let s of [-1,1])bevel4(skin,trim4,s*.81,1.62,0,.6,.7,4.24,.28)
+ bevel4(skin,yellow,0,2.22,.23,2.18,.71,3.65)
+ bevel4(skin,pane4,-.51,3.15,0,1.03,1.23,1.61)
+ box(skin,yellow,-.51,3.81,0,1.19,.14,1.75)
+ for(let s of [-1,1])box(skin,yellow,.49,3.2,1+s*.87,.45,.45,2.84).rotation.x=.93*s
+ box(skin,trim4,.49,2.09,2.78,1.38,.75,.84)
+ }else if(k===4){
+ cyl(skin,white,0,2.32,0,1,d-.35).rotation.x=-PI/2
+ let blade=mesh(skin,new T.CylinderGeometry(.093,1,d-.2,24),white,0,2.33,0,1,.99,.77);blade.rotation.x=PI/2
+ skin.children[0].scale.x=.65;skin.children[0].scale.z=.48
+ for(let j of [-1,1])box(skin,0xde5439,0,2.32,j*(q-.45),1.38,.11,.28)
+ }else if(k===5){
+ bevel4(skin,white,0,2,0,2.37,1.32,d-.56,.64)
+ bevel4(skin,0x194866,0,1.94,0,2.4,.62,d-.5,.3)
+ bevel4(skin,pane4,0,3,0,1.89,1,d*.48,.38)
+ box(skin,white,0,3.53,0,2,.14,d*.55)
+ cyl(skin,steel,0,3.98,.15,.04,1.02)
+ }else if(k===6){
+ for(let i=-5;i<=5;i++)cyl(skin,i%2?steel:alloy4,0,2.4,i*.32,1.08,.26).rotation.x=PI/2
+ for(let j of [-1,1])cyl(skin,trim4,0,2.4,2.14*j,.46,1.07).rotation.x=PI/2
+ }else if(k===7||k===10){
+ for(let i=0;i<4;i++)for(let j=0;j<5-i;j++)cyl(skin,k===7?0x926338:steel,(j-2+i*.5)*.449,1.51+.41*i,0,.219,d-.32).rotation.x=PI/2
+ for(let s of [-1,1])for(let j=-1;j<=1;j++)box(skin,yellow,s*1.17,2.16,j*q*.76,.12,1.89,.13)
+ }else if(k===9){
+ for(let i of d>=12?[-1,1]:[0]){
+ let carM=group(skin);carM.position.set(0,1.3,i*2.7);coach4(carM,carM,i>0?3:2,enamel(i<0?0x343f47:0xcc3d35),true)
+ }
+ }else if(k===11){
+ bevel4(skin,0x96704e,0,2,0,2.26,1.61,d-.31,.52)
+ for(let s of [-1,1]){box(skin,yellow,s*1.17,1.97,0,.16,1.43,d);box(skin,yellow,0,1.97,s*(q-.11),2.4,1.43,.2)}
+ }else{
+ box(skin,k===8?white:c,0,2.57,0,2.49,2.6,d-.1)
+ for(let s of [-1,1]){
+ for(let j=0;j<d;j++)box(skin,k===13?trim4:alloy4,s*1.255,2.58,-q+.5+j,.034,k===13?.4:2.47,k===13?.8:.035)
+ box(skin,white,s*1.26,1.72,0,.024,.08,d)
+ box(skin,steel,s*.612,2.54,q,1.21,2.51,.08)
+ for(let h of [.19,.96])box(skin,bright4,h*s,2.52,q+.078,.04,2.32,.06)
+ }
+ sign(skin,cargo25[k],0,3.29,q+.13,1.93,.32,'#172838')
+ }
+ combine4(ch);combine4(skin);parts25.push(skin)
+ skin.visible=run25.loaded
+}
+function pose25(t,a){
+ let arm=run25.len+1.38
+ return {x:t.x-arm*.5*(sin(t.a)+sin(a)),z:t.z+arm*.5*(cos(t.a)+cos(a)),a}
+}
+function draw25(){
+ if(!second25)return
+ if(!run25.loose)back25=pose25(tail,angle25)
+ second25.position.set(back25.x,0,back25.z);second25.rotation.y=-angle25
+}
+function cleanup25(){
+ if(second25){
+ scene.remove(second25);second25.traverse(o=>{if(o.geometry&&o.geometry!==cube&&o.geometry!==tube)o.geometry.dispose();if(o.material?.map){o.material.map.dispose();o.material.dispose()}})
+ }
+ second25=back25=null;angle25=0;parts25=[]
+}
+function lift25(on){
+ run25.lifting={on,t:0};setGear('P');resetInput();$('act').hidden=true
+}
+function liftStep25(dt){
+ let h=run25.lifting;h.t=min(1,h.t+dt/2.45)
+ let u=h.on?1-h.t:h.t
+ parts25.forEach((p,i)=>{if(run25.kind==='multi'&&i!==run25.stop)return
+ p.visible=true;p.position.y=3.8*min(1,u*2);p.position.x=clamp(u*2-1,0,1)*6.5
+ if(h.t>=1){p.visible=h.on;p.position.set(0,0,0)}})
+ $('sensor').textContent=(h.on?'Yükleniyor':'Boşaltılıyor')+' · %'+round(h.t*100)
+ if(h.t>=1){run25.lifting=null;run25.loaded=h.on;tone(440,.15)
+ if(run25.exam){
+ if(run25.kind==='multi'&&!run25.stop){run25.stop++;run25.loaded=true;next25();return}
+ return result25()
+ }
+ if(!h.on)return pay25()
+ setGear('D');toast('Yük hazır · Yola çık')
+ }
+}
+
+function exam25(j){
+ let e=schools25[j];if(!e||j>E25.passed.length)return school25()
+ run25={...e,j,exam:true,len:lengths25(e.k),load:[0,1,2,3,4,6,5][j%7],loaded:!['hook','check','load','release'].includes(e.kind),gates:[],cur:0,stop:0,loss:0,peak:0}
+ if(run25.len===7&&run25.load===4)run25.load=1
+ if(e.kind==='load')run25.load=0
+ ist=trip=exam6=null;state6='truck';front6=home6=false
+ prefs.car=E25.car;prefs.trailer=e.k?0:3;prefs.cam=0;start(11)
+}
+function yard25(){
+ let w=run25,{k,kind:t}=w
+ world.visible=false;obs=[];track=group()
+ let surface=group(track)
+ night=t==='night';if(night){scene.background=new T.Color(0x0f2539);scene.fog.color.set(0x152637);sun.intensity=.75;scene.children.find(o=>o.isHemisphereLight).intensity=.94}
+ if(t==='rain'){$('rain6').hidden=false;scene.fog.density=.016}
+ function wall25(a,b,l,d,h,c){obs.push({x:a,z:b,w:l,d});box(surface,c,a,h/2,b,l,h,d)}
+ if(!r.fallback)box(surface,0x5b666f,0,-.11,0,142,.217,190)
+ for(let s of [-1,1]){
+ wall25(66*s,0,1,175,1,steel);wall25(0,s*85,132,1,1,steel)
+ for(let i=-60;i<=60;i+=12){
+ box(surface,0x344a5a,s*61,4,i,.19,8,.19)
+ box(surface,white,s*61,8,i,2,.24,.51)
+ box(surface,(i/12)%2?0xc95631:0x246482,s*58,1.6,i,3,3.2,11)
+ for(let a=-5;a<=5;a++)box(surface,steel,s*56.46,1.6,i+a,.12,3,.09)
+ box(surface,0x9faeae,i,6,s*79,11.96,12,9)
+ box(surface,steel,i,3,s*74.42,6,6,.1)
+ }
+ }
+ for(let a=-50;a<51;a+=10)for(let b=-70;b<=70;b+=10)box(surface,0x909ba0,a,.006,b,.09,.009,2.2)
+ x=0;z=46;yaw=beta=angle25=0
+ let width=k===3?10:7
+ function gate(a,b,rad=width){w.gates.push({x:a,z:b,rad});for(let s of [-1,1]){
+ let u=a+s*(rad+.45)
+ box(surface,ink,u,.08,b,.77,.16,.77)
+ mesh(surface,new T.ConeGeometry(.34,1.22,10),0xff702e,u,.74,b)
+ cyl(surface,white,u,.79,b,.186,.22)
+ obs.push({x:u,z:b,w:.45,d:.45})
+ }}
+ function end(a,b,angle=0,rev=false){w.gates.push({x:a,z:b,angle,rev,park:true})}
+ if(['back','dock','load','release','hook','check','align','parallel','right','diag','blind'].includes(t)){
+ z=-23
+ if(t==='align'){beta=.19;angle25=-.23}
+ if(t==='hook'||t==='check'){
+ end(0,t==='check'?-23:-14,0,t==='hook')
+ }else if(t==='parallel'){
+ x=-9;z=-32;end(0,5,0,true)
+ let l=k===0?18:k===1?27:36
+ for(let s of [-1,1])wall25(0,5+(s<0?-l*.67:l*.44),3,6,1.4,0xdf8023)
+ wall25(3,5,.34,60,.5,silver)
+ }else if(['right','diag','blind'].includes(t)){
+ let s=t==='blind'?-1:1
+ end(30*s,t==='diag'?28:8,t==='diag'?-PI/4:-s*PI/2,true)
+ if(t!=='diag')wall25(42*s,8,5,32,7,steel)
+ }else{
+ end(0,37,0,true)
+ if(t!=='back'){
+ wall25(0,51,40,7,9,0x365264)
+ box(surface,silver,0,3,47.4,5,6,.12)
+ for(let s of [-1,1])wall25(s*3.6,42,.4,10,1,yellow)
+ sign(surface,'DOCK  04',0,7.33,47.15,6,1.37,'#132839','#fff',PI)
+ }
+ }
+ }else if(t==='circle'){
+ cyl(surface,0x60845a,0,.19,0,12,.38);obs.push({x:0,z:0,w:17,d:17})
+ for(let [a,b] of [[-20,15],[-21,-10],[0,-25],[22,-9],[22,15]])w.gates.push({x:a,z:b,rad:12})
+ end(0,45,PI)
+ }else if(t==='turn'){
+ gate(0,14);end(42,-14,PI/2);wall25(24,12,26,17,1,yellow)
+ }else{
+ if(t==='park'){for(let s of [-1,1])wall25(s*3.75,-53,1.56,16,1.6,steel)}
+ if(t==='stop'){wall25(0,-18,10,.65,.9,yellow)}
+ if(t==='exit'){wall25(0,73,33,4,9,steel);for(let s of [-1,1])wall25(s*3.3,54,.5,37,1.4,yellow)}
+ if(['lane','narrow','bridge','ramp','down'].includes(t)){
+ let h=t==='narrow'?3.5:t==='lane'?2.6:3.1
+ for(let s of [-1,1]){wall25(s*h,0,.34,56,1.16,silver);for(let i=-26;i<=26;i+=4)box(surface,yellow,s*h,1.24,i,.43,.18,1.8)}
+ if(t==='ramp'||t==='down'){
+ let slope=t==='down'?-.09:.09
+ for(let n=-70;n<=70;n+=2){
+ let y=2.52-slope*clamp(n,-28,28)
+ box(surface,0x56606a,0,y-.077,n,6.36,.15,2.06).rotation.x=abs(n)<28?slope:0
+ for(let s of [-1,1])box(surface,n%4?yellow:steel,s*3.04,y+.28,n,.24,.55,2.03).rotation.x=abs(n)<28?slope:0
+ }
+ if(t==='ramp')z=16
+ }
+ if(t==='bridge')for(let s of [-1,1])box(surface,0x277c9e,31*s,.012,0,55,.016,55)
+ }
+ if(['snake','final','rain','balance'].includes(t)){
+ for(let j=0;j<4;j++)gate((j%2?1:-1)*(k<2?6:5),27-j*21,k<2?4.9:6.6)
+ }else if(!['lane','narrow','bridge','ramp','down','multi'].includes(t))gate(0,3)
+ if(t==='multi')end(0,3)
+ end(0,t==='stop'?-12:-53)
+ }
+ combine4(surface)
+}
+function ready25(){
+ let w=run25
+ $('routes').textContent='Sınav';$('routes').onclick=$('mission').onclick=pause;$('site6').hidden=true
+ $('badge').textContent='T'+(w.k+1);$('title').textContent=w.name
+ drawTrailer()
+ if(w.kind==='hook'){
+ if(second25){w.loose=true;back25.z+=9}else{detached=true;tail.z+=9}
+ drawTrailer()
+ }
+ setGear(w.gates[0].rev?'R':'P')
+ next25()
+}
+function next25(){
+ let w=run25,o=w.gates[w.cur]
+ if(!o)return
+ destination(o.x,o.z,(o.angle||0)*180/PI);goal.position.y=['ramp','down'].includes(w.kind)?2.52-(w.kind==='down'?-.09:.09)*clamp(o.z,-28,28):0;target.scale.set(o.park?1.35:o.rad*.54,1,o.park?(w.len||L)/6+.28:.42);marker.visible=true;marker.position.y=3.7
+}
+function truckPause(){
+ if(done)return
+ let w=run25
+ card(w.exam?w.name:w.company,'<p>'+clock25(w.limit-elapsed)+' kaldı · '+hits+'/3 çarpışma<br>'+rigs25[w.k]+' · '+(w.k?cargo25[w.load]:'Çekici')+'</p>',[['Devam','resume()'],['Kamera','viewList()'],['Ayarlar','options()'],['Tekrar','redo25()'],...(ist?[['Harita','istMap()']]:[]),hubBack])
+}
+function redo25(){if(run25.exam)return exam25(run25.j);road25(run25.cfg)}
+function examUI(){
+ let w=run25,o=w.gates[w.cur]
+ if(!o||w.lifting)return
+ if(w.kind==='stop'&&speed>5)w.fast=true
+ let lead=o.park&&!['hook','check'].includes(w.kind)?(w.released?tail:back25||tail):null
+ let X=lead?.x??x,Z=lead?.z??z,A=lead?.a??yaw,dx=o.x-X,dz=o.z-Z,D=hypot(dx,dz),err=Math.acos(clamp(cos(A-(o.angle||0)),-1,1))
+ let side=abs(dx*cos(o.angle||0)+dz*sin(o.angle||0)),along=abs(dx*sin(o.angle||0)-dz*cos(o.angle||0))
+ if(!o.park&&D<o.rad){w.cur++;tone(550,.1);return next25()}
+ let fit=o.park&&side<(w.kind==='hook'?.58:1.34)&&along<(w.kind==='stop'?.85:w.kind==='hook'?.65:2.3)&&err<.26&&(!o.rev||w.reversed)
+ edge.color.set(fit?0xbaff50:0xffc355);tile.color.copy(edge.color);marker.visible=D>7
+ let dir=Math.atan2(dx,-dz)-yaw
+ $('label').textContent=clock25(Math.ceil(w.limit-elapsed))+' · '+(w.cur+1)+'/'+w.gates.length
+ $('sensor').textContent=fit?'Dur · P’ye al':(o.rev&&!w.reversed?'R · ':o.park?'Park · ':'Kapı · ')+['↑','→','↓','←'][(round(dir/(PI/2))%4+4)%4]+' '+D.toFixed(1)+' m'+(o.park?' · '+round(err*180/PI)+'°':'')
+ $('sensor').style.color='white'
+ let b=$('act');b.hidden=true
+ if(!fit||gear!=='P')return
+ w.penalty=round(side*5+along*1.5+err*16)
+ let msg={hook:w.i===0||w.k===3?'Dorseyi bağla':'Kilidi kapat',check:'Bağlantıyı kontrol et',release:w.released?'İlk dorseyi bırak':'Dorseyi ayır',load:'Yükle',drop:'Boşalt',multi:'Boşalt · '+(w.stop+1),night:'Teslim et'}[w.kind]
+ if(!msg)return result25()
+ b.hidden=false;b.textContent=msg;b.onclick=()=>{
+ if(paused||done||w.lifting||gear!=='P')return
+ b.hidden=true
+ if(w.kind==='hook'){w.loose=detached=false;drawTrailer();return result25()}
+ if(w.kind==='check'){w.gates.push({x:0,z:-54,park:true,angle:0});w.kind='go';w.cur++;return next25()}
+ if(w.kind==='release'){
+ if(second25&&!w.released){w.released=w.loose=true;w.gates.push({x:0,z:2,park:true,angle:0});w.cur++;next25();toast('İlk dorseyi ikinci hedefe götür');return}
+ detached=true;return result25()
+ }
+ lift25(w.kind==='load')
+ }
+}
+function result25(timeout=false){
+ if(done)return
+ let w=run25;done=true;$('act').hidden=true
+ let pts=[max(0,20-round(w.peak*3)),max(0,20-(w.penalty||0)),max(0,20-hits*9),timeout?0:elapsed<w.limit*.6?20:elapsed<w.limit*.8?15:8,max(0,10-round(w.loss*100)),max(0,10-(w.fast?5:0)-max(0,changes-4))]
+ let score=pts.reduce((a,b)=>a+b),pass=!timeout&&score>=min25[w.k]&&w.loss<.35
+ if(pass&&(!E25.passed[w.j]||E25.passed[w.j].score<score)){E25.passed[w.j]={score,time:round(elapsed)};save()}
+ let graduate=pass&&[9,21,35,51].includes(w.j)
+ card(timeout?'Süre doldu':graduate?'T'+(w.k+1)+' ehliyeti alındı':pass?'Sınavı geçtin':w.loss>=.35?'Yük kaybı fazla':'Tekrar dene','<h1>'+score+' / 100</h1><p>'+w.name+' · '+clock25(elapsed)+' / '+clock25(w.limit)+'<br>Kontrol '+pts[0]+' · Park '+pts[1]+' · Temas '+pts[2]+'<br>Süre '+pts[3]+' · Denge '+pts[4]+' · Kurallar '+pts[5]+'</p>',[...(pass?[w.j===51?['Teklifleri gör','offers25()']:['Sonraki sınav','brief25('+(w.j+1)+')']]:[]),['Tekrar','redo25()'],['Akademi','school25('+w.k+')'],hubBack])
+}
+
+const routes25=[["İstanbul","Kocaeli",12,[41270,15091],"ѯϑѯϑѮϑѮϑѮϑѮϐѮϐѮϐѮϏѮϏѭώѭώѬύѭόѬόѬόѬϋѬύѭύѮϏѮϒѰϕѱϘѳϜѴϡѵϥѶϫѷϰѷϵѸϻѸϾѸЄѸЇѷЊѸЎѶАѷГѶЖѵИѶКѴНѴПѳРѳУѳХѱЧѱШѰЫѰЬѯЮѮаѭбѭдѫдѫзѪиѪйѩлѨлѧнѧоѦпѦрѥрѥсѤтѥсѤуѤтѤтѤуѣуѤтѤуѤтѤтѥтѤтѤсѥтѥсѥсѥсѥсѥрѥсѥрѦрѥрѦрѥрѦрѦрѥпѦрѥрѦрѥсѥрѥсѥсѥсѤтѤуѤуѣуѢхѢхѡчѠшѠщўъѝьќэњяљѐїѓієєіђїѐњюћьќыўщѠцѡхѢфѣтѤсѥпѦпѦнѧнѨмѨмѨлѩкѨкѩлѩкѩйѩкѪкѩкѩкѩкѩкѩкѩлѩкѨлѩлѨмѩмѨмѧнѨнѧоѦпѧрѥрѦсѤуѥуѣуѣхѢцѢцѡшѡшѠшџъџъџъўыўыѝыўыўыѝъўыџъўщџщџщѠчѠчѡцѢхѢфѣуѣтѤсѥсѥпѦпѧнѧнѧнѨлѨмѨлѨлѩлѨлѩлѨмѨмѨнѧоѧпѦрѦсѥуѣфѣцѡшѡщџъўэѝэћѐњѐљђјѓїєѕѕѕієїѓїђјђјёљёљѐљѐњѐњяњѐњяћюћяћэќюќэѝьѝьўыўъѠшѠшѡцѣхѣуѥсѥрѧоѨлѪкѪиѫжѬдѭвѮЯѯЮѰЬѰЫѱЩѱЧѲЧѲЦѲХѲФѲХѳХѲХѲЦѱЦѲШѰЩѱЪѯЭѯЮѭбѭгѫеѪиѩмѧнѥсѣфѡцѠшўыќэњяљёїђїєѕєєіѓіѓїѓїѓіѓїѓіѕѕієїђљёћюѝьџъѠчѣфѥсѦоѩмѪиѫжѭвѮаѯЮѰЫѱЩѱЧѲХѳУѳТѴРѴПѴНѵМѵКѶЗѶЖѶДѷБѷЎѷЋѸЈѸЅѸЁѸϾѸϺѷϵѸϲѶϭѶϪѵϥѴϡѳϞѲϚѱϗѯϔѯϒѮϏѬώѬϋѬϊѪϊѫψѪψѪψѫωѪωѬϊѬόѭϏѮϑѰϔѱϘѳϞѵϢѵϩѷϯѸϵѷϽѸЃѸЊѷЏѶДѶИѵЛѴОѴПѴРѳРѴРѴПѴОѵЛѵКѶИѶЕѶВѷАѸЎѷЋѸЈѸЇѸЄѷЃѸЁѸЀѸϿѸϽѸϾѸϼѸϽѸϼѸϻѸϼѸϼѸϼѸϼѸϽѸϼѸϽѸϽѸϾѸϾѸϿѸϿѸϿѸϿѸЁѸЀѸЁѸЁѸЂѸЂѸЃѸЃѸЃѷЄѸЅѸЅѸЅѸІѸІѸІѷЇѸЇѸЈѸЇѸЈѷЈѸЈѸЈѷЈѸЈѸЈѸЈѷЉѸЉѸЉѷЉѸЊѷЊѸЋѷЋѸЌѷЍѷЎѸЎѷАѶАѷБѷВѶДѷДѶЕѶЖѶЖѵЗѶИѵЙѶИѵЙѵКѶЙѵЙѵЙѶЙѵИѶЙѵИѶЗѶЗѶЖѶЖѶЕѶДѷДѶГѷГѶБѷВѷАѷАѷЏѷЏѷЎѷЍѸЍѷЋѸЌѷЊѸЊѸЈѷЉѸЇѸЇѸІѸЅѸЅѷЄѸЄѸЃѸЄѸЃѸЃѸЄѸЄѸЄѸІѸІѷЇѸЉѸЉѷЋѸЍѷЎѷАѶБѷГѶЕѶЖѶИѵИѶКѵКѵКѵЛѵКѵКѵКѶИѶЗѶЕѶГѷВѷЏѷЌѸЋѷЇѸЅѸЃѸЁѸϿѸϼѸϻѸϺѸϸѷϷѸϷѸ϶ѷ϶Ѹϵѷ϶Ѹ϶ѷ϶ѸϷѸϸѸϸѷϹѸϺѸϻѸϻѸϼѸϽѸϽѸϿѸϾѸЀѸϿѸЀѸЀѸЁѸЁѸЀ"],["Kocaeli","Sakarya",12,[103868,36883],"ѱϘѱϗѱϘѱϙѲϙѱϙѲϛѳϛѲϝѳϝѳϟѴϡѵϢѴϤѶϦѵϩѶϫѷϮѷϱѷϴѸ϶ѸϺѸϽѸЁѸЃѸІѷЊѸЋѷЎѷБѶВѷГѶЕѶЕѶЗѶЗѵЙѶИѵЙѵКѵКѵКѶКѴЛѵЛѵМѵНѴОѴОѴРѳТѲУѳХѱЧѱЪѯЬѯЮѭвѬдѫиѨкѧпѤсѢхѠщѝьњяјђєѕђјѐњьќыўшѠчѡхѢуѣтѥтѤрѥсѥсѥтѤтѥуѣхѣхѡшѠъџыѝюќѐљѓїѕѕїђњѐќьџъѡчѢфѥсѧоѨмѪиѫжѭгѮбѮЮѰЭѰЪѱЩѱЧѲХѳХѲФѳУѳТѳТѳТѳУѳТѳУѲФѲХѲХѲЧѱШѱЩѰЫѰЬѯЭѮЮѯаѭбѮбѭвѭвѬгѭдѬгѭвѭгѭвѮаѮаѯЯѯЭѰЫѰЪѱЩѲЦѲХѳУѳСѴПѴОѵМѵКѵЙѶИѶЗѶЕѶДѷДѶГѷВѶБѷБѷБѷАѷАѷАѷАѷЏѷЏѷАѷЏѷЏѷЏѷЏѷЏѷАѷЏѷЏѷЏѷЏѷАѷЏѷАѷЏѷАѷАѷБѷБѶБѷВѷГѶГѶДѶЖѶЖѶЗѶИѵКѵМѴНѴОѴСѲТѳХѲЦѰЩѱЪѯЭѯЯѭаѭгѬеѫжѪйѩйѨмѨнѦнѧпѦпѥрѦрѥсѦпѦрѦоѧоѨмѩкѪиѫеѭгѯЯѰЪѲЧѳСѵМѵЗѷАѸЋѸЄѸϾѷϸѸϳѶϭѶϨѴϣѳϞѲϛѱϘѰϔѯϑѭϐѭύѬϋѫϊѫωѪψѩχѪχѩφѩφѩφѩφѩφѩφѪφѩχѩφѪχѩχѪχѪχѩψѪχѪχѪψѪψѪχѪψѪψѪψѪψѫωѫϊѫϊѬόѭύѭώѮϐѯϒѰϕѰϗѲϙѳϝѳϟѵϣѵϧѶϩѶϭѷϱѸϴѷϷѸϺѸϽѸϿѸЁѸЃѸЄѸІѸІѸІѷІѸЅѸЄѸЃѸЀѸϾѸϺѸϷѷϱѶϭѵϥѳϟѱϖѭώѩυѣνќγіάюΥцΟпΚиΖгΓЬΐЧΏУ΍ПΌМΌКΊЖ΋ЕΉДΊБΉБΉАΉЏΉЎΉЎΉЎΉЍΉЍΈЍΉЎΉЍΉЎΈ"],["Sakarya","Bolu",12,[141411,39694],"БѷГѶЗѶЛѵОѴСѴФѲШѱаѮиѪтѤшѠюќѐљѓїєѕіѕіѓћяѦоѫжѰЫѯЬѲЦѳТѳТѳТѳТѴОѵОѴНѵНѴНѵНѵЙѵЙѶЙѵЙѶИѶГѷВѶАѸЇѸϿѸϻѸϺѸϺѸϺѷϺѸϺѸϻѸϻѸϻѸϼѸϽѸϽѸϾѸϿѸϿѸЁѸЂѸЃѸЄѸІѷЈѸЈѸЋѷЌѷЍѷЏѷАѷВѶДѶДѶЖѶЖѶИѵЙѶЙѵЙѵКѵКѶКѵКѵЙѵКѶИѵИѶЗѶЕѶЕѷГѷВѶБѷЏѸЍѷЋѸЊѷЈѸЇѸЄѸЃѸЁѸЀѸϾѸϽѸϻѸϺѸϹѷϸѸ϶Ѹ϶ѷϵѷϴѸϳѷϳѷϲѷϱѷϱѷϱѷϰѷϰѷϰѷϰѷϰѷϯѷϰѷϯѶϰѷϯѷϰѷϯѷϯѷϯѶϰѷϯѷϯѷϯѷϯѷϯѶϰѷϯѷϯѷϮѶϯѷϯѷϮѷϯѶϮѷϮѷϮѶϮѷϮѶϭѷϭѶϭѷϬѶϬѶϫѶϪѶϪѶϨѵϨѶϧѵϦѵϥѴϤѴϢѴϡѴϠѳϞѳϝѲϛѲϚѱϗѰϖѰϕѯϒѮϑѮϏѭώѬόѬϋѪωѫψѩχѩφѩυѨυѨτѨσѧτѨσѧσѨτѨτѨτѨυѩυѩχѪχѪψѪψѬϊѫϋѬόѭύѭύѭϏѮϏѮϑѮϑѯϒѯϒѰϔѯϔѰϔѰϕѰϖѱϖѰϖѱϘѱϘѲϘѱϙѲϛѲϚѳϜѲϝѳϞѴϞѳϠѴϡѴϢѵϣѵϥѵϥѵϧѵϨѶϩѶϪѶϫѷϬѶϭѷϭѶϮѷϮѷϯѶϮѷϯѷϮѶϮѷϭѶϭѷϫѶϫѶϪѵϨѶϧѵϥѴϤѴϡѴϠѳϞѲϜѲϚѱϗѰϖѰϔѯϒѮϑѮϏѬύѭόѫϋѫϊѫωѪψѪψѪχѪχѩχѩφѪχѩφѩφѩχѪχѩφѪχѪψѪχѩψѪψѫψѪψѪψѪψѫωѫωѪωѫωѫϊѫωѫϊѫϋѬϊѬϋѫόѭόѬύѭύѭύѭϏѭϏѮϏѮϐѮϐѮϐѯϑѮϑѮϑѯϑѮϑѯϑѮϑѮϑѮϏѮϐѭώѭύѬύѬϋѫϊѫωѪψѩχѩφѨτѨσѧςѦςѦπѥπѥοѤξѥξѤοѥξѤξѥοѥπѦπѧςѧσѨυѩφѫψѫϋѬόѮϏѮϑѯϓѱϕѱϘѱϚѳϛѳϞѳϟѴϠѴϢѴϢѵϤѴϣѵϣѴϤѵϣѴϣѴϡѴϡѴϠѳϞѳϝѲϛѱϙѱϘѰϕѰϓѮϐѭϏѭύѫϊѪψѪχѨτѧσѦρѦπѤξѤνѢμѢλѢκѡκѡιѠθѡιѠθѠθѠιѡθѡιѡκѡκѣλѢμѤνѤοѦοѦρѧσѨτѩυѪψѪωѬϋѭύѭϐѯϑѯϓѰϕѱϘѲϙѲϜѳϞѴϠѴϢѵϤѵϥѵϨѶϩѶϫѷϬѶϮѷϯѷϰѷϱѷϱѷϲѸϳѷϳѷϳѷϴѸϳѷϴѷϳѸϴѷϳѸϴѷϴѷϴѸϵѷϵѸ϶ѸϷѷϸѸϹѸϼѸϽѸЀѸЂѸЅѸЈѷЌѷЏѷГѶЖѵЙѴОѳСѳФѱЧѱЪѯЭѮаѭвѬдѫжѫзѩйѪкѨлѨлѨмѨнѨмѨмѧнѨмѨмѨлѨмѩлѩкѩкѩйѪйѪиѪиѫзѫжѫжѬеѬдѬдѭгѭвѭвѮбѭаѯаѮЯѯЭѯЭѰЬѰЫѰЪѱЩѱШѲЧѲЦѲХѲФѳУѳСѴСѴПѴОѴНѵМѵЛѵКѶИѵИѶЗѶЖѶЖѶДѷДѶГѷГѶГѷВѷВѶБѷВѷВѶБѷВѷВѶВѷГѶГѷДѶДѶЕѶЕѶЖѶЗѶЗѵЙѶЙѵЙѵЛѵЛѴЛѵНѵМѴОѴОѴОѴПѴРѴРѳРѳСѴТѳСѳТѳУѳУѲФѳФѲФѲХѲЦѲЦѲЦѱЧѲЧѱШѱЧѱШѲШѱШѱЧѱШѲЧѱЧѲЧѲЦѲХѲХѳУѲУѴСѳСѴПѴОѵНѵЛѵЛѵЙѶЗѶЗѶЕѶЕѶГѷВѷВѷАѶАѷЏѸЏѷЏѷЎѷЏѷЎѷЎѷЎѸЎѷЏѷЎѷЏѷЏѷЏѷЎѷЏѷЏѷЎѸЎѷЎѷЍѷЍѸЋѷЋѸЊѸЉѷЉѸЇѸІѸІѸЅѸЄѸЃѸЃѸЄѸЃѷЃѸЄѸЄѸІѸЇѸЉѷЊѸЌѷЎѷЏѶВѷДѶЕѶИѵИѵКѵЛѵМѵМѴНѵМѴНѵНѴНѵМѵЛѵЛѵКѵКѵИѶИѶЗѶЗѵЖѶЖѷЖѶЕѶЖѶЖѵЖѶИѶИѵЙѵКѵМѴНѴПѴСѳТѲФѲЦѱШѱЪѯЫѰЭѯЮѮЯѮаѭвѭвѭвѭгѬгѭгѭгѬгѭгѭвѭвѮбѮаѮЯѯЯѯЭѯЬѱЫѰЩѱЩѱЧѲЦѲХѳУѳУѳСѴРѴПѴОѴНѵМѵЛѵКѶКѵИѶИѵЗѶЗѶЕѶЖѷДѶДѶДѷГѶВѷГѷВѶВѷБѷВѶГѷВѶДѶДѷЕѵЖѶЙѵЛѴНѴСѲФѱЪѮЮѬдѩкѤтџщљёѐљчѡнѧвѭШѱНѵГѶЊѷЃѸϼѸϸѸϵѸϳѷϲѷϳѷ϶ѸϼѸЂѸЋѷЗѶУѲбѮпѦыўіѓўъѥсѪйѭбѰЪѲЦѴСѴНѶЙѶЖѶДѷБѷЎѷЌѸЊѸЈѷЅѸЃѸЁѸϾѸϻѸϹѸϷѷϴѷϱѷϯѶϬѶϪѶϧѴϤѵϣѳϠѳϝѳϜѱϚѱϗѱϗѰϔѯϔѯϓѯϑѮϑѮϐѮϐѮϏѭϏѮώѭϏѭϏѮώѮϏѭϐѮϐѯϑѮϒѰϒѯϔѰϖѱϗѲϙѲϛѳϝѳϠѵϣѵϥѵϩѷϭѷϰѷϴѸϸѸϽѸЁѸЅѷЈѸЍѷАѶГѷДѵЖѶЗѶИѶЖѶЖѶДѷВѷЏѷЌѸЉѸЅѸЂѸϾѸϺѷϵѷϲѷϮѶϩѵϦѴϡѲϜѱϘѯϒѭώѪχѧςѢμџζљΰєΪяΥщ΢цΝ"],["Bolu","Ankara",17,[244221,39226],"ѲѽѾѲ҇ѨҌѡґјҖяқчҝрҡиңбҤЫҦХҧРҨЛҨЖҩГҪЏҩЌҪЉҪЇҪЄҪЂҪЁҪϿҪϽҪϽҪϻҪϺҩϺҪϹҪϸҪϷҪϷҩ϶ҪϵҪϴҩϴҪϲҩϱҩϱҩϮҩϮҩϬҩϫҨϩҨϧҨϦҨϤҧϢҧϠҧϟҧϞҦϜҦϚҥϙҥϘҥϗҥϖҤϕҥϕҤϕҥϕҤϕҥϖҥϘҦϘҥϛҧϝҧϠҧϣҨϦҩϫҩϯҪϴҩϺҪЀҪІҪЎҩГҨКҧРҥЦҥЫңаҢгҡжҠкҠкҟмҟнҟлҟлҡйҡжҢвҤЯҤЪҦХҧРҨЛҩЗҩБҩЌҪЈҪЃҪϾҪϻҪϷҩϴҪϰҩϮҨϬҩϪҨϨҨϧҨϥҨϥҨϤҧϣҨϢҧϡҧϡҧϠҧϠҧϟҦϞҧϞҦϝҧϝҦϝҦϜҦϜҦϛҦϛҦϛҦϚҥϛҦϛҦϚҦϛҦϛҦϜҦϜҧϝҦϟҧϟҧϡҨϢҧϣҨϥҨϧҨϨҩϪҩϫҨϬҩϭҪϮҩϯҩϰҩϰҩϰҪϰҩϰҩϯҩϮҩϮҩϬҩϫҨϩҨϧҨϥҨϤҧϢҧϠҧϞҦϝҦϛҦϚҥϚҦϘҥϘҥϗҥϗҥϗҥϗҥϘҥϘҥϙҦϙҦϛҦϜҦϝҧϟҧϠҨϢҧϤҨϦҨϧҩϩҨϫҩϬҩϯҪϱҩϳҪ϶ҪϷҪϻҪϽҪϿҪЃҪЅҩЉҪЌҩЏҩГҩЖҨЛҧОҦТҦЦҥЪҤЭңаҢгҡзҠиҠмҞнҞпҞрҜсҝуҜтҝуҜуҜуҝсҝсҞрҞпҟнҟлҟлҡиҡзҡжҢдҢвңбңЯҤЭҥЬҤЪҥЩҦЧҥЦҦХҧУҦСҧРҨПҧНҨМҨЛҨЙҨЗҩЗҨЕҩДҩГҩВҩБҩБҪАҩБҩАҩБҩВҩГҩДҨЖҩЙҨКҧОҧСҦФҥШҤЭңаҡжҠкҞрқфҙъҗяғѕґњҍџ҉Ѥ҆ѩҁѮѽѳѹѸѳѽѯҁѪ҅Ѥ҉џҍљґѕғюҗъҙфҜпҞлҟзҡвҢЯҤЬҤЪҥЧҥЦҦФҦФҦФҧУҦХҦЦҦЦҥШҥЪҥЫҥЬҤЭҤЮңЮҤЯңЮҤЮҤЭҤЫҤЪҥЧҥХҦТҧПҧМҨИҨЖҩВҩАҩЎҩЌҪЌҩЋҪЍҪЍҩЎҩБҪДҨЗҩКҨРҧФҦЪҥаңзҡнҞхҜыҘђҕјґџҎѤ҉Ѫ҅ѯҁѳѼѸѹѺѶѾѳҀѰҁѯ҂ѭ҂ѭ҃Ѭ҂ѭ҂ѮҁѯҀѱѽѲѼѵѹѷѷѺѳѼѱҀѮҁѫ҄ѩ҆Ѧ҈ѤҊѢҋѠҌџҍќҎќҐљҐљҒіҒєҔѓҔѐҖюҗыҙшҚфҜпҝкҠгҢЭҤХҦОҨДҨЍҪЄҪϻҪϴҩϭҩϥҨϠҧϚҦϖҤϒҤώҢόҢϊҢωҠψҡψҡωҠωҡϊҡόҢώҢϐҤϓҤϗҤϚҦϟҧϣҨϩҨϯҩϵҪϼҪЄҪЌҩЕҩОҧШҥвңнҟцҚёҖћҏѤҊѬ҃ѵѻѻѶҁѮ҆ѩҊѣҍџҐћҒїҔєҕёҖѐҗюҘэҗьҘэҘэҖяҗяҕђҔѓғіґјҐњҏќҍџҋѢҊѣ҈Ѧ҆ѩ҅Ѫ҂ѭҁѯѿѱѾѳѼѴѻѵѹѷѹѸѷѹѷѹѷѺѶѺѶѻѶѺѶѺѷѺѷѺѷѸѹѸѺѷѺѵѽѴѾѳѿѰҁѮ҃ѭ҅ѫ҅ѩ҈ѧ҈ѥ҉ѥҊѣҋѢҌѡҋѡҌѠҌѢҋѡҊѣ҉Ѥ҈ѧ҆Ѩ҄ѬҁѮѿѲѻѵѸѸѵѼѰѿѭ҃Ѩ҆ѤҊѠҌћҏјҒѓҕяҖьҘщҚцқфқтҝсҝрҞрҝпҞсҝсҝтҝфқчқщҚьҘяҖђҕіғљґћҏўҎѠҌѡҌѡҋѢҌѠҋџҍўҎћҐјґѕғѓҕяҖэҘыҘъҚшҙщҚщҙыҙьҘяҗёҕѓҕєғїҒјҒјґљґїҒїҒєҔёҕюҘшҙуҝлҟдҢЫҤСҧИҨЎҪЅҪϽҪϴҩϭҩϧҨϡҧϝҧϚҥϗҥϔҥϓҤϒңϒҤϓҤϓҤϕҤϗҥϚҦϞҧϡҧϦҨϪҨϮҩϲҪ϶ҩϹҪϽҪЁҪЂҪІҪЇҪЊҪЋҩЌҪЎҩЏҪАҩВҩДҩЖҨКҨМҨСҧЦҥЫҥбңзҡнҞхҜыҘѓҕљґџҌѥ҉Ѫ҄ѰҁѴѼѸѸѻѵѿѲҁѮ҄Ѭ҅ѩ҇ѧ҉ѥҊѣҌѢҌџҍџҏѝҎќҐќҏћҐњґњҐњҐњґњҐњҐњҐњҐњҐњҐћҏћҐќҏќҎѝҎѝҎўҌџҍѠҋѡҋѢҊѤҊѤ҈ѥ҈ѧ҆Ѩ҅Ѫ҃Ѭ҂ѮѿѰѽѴѺѶѷѺѳѽѮҁѫ҅ѥ҉џҌњґѓҔэҗчқрҝкҠеҢЮңЪҥЦҦСҦПҨМҧЛҨЙҨЙҩЗҨИҨИҩИҨИҨИҨЙҩЙҨКҨЛҨЛҧНҨМҨОҧОҧПҧПҨРҧРҦСҧСҧСҧТҦУҧУҦФҦХҦЦҦЦҦЧҥЧҥШҦЩҥШҥШҥШҥШҦЦҥЦҦФҦТҧСҧНҧЛҨЗҨГҩАҩЋҪІҪЁҪϼҪ϶ҪϱҩϭҩϧҨϢҧϝҧϚҥϕҥϒҤϏҢύҢϊҢωҠχҡχҠφҠχҠψҠωҡϋҢώҢϑҤϕҤϚҦϟҧϥҧϬҩϳҪϼҪЃҪЍҩЕҩОҧЧҥЯҤзҠпҟхқыҘёҖѕғљґѝҏџҌѢҋѣҊѥ҉Ѧ҈Ѧ҈ѧ҇Ѧ҈ѧ҈ѥ҈ѥ҉Ѥ҉ѤҊѢҋѡҋѡҌџҍџҍџҍўҎўҍџҍѠҍѡҋѤ҉ѧ҈ѫ҄ѯҁѴѼѺѷѿѰ҅ѪҋѢҐњҕђҙъҝтҟлҢжҢаҤЭҥЪҥШҥШҦЩҤЫҤЭңаҢдҠиҟмҝсҜцҙщҗюҕёҔѕҒїҐљҐћҏќҏќҐћҐњґљҒіҔѕҔђҗѐҗьҚъҚчҜфҝтҞоҟмҠиҡзҢдңвңаңЮ"],["İstanbul","Bursa",12,[41270,15091],"ѮϐѮϑѮϐѯϑѮϐѮϐѮϐѭϏѮϏѭϏѭώѭώѭύѭύѬύѭόѬώѮώѭϏѯϒѰϔѰϗѲϚѴϟѴϣѶϧѶϭѷϱѸ϶ѸϻѸϿѷЃѸЇѸЊѷЎѷАѶДѶЖѶИѵЛѴНѴПѴСѲУѲХѲЧѱЩѰЫѯЬѯЯѮаѭбѭдѫеѫжѪиѪкѨкѨмѨнѦоѧпѥрѦрѥсѤсѥсѤтѥтѤтѤтѤуѤтѤтѤуѤтѤтѤтѥтѤтѥсѤсѥсѥсѥсѥсѥрѦсѥрѥсѥрѦрѥсѥрѦрѥсѥрѥсѥсѥсѤсѥтѤтѤуѣуѣфѢхѢцѠчѠшџъўъѝьќюњяљёїђѕєєіђјѐљюќьќыўшѠчѡхѢфѣтѤсѥпѦпѦнѧнѨмѨлѨлѩкѩкѩкѩйѩкѪкѩйѩкѪйѩкѩкѩйѩкѪлѨкѩлѩлѨлѩмѨмѨнѧнѧоѧоѧрѥрѦсѤтѥфѣуѣхѢцѢчѡчѠщѠщџщџъўыўыўыўыўыѝыўыѝыўъџъўщџшѠшѡцѡцѡхѣуѣуѣтѥсѥрѥоѧоѦнѨнѧлѩмѨлѨлѩлѨлѩлѨмѨмѨнѧоѧрѦсѥтѤуѣцѢцѡщѠъўьѝэќяњѐљђјѓїєіѕѕѕєїѓїђјђјёљёљѐњѐљѐњяћяњяћяћюћюќюћэѝьѝьѝыџыџщѠшѡцѢцѢфѤтѥсѦрѧнѩлѩкѪзѬжѬдѭбѮбѯЮѯЭѰЫѰЫѱЩѱЩѱШѱШѱШѱШѱЩѱЩѰЪѰЬѯЮѮЯѭвѬеѪиѩлѧнѤтѣфџшѝьњѐїѓѓїяњьѝшѠфѢрѦмѨйѪдѫбѮЭѯЪѱЦѲТѳРѳМѵЙѵЖѶДѷБѶЏѸЌѷЊѸЈѷЅѸЅѸЂѸЁѸϿѸϽѸϽѸϻѸϺѸϹѷϸѸ϶Ѹ϶ѷϵѸϴѷϳѸϲѷϱѷϰѷϯѷϮѶϬѷϬѶϪѶϩѶϨѵϧѵϥѵϤѵϣѴϡѴϠѴϟѳϝѳϜѳϛѲϚѲϙѱϘѱϗѱϖѱϕѰϕѯϓѰϓѯϒѯϑѮϑѯϏѮϐѭώѮώѭώѬόѭόѬϋѬϊѫϊѫψѪχѪχѩυѩυѨσѨσѧρѦρѦοѥξѤξѤμѣλѢκѢκѡθѡθџηѠζўεўεўεѝγќγѝγћβћαћαњΰљίљίљήїέїέїάѕΫѕΪѓΩѓΨёΦёΦяΥюΣьΣыΡъΠшΟцΝхΝуΛсΛрΙпΙмΘмΗлΗкΖйΗйΖйΖйΗйΗлΘмΙнΚпΛсΝуΞцΠш΢ыΤэΦяΨђΪѓΫѕάіήїήјίјήјίјέјήїάіάѕΫѕΪѓΨѓΨёΧёΦяΦяΥюΥяΥюΦюΦѐΦѐΩђΩѓάіήїΰњγќζўιѡλѢξѥρѦσѧφѩψѪωѫϋѬύѬύѭώѭώѭϏѭϏѮϐѮϐѮϏѮϐѮϐѮϐѮϑѮϐѮϑѮϑѯϒѮϒѯϔѰϔѰϕѰϗѰϗѱϙѱϙѲϛѲϛѲϝѳϝѳϞѳϞѳϟѴϠѳϟѴϠѳϟѴϠѳϟѴϠѳϟѴϟѳϟѳϞѴϟѳϞѳϞѳϝѳϞѳϝѳϞѳϝѳϞѳϞѳϞѳϞѳϞѳϟѳϟѴϠѳϠѴϠѴϡѴϡѳϡѴϡѴϢѵϢѴϢѴϢѴϣѵϢѴϣѴϣѵϢѴϣѴϣѵϢѴϣѴϣѵϣѴϣѵϤѴϣѵϤѴϤѵϤѵϥѵϥѵϥѵϦѵϧѵϧѵϧѶϨѵϨѶϩѶϨѶϩѵϩѶϩѶϩѶϩѵϩѶϨѶϨѵϧѶϧѵϦѵϥѵϣѵϣѴϢѴϡѴϟѳϞѴϝѲϜѳϛѲϙѱϘѱϖѱϖѰϔѰϓѯϒѯϑѮϐѮϏѮώѭύѭόѬϋѫϊѬωѪψѫχѩχѪυѨυѨσѨςѧςѦοѦοѤνѤμѢκѢθѠηџεўγќαњίљέїΫѕΪђΧёΥяΤь΢ыΠшΟчΝфΝуΛтΛрΙоΚоΘнΘнΘлΘмΘмΘлΘмΘмΘмΙнΙнΙпΚпΚпΛсΛсΜтΝуΜфΞфΝфΞхΝхΞхΞхΞхΞхΝхΞфΝфΝфΜуΜтΜсΚсΛрΚпΙнΘнΘмΗкΗкΖиΖиΕжΔеΔдΓвΒбΒаΑЮΑЭΑЬΐЫΏЪΏЩΏЧΎЦΎЦΎФ΍У΍Т΍ТΌРΌР΍РΌОΌП΋НΌОΌН΋НΌМ΋Н΋МΌМ΋Л΋М΋Л΋Л΋К΋Л΋К΋К΋КΊЙ΋К΋К΋К΋КΊК΋К΋ЛΌМ΋МΌНΌПΌР΍УΎФΎЧΐЪΑЭΒбΔдΖиΙнΛсΞц΢ыΦяΪѓήјγќθѠνѣρѧφѩϋѫϏѮϓѯϖѰϙѲϝѳϞѳϡѴϣѴϤѵϦѵϧѵϧѶϨѵϨѶϩѶϩѵϩѶϪѶϩѶϪѶϪѶϩѶϪѶϪѶϪѶϫѶϪѶϪѶϪѶϫѶϫѶϪѶϫѶϪѶϫѶϪѶϪѶϩѶϩѶϨѵϧѶϧѵϥѵϤѵϣѴϡѴϠѴϟѳϜѲϛѲϘѲϗѰϔѰϒѯϏѮύѬϋѬψѪφѩσѧπѦξѤλѢιѡζџδќβћίљήїάіΪѓΨђΧёΥюΤюΤь΢ыΡъΡшΟшΟцΟцΝхΞфΜуΜуΜтΛсΛрΚрΚоΙоΙоΘнΙмΗлΘлΗлΘлΗкΗкΗлΗкΗлΘлΘлΘнΙнΚпΚрΜсΜтΜфΞхΟчΠч΢ыΥюΪєαњηџνѤςѦτѨφѩψѪωѫϑѮϠѴϰѶϵѸ϶ѷЀѸЁѸЁѸЁѸЄѸЇѸЈѸЇѸЈѷЇѸЍѷЎѸЎѷЏѷБѷКѵКѵФѲЯѮоѧпѦнѨйѩзѫдѬбѭЯѯЭѯЪѰШѲХѲУѲТѴПѴНѴМѵКѵЙѵЖѶЖѶДѶДѷГѶ"],["Bursa","İzmir",30,[30159,93926],"·˭ͺ˴ͮ˺͖͉̺̟̫̭́̉̒̿̌͒̚͢˾ͧ˱΀˧Θ˞β˙ω˖ϟ˔ϴ˕І˔З˗У˗а˚и˛с˝ш˞э˟ђˠєˡїˡїˡјˡіˠѕˠѓ˞я˞э˝щ˜ф˛с˚м˙з˙г˗Ю˗Ы˗Ц˖Т˕П˖М˕К˕И˕З˔Ж˕Ж˕З˕З˕Й˕Л˖Н˕П˖Т˖Ф˗Ш˗Ъ˗Э˘а˙г˘е˚з˙й˚л˚м˚н˚м˚н˚л˚к˙и˙ж˘в˘Ю˗Щ˖Х˖П˕Й˔Г˕Ѝ˔І˔Ѐ˔Ϻ˔ϴ˕ϭ˔ϩ˖ϣ˖Ϟ˖Ϛ˗ϖ˘ϓ˗ϐ˙ύ˘ό˙ω˚ω˙χ˙χ˚φ˚υ˚φ˙υ˚υ˚φ˚υ˚φ˙υ˚φ˚φ˙φ˚φ˚χ˙χ˙χ˚ψ˙ω˙ω˙ϋ˘ϋ˙ϋ˘ύ˘ώ˘Ϗ˘ϑ˘ϑ˗ϔ˗ϕ˗ϖ˗ϙ˖ϛ˖ϝ˖ϟ˖Ϣ˕Ϥ˕ϧ˕Ϫ˔ϭ˕ϱ˔ϵ˔Ϲ˔ϼ˔Ђ˔Ї˔Ќ˕Б˕З˕Н˖У˗Ъ˘а˙ж˚н˜ф˝ъ˟ѐˡїˣќˤѢ˦Ѩ˩Ѭ˪ѱˬѶˮѹ˯Ѿ˲҂˳҅˵҈˶Ҍ˹ҏ˺Ғ˻ҕ˾Ҙ˿қ̀Ҟ̃Ҡ̄ң̆ҥ̇Ҩ̉ҫ̋ҭ̌ү̎ұ̐Ҵ̑ҵ̒Ҷ̓Ҹ̔Һ̕Һ̖Ҽ̖Ҽ̗Ҽ̗ҽ̗ҽ̗ҽ̗Ҿ̗ҽ̘ҽ̗Ҿ̗ҽ̘Ҿ̘Ҿ̙ҿ̙Ӏ̛ӂ̜ӂ̝ӄ̟Ӈ̠ӈ̤Ӌ̥ӎ̩ӑ̫ӓ̮ӗ̲Ӛ̶ӝ̹ӡ̽Ӥ̀ӧͅӪ͈ӭ͌Ӱ͏Ӳ͓ӵ͖ӷ͙Ӻ͜ӻ͟ӽ͡ӿͤԀͦԁͨԃͪԄͭԅͮԆͰԇͲԈͳԉ͵ԊͶԊͶԋͷԋ͸ԋͷԋ͸ԋͷԋͶԋ͵Ԋ͵ԉͳԉͲԉͱԇͮԇͭԅͫԄͨԃͦԂͤԀ͢Ӿ͟Ӿ͞Ӽ͜ӻ͛ӻ͙ӹ͙ӹ͘ӹ͘Ӹ͗Ӹ͘ӹ͗Ӹ͘ӹ͙ӹ͙ӹ͚Ӻ͛ӻ͝ӻ͝Ӽ͞ӽ͠ӽ͡ӿͣӿͣԀͥԁͥԁͦԁͧԂͧԂͨԃͧԂͨԂͧԃͧԂͧԂͧԂͦԁͦԁͥԂͦԁͥԁͥԁͥԀͥԁͥԁͥԁͦԂͦԁͦԂͧԂͨԂͨԃͨԂͩԄͩԃͪԄͫԄͫԄͫԅͫԅͬԄͫԅͬԄͫԅͫԄͪԄͪԄͪԄͪԄͫԄͫԄͫԅͬԅͭԅͯԇͯԇͲԇͲԉ͵Ԋͷԋ͸ԋͻԍͽԎ΀ԏ΂ԑ΅ԑΆԒΉԔΊԔΌԔΌԕ΍ԕΌԔ΋ԕ΋ԔΉԓ·ԓ΄ԑ΂ԐͿԏͻԍ͸ԋͳԉͰԇͬԅͧԂͣԀ͟ӽ͜ӻ͗ӹ͕Ӷ͑ӳ͎Ӳ͌Ӱ͉ӭ͆Ӭ̈́Ӫ̓Ө̿ӧ̾ӥ̼Ӣ̺ӡ̷ӟ̵ӝ̲Ӛ̯ӗ̬ӕ̨Ӑ̥Ӎ̠ӈ̜Ӄ̘Ҿ̓ҷ̎Ҳ̉Ҫ̃Ң˿қ˺Ғ˶Ҋ˱Ҁ˭Ѹ˩ѯ˦Ѧˣўˡі˞ю˝ш˛т˛о˙й˙е˘г˘а˘а˘Я˗Я˘а˘в˙д˙з˚л˛п˛ф˝щ˟яˠєˢњˤѠ˥ѥ˨Ѭ˪ѰˬѶ˯ѻ˰Ҁ˳҅˵҈˷ҍ˹ґ˻Ҕ˽җ˿Қ̀ҝ̂ҟ̃ҡ̄ң̅ҥ̇ҧ̈ҩ̉Ҫ̊ҫ̋Ү̌ү̎ұ̏ҳ̑Ҵ̒ҷ̓Ҹ̕һ̗Ҽ̘ҿ̚Ӂ̜Ӄ̞Ӆ̠ӈ̢Ӊ̤ӌ̦ӏ̩Ӑ̪ӓ̭ӕ̰Ә̱Ӛ̴Ӝ̷Ӟ̹ӡ̼ӣ̿ӥ́Ӫ́Ӫ͇Ӭ͊Ӯ͎ӱ͑Ӵ͔Ӷ͘Ӹ͛ӻ͠ӾͥԀͨԄͮԅͳԉ͸ԋͽԎ΃ԑΉԔΏԕΔԘΛԛΠԜΥԞΫԠίԡεԢθԣμԤπԦσԥφԦχԧωԧωԧϊԧωԧψԧχԦυԦσԦρԥοԥμԤκԤιԤηԣεԢγԢβԢΰԡίԡήԠέԡάԠΫԟΪԠΩԟΨԟΧԞΥԞΤԝΡԝΟԜΝԛΚԚΗԙΔԘΒԗΐԖ΍Ԗ΋ԔΊԔΈԓ·Ԓ·ԓ·ԒΆԒΈԓΉԔ΋Ԕ΍ԕΐԖΔԘΗԙΜԛΟԜΥԞΩԟέԠγԢηԣμԤρԥυԧϊԧώԨϒԨϖԩϚԪϜԩϠԫϡԪϤԫϦԫϧԫϨԫϩԫϪԫϪԫϫԫϫԬϫԫϪԫϩԫϨԫϧԫϦԫϣԫϢԪϠԫϝԩϚԪϘԩϕԩϑԩώԧϊԨχԦσԦοԥκԣηԣβԢήԡΫԟΦԞΣԞΟԛΜԛΙԚΖԙΕԘΓԘΒԗΒԗΒԗΔԘΕԘΘԙΛԛΠԜΥԞΫԠγԢμԤυԦϑԨϝԪϪԫϹԬЉԬЙԫЩԩлԦьԢѝԝѭԘѽԑҌԉҙԂҥӻҰӲҺӫӃӥӊӝӑӘӕӓӚӎӞӊӠӇӢӅӤӄӤӂӤӃӤӃӢӅӡӇӞӊӛӍӘӑӓӔӏәӊӞӅӢӀӧҹӬҴӱҬӵҧӹҠӾҙԂҒԆҌԊ҅ԌѿԐѹԒѴԕѮԘѩԙѤԚџԝћԞјԟєԟёԡяԢьԢъԣщԣщԣчԣшԤчԣшԣъԣъԣьԢюԢѐԡђԠєԠјԟњԞѝԝѠԝѢԛѥԛѨԙѪԙѫԘѭԗѯԗѯԗѯԗѯԖѮԗѭԘѪԘѨԚѤԛѠԜќԞѕԟюԢшԣпԦжԧЮԨФԪКԫАԫЇԬϾԬϴԬϬԫϣԫϜԪϕԨύԨψԧςԥμԤηԤγԢίԠΪԠΧԞΤԞΟԜΝԛΘԙΕԙΒԗΎԕΊԔ·Ԓ΂ԑͿԎͻԍͶԋʹԉͰԇͬԅͪԄͧԂͤԀ͢Ԁ͡Ӿ͟ӽ͞ӽ͞Ӽ͞Ӽ͟ӽ͟Ӿ͢ӾͣԁͧԁͪԄͮԆͳԉͷԋͽԎ΃ԑΊԓΐԗΖԘΞԜΥԞέԠγԢλԤρԥψԧώԨϔԨϚԪϟԪϤԫϧԫϬԫϰԬϳԫϵԬϸԬϺԬϼԬϾԬϿԬЀԬЁԬЂԬЂԬЃԬЃԬЄԬЃԬЃԬЃԬЃԬЂԬЂԬЁԬЀԬϿԬϾԬϽԬϻԬϹԬϸԬϵԫϳԬϱԬϯԫϬԬϪԫϧԫϥԫϢԪϠԪϞԪϜԪϛԪϙԩϘԪϗԩϗԩϘԩϘԪϚԩϛԪϞԪϡԪϤԫϨԫϭԬϱԫϷԬϼԬЂԬЈԬЎԬДԫКԫРԪХԪЫԩаԨеԧиԧлԦоԥсԥсԥуԥтԤтԥсԥпԥнԦкԦжԧвԨЮԩШԩУԪМԪЖԬЏԫЈԬЀԬϹԬϱԬϨԫϡԪϙԪϑԨψԧπԥθԣΰԡΩԟΠԜΙԚΒԗΊԔ΄ԑ;ԎͷԋͱԈͬԅͧԂ͢ӿ͝Ӽ͚Ӻ͖ӷ͒Ӵ͐ӳ͌ӱ͋Ӯ͈Ӯ͇ӬͅӫͅӪ̓ө̓Ө͂ө͂Ө͂Ө͂Ө͂ө͂Ө̓Ө͂ө̓ө͂Ө͂Ө͂Ө́Ө̀Ӧ̾ӥ̽Ӥ̺Ӣ̸ӟ̵ӝ̱ә̭ӕ̧Ӑ̣Ӌ̞ӄ̗ҽ̐ҵ̋Ҭ̄ң˽җ˷ҍ˰ҀˬѴ˦ѧˢњ˞э˛с˙е˗Щ˕П˕Е˔Ќ˔Ѓ˔ϻ˕ϵ˔Ϯ˕ϩ˕ϥ˖Ϡ˖ϝ˖Ϛ˗Ϙ˗ϖ˗ϔ˘ϒ˗ϒ˘ϑ˘ϑ˘ϑ˗ϑ˘ϒ˗ϓ˗ϔ˗ϖ˗ϗ˗ϙ˖Ϝ˖Ϟ˕Ϡ˖Ϥ˕Ϧ˕Ϫ˔ϭ˕ϲ˔϶˔ϻ˔Ѐ˔Ѕ˔Њ˕Б˔Ж˖Л˖Т˖Ч˘Э˘г˙й˛о˛у˝ш˞ь˟ѐ˟ђˡіˡјˢњˢћˣѝˣџˤџˤѢ˥Ѣ˥Ѥ˦Ѧ˦Ѩ˨ѫ˩ѭ˪Ѳ˭Ѹ˰ѿ˵҉˼Җ̅Ҥ̒ҵ̠ӈ̲ӛ͈Ӭ͜ӻͲԈΆԒΗԙΦԞαԢκԣοԦσԥτԦσԦπԥμԤζԣήԠΤԞΚԚ΍ԕ΀ԏͰԇ͟ӽ͋Ӱ̷ӟ̧ӎ̓Ҹ"],["Ankara","Konya",27,[340706,126902],"҆ӫѾӮѹӲѴӴѱӵѮӶѪӹѧӹѦӺѣӻѣӼѢӻѡӼѡӼѡӼѡӼѢӼѣӻѤӻѥӺѧӺѨӹѩӹѪӸѩӸѪӹѨӹѦӺѣӻџӽќӾіԀѐԂъԃтԆлԈгԉЩԋСԌИԍЎԍІԎϽԎ϶ԎϯԍϨԍϤԍϞԌϚԋϕԊϑԊύԉωԉτԇπԆκԅζԄίԁΪԀΤӾΞӼΗӸΏӶ·ӱ΀ӭͶөͯӤͧӞ͞Ә͘Ӕ͒ӎ͎ӊ͉ӈ͈Ӆ͆ӄ͆ӄ͈Ӆ͉ӆ͌ӊ͐Ӎ͖ӑ͛ӖͣӜͫӠͳӧͽӬΆӱΐӵΙӺ΢ӽΫԀγԃκԅςԇχԈώԉϔԊϙԋϟԌϣԍϨԍϭԍϲԎϵԍϺԎϽԎЁԎЅԎЉԎЌԎАԍГԎЗԍКԍНԌРԌУԌЦԋЩԋЬԊЮԊвԊдԉжԈкԈнԇрԆфԆчԄыԃяԃѓԀјԀѝӽѢӼѨӹѮӷѴӳѻӱҁӭ҈өҏӥҕӡҜӝҢӘҨӓҭӏҳӊҸӆҼӁӁҾӄҹӇҷӊҳӌҰӏҮӏҭӑҫӒҪӑҪӒҫӑҪӑҬӏҭӏҮӌҰӌұӉҴӈҶӆҷӄҺӂһӁҾҿҿҽӀҼӂһӃҺӄҹӄҸӆҸӅҸӆҸӆҷӆҸӅҸӆҹӅҸӅҹӅҹӅҹӅҹӄҹӅҹӅҸӅҹӅҹӅҸӅҸӅҹӆҷӅҸӆҷӇҶӇҶӈҵӈҴӉҳӋұӋұӍҮӍҭӐҫӑҩӓҦӕҢӗҟӛҚӝҕӡҐӥҊӨ҄ӫѽӰѷӲѯӶѨӹѡӼљӿђԁъԄфԅнԇиԉвԉЮԊЫԊЩԋЧԌЦԋЦԋЧԋШԋЪԋЬԊаԊгԉзԉлԇсԆцԅыԃёԂіԀќӽѢӼѦӺѬӸѰӵѶӳѺӱѿӮ҃Ӭ҇ӪҌӧҏӥғӣҕӠҙӟқӝҝӜҟӚҡәҡӘңӘңӗңӗңӗңӘҢӗҢәҠӚҞӚҝӜқӝҙӟҖӠҕӡғӢҒӤҐӤҎӥҎӦҍӧҌӦҌӧҍӧҌӦҍӦҏӦҏӥҒӣғӢҕӢҗӟҚӞҜӝҞӛҟәҢәңӗҤӖҦӕҧӕҧӔҨӓҨӓҨӓҨӔҧӔҧӕҥӕҤӖңӘҡӘҠӚҝӜҜӜҚӞҙӟҖӠҕӡҒӣҐӥҎӥҋӨ҉Ө҇Ӫ҄ӫ҂ӭҀӮѽӯѺӱѸӲѴӴѰӶѬӷѨӹѣӻўӾїӿђԁьԃфԆоԇжԈЭԊХԌМԌВԎЉԍϾԎϴԎϪԍϠԌϗԋώԊφԇξԆηԄΰԂΪԀΤӾΠӼΚӺΗӹΓӷΑӵ΍ӵΌӴΊӳΉӲΈӲ·ӱΆӱΆӱ΅ӱΆӰ΅Ӱ΅ӱ΅Ӱ΅ӱΆӰ΅ӱΆӰ΅ӱΆӱΆӱ·ӱΆӱΆӱ·ӱ·ӱΆӲ·ӱ·ӱΈӲ·ӱΈӲΈӲΈӲΈӲΉӲΊӳΊӳΊӳ΋ӳΌӴΌӴ΍ӴΎӵΏӵΐӶΐӶΒӶΓӷΔӸΖӸΖӸΘӹΙӺΛӺΜӻΝӻΟӼΠӽΡӼΣӾΤӾΦӾΦӿΨӿΨӿΪԀΪԀΪԀάԁάԀάԁέԁέԁέԁέԁήԁήԁήԁίԂήԁήԂίԁίԂίԁΰԂΰԂΰԂαԂβԂβԃγԃγԂδԃδԄεԃεԃεԄεԃεԄεԃζԃδԄεԃδԃγԃγԃβԂΰԂΰԂίԂήԁέԁάԀΪԀΪԀΨӿΨԀΧӾΦӿΥӾΤӾΤӾΣӽΣӾ΢ӽ΢ӽΡӽ΢ӽΡӽΠӼΡӽΡӽΠӼΡӽΠӼΡӽΠӼΡӽΠӼΡӽΡӽΠӼΡӽΡӽ΢ӼΡӽ΢Ӿ΢ӽΣӽΣӾΤӽΥӾΥӿΦӾΧӿΨԀΪӿΫԁέԁήԁΰԂγԂδԄηԃιԅλԅξԆρԇτԇχԈϊԈώԉϐԊϔԋϗԊϛԌϝԌϡԌϤԌϧԍϪԍϭԎϯԍϲԎϵԎϷԍϹԎϺԎϽԎϾԎϿԎЀԎЁԎЂԎЃԎЃԎЄԎЅԎЅԎЅԎЅԎІԎЅԎІԎЅԎЅԎІԎЅԎЄԎЅԍЅԎЅԎЄԎЄԎЃԎЂԎЁԎϿԎϾԎϻԎϺԎϷԎϵԎϲԍϰԎϭԍϩԍϧԍϣԍϟԌϜԋϙԋϔԋϒԊώԉϊԉψԈυԇςԇπԆνԆλԅθԄηԄδԃβԃΰԂήԁάԀΪԀΧӿΦӿΤӾΡӼΠӽΝӻΛӺΘӺΗӸΓӷΒӷΏӵΌӴΊӳΈӲΆӰ΃Ӱ΂ӯ΀ӭ;ӭͽӬͼӫͺӫͺӪͺӫ͹ө͹Ӫ͹ӪͺӫͻӪͻӬ;Ӭ;ӭ΁Ӯ΂ӯ΅ӰΈӲΉӳ΍ӴΏӵΒӷΕӷΗӹΛӺΜӼΠӼΡӽΤӽΦӿΨӿΩԀΫԀάԁέԁήԁίԁίԂίԂΰԁίԂίԁίԂήԁίԂέԁέԁέԀΫԁάԀΪԁΪӿΩԀΩԀΩӿΨӿΧӿΧӿΨӿΧӿΧӿΧӿΧӿΨӿΨԀΩӿΪԀΫԀΫԁέԁέԁΰԁΰԂβԃγԃεԃηԄθԄκԅμԅνԆξԆπԆςԇσԇτԇυԈχԇχԈωԉωԈϊԈϊԉϋԉόԉόԉόԉύԉόԉύԉύԉώԉύԉύԊώԉύԉύԉώԊύԉώԉύԉύԉώԊύԉώԉύԉύԉώԊύԉύԉώԉύԊώԉύԉύԉώԉύԊώԉύԉύԉώԉύԊύԉύԉώԉόԉύԉόԉόԉόԉϋԉϊԉϊԈωԈψԈχԈφԈτԇτԈσԇςԆρԇπԆοԆοԆξԆξԆοԆξԆπԆρԇςԆτԈφԈϊԈόԉϏԉϓԋϖԊϚԌϝԋϡԍϣԌϥԍϧԌϧԍϨԍϦԍϥԍϢԌϝԌϘԋϒԊϊԈρԇιԄήԂΤӽΚӺΐӶΆӱͽӬʹӧͬӢͥӝ͠ә͙ӕ͕ӑ͑Ӎ͎Ӌ͋ӈ͉Ӈ͇ӄͅӄͅӂ̈́ӂ̈́Ӂ̓ӂ̈́Ӂ̈́ӂͅӃͅӃ͆Ӄ͇Ӆ͇Ӆ͉ӆ͉ӆ͊ӈ͊ӈ͌ӈ͌ӊ͍ӊ͍ӊ͎Ӌ͎Ӌ͏ӌ͏ӌ͐ӌ͏Ӎ͑Ӎ͐Ӎ͑ӎ͑Ӎ͑ӎ͒ӎ͒ӏ͒ӎ͓ӏ͒ӏ͓Ӑ͔ӏ͓Ӑ͔Ӑ͕ӑ͔Ӑ͕ӑ͖ӑ͕Ӓ͖Ӓ͗Ӓ͖Ӓ͗Ӓ͗ӓ͘ӓ͗ӓ͘ӓ͘Ӕ͙ӓ͘Ӕ͙Ӕ͙Ӕ͙Ӕ͙ӕ͙Ӕ͘ӓ͙Ӕ͘Ӕ͘ӓ͗Ӓ͖ӓ͗Ӓ͕ӑ͔Ӑ͔Ӑ͓ӏ͑ӎ͑Ӎ͎ӌ͍ӊ͌Ӊ͊Ӈ͇ӆ͇ӄ̈́ӂ̓Ӏ́ҿ̿Ҿ̾һ̻ҹ̹Ҷ̷Ҵ̵Ҳ̲ү"],["Konya","Antalya",26,[317443,355681],"̨Ґ̥Ҏ̥ҋ̣҈̡̟̝҆҃ѿ̛Ѽ̙ѷ̗Ѳ̕ѯ̒ѩ̐Ѥ̍ѝ̊ѕ̈э̅у̂ѝЯ˿Х˾М˼Д˽Ќ˼Ѕ˼Ͽ˼Ϲ˼ϵ˼ϱ˽ϯ˽ϭ˼ϭ˽Ϭ˽ϫ˽ϭ˼Ϭ˽ϭ˽ϭ˼Ϯ˽Ϯ˽ϰ˼ϰ˼ϲ˽ϳ˼ϵ˼϶˼Ϸ˼Ϲ˼ϻ˽ϼ˼Ͻ˼Ͼ˼Ͽ˼Ͽ˼Ͽ˼Ͼ˼Ͼ˼ϼ˼Ϻ˼Ϸ˼ϵ˼ϲ˽ϭ˽ϩ˾ϥ˽ϡ˿ϛ̀ϕ̀ϐ̂ϋ̂φ̄ρ̅μ̆ι̇ζ̇γ̉α̈ί̉ί̉ί̉ί̉α̇γ̇ε̆ι̅ν̄ρ̂χ́ύ̀ϔ˿Ϛ˽ϡ˾ϩ˼ϰ˼ϸ˼Ͼ˼І˽Ѝ˼Д˾Л˾Р˿Ч˿Ь́б̂ж̃л̃о̅у̅х̇щ̇ы̇э̉я̉ё̉ѓ̊ѓ̊ѕ̊ѕ̋і̋і̊і̋і̊і̋ѕ̊є̉ѓ̉ё̉ѐ̈ю̈э̆ъ̇щ̅ц̅ӯр̃н̃ќе́а̀Ь˾Ц˾Р˾К˼В˽Ћ˼Є˼Ϻ˼ϲ˽ϧ˿Ϟ̀ϓ̂ψ̄ξ̈β̋Ω̏Ξ̓Ζ̗΍̛΅̞Ϳ̢͸̦ʹ̧̨̫̫̭̭̭̫̪ͯͬͪͩͨͨͪͭͰ̤ʹ̢ͺ̝΁̙Έ̕Β̐Μ̋Ω̆η̃φ˿Ϙ˽ϫ˼Ͼ˽Г˿Ч̃м̈ю̏Ѣ̖Ѳ̟ҁ̦Ҏ̯қ̷ҥ̿ҭͅҵ͌Ҽ͑Ӏ͗Ӆ͚Ӊ͟ӌ͢ӎͤӐͧӒͨӓͩӔͪӔͪӕͪӔͩӔͩӓͧӓͦӒͥӐͤӐ͡ӎ͠Ӎ͞Ӌ͝ӊ͚Ӊ͙Ӈ͘ӆ͖Ӆ͕ӄ͔Ӄ͔ӂ͒ӂ͓ӂ͒Ӂ͒ӂ͓Ӂ͓Ӄ͔Ӄ͕ӄ͗Ӆ͘ӆ͚Ӊ͜ӊ͟ӌ͢ӎͦӑͨӔͬӕͰәʹӛͷӝͼӠͿӢ΄Ӥ·Ӧ΋өΏӪΓӬΖӭΚӯΛӰΟӱΠӱΡӳ΢ӲΣӳ΢ӲΡӲΟӲΞӰΜӰΙӯΖӭΒӬΎөΉӨ΅ӥ΁ӣͼӠͷӝͳӚͯӘͪӕͧӒͣӏ͡Ӎ͞ӌ͛Ӊ͚ӈ͙Ӈ͘Ӈ͘ӆ͗ӆ͙Ӈ͙Ӈ͛Ӊ͜ӊ͞Ӌ͠Ӎ͢ӏͤӐͦӑͨӓͩӔͫӕͫӕͬӕͫӖͫӕͪӔͧӓͥӐ͢ӏ͞Ӌ͙Ӈ͔Ӄ͎Ҿ͉Ҹ͂Ҳ̼Ҫ̶Ҥ̯Ҝ̫ғ̥Ҍ̠̜҅Ѿ̙ѷ̖Ѱ̓Ѭ̑ѧ̐ѣ̎Ѡ̎ѝ̍ѝ̌ћ̍ћ̌ќ̎ѝ̎Ѡ̏Ѣ̑Ѧ̓Ѫ̔ѯ̘Ѵ̚ѹ̝Ҁ̢̥҆ҍ̪Ҕ̰қ̶Ҥ̻Ҫ̓Ҳ͊ҹ͐Ӂ͘ӆ͟ӌͦӑͫӕͰә͵ӛ͸ӞͺӟͽӠͽӡͽӡͼӠ͹ӞͷӝͲӚͭӖͩӓ͢ӏ͜ӊ͗Ӆ͑Ӂ͋һ͇Ҷ́ұ̾Ҭ̺ҩ̶Ҥ̳Ҡ̱ҝ̯қ̮ҙ̮ҙ̭Ҙ̮ҙ̯қ̱Ҟ̴ҡ̷Ҥ̻Ҫ̿үͅҴ͊ҹ͐Ӏ͘ӆ͟ӍͧӒͰӘ͹Ӟ΂ӤΊӨΓӬΜӯΣӳΫӶβӸιӺπӼυӽϊӿϐӿϔԀϘԁϜԂϠԂϣԂϥԃϩԃϪԃϭԃϮԄϰԃϲԄϳԃϴԄ϶ԄϷԄϸԄϹԄϺԃϻԄϼԄϽԄϿԄϿԄЀԄЂԄЃԄЄԄІԄІԄЉԄЉԄЊԄЋԃЋԄЋԄЋԄЊԄЊԃЇԄІԄЃԄЀԄϻԄϵԄϭԃϣԃϘԀϊӿκӺΧӴΕӭ΂ӣͯӘ͟ӌ͒Ӂ͆Ҷ̾ҭ̷ҥ̴Ң̳ҟ̲ҟ̵Ң̸ҧ̿ҭ͆Ҷ͏ҿ͛ӉͨӓͷӜ·ӦΖӮΨӴθӺψӾϗԁϤԂϰԄϼԃЄԄЍԄДԃКԃПԂФԂЧԁЫԀЬԀЯԀбԀбӿгӿгӿгӿдӾеӿдӿеӾжӿеӾзӾзӾиӾйӾкӽмӽнӽпӼсӼуӻхӻцӺшӺъӺъӹьӸьӹыӹьӹъӹщӹчӺфӻсӼнӽйӾгӿЭԀЧԁПԂЙԃАԃЈԄЁԄϺԄϳԃϭԄϨԃϣԂϡԂϠԂϠԂϢԂϤԃϨԃϮԃϳԄϻԄЂԄЊԄБԃЗԃНԂСԂХԂЦԁЧԁФԁРԂЛԃЕԃЋԄЂԄϸԄϭԃϢԂϗԁόӿσӽλӺγӹέӶΨӴΣӳΡӲΞӱΝӱΜӰΛӯΛӰΚӯΚӯΙӯΙӮΘӯΗӭΕӮΕӬΒӬΐӫΎө΋Ө·ӧ΄ӥ΁ӢͼӠ͹ӞʹӜͱәͭӖͩӔͧӑͣӐ͠Ӎ͟ӌ͝Ӌ͜Ӊ͛ӊ͜Ӊ͛ӊ͝ӊ͟ӌ͢ӎͥӑͨӓͮӗͳӚ͸ӞͿӢ΄ӤΉӨΎөΑӬΕӭΙӮΚӯΝӱΞӰΞӱΞӱΝӱΝӰΜӰΛӰΜӯΚӰΘӮΕӭΒӫΌөΈӧ΂ӣͽӡͶӜͯӘͩӔͣӎ͛ӊ͔Ӄ͍Ҽ͆Ҷ̀Ұ̻Ҩ̴Ң̰Ҝ̫ҕ̧Ґ̤҉̟̝҄Ѿ̚ѹ̗Ѵ̕ѯ̓ѫ̑ѧ̐ѣ̏ѡ̎ў̌ѝ̍ћ̌њ̌њ̌ћ̍ћ̎ў̎Ѡ̐ѣ̑ѧ̓ѫ̖ѱ̘Ѷ̜Ѽ̟҂̢҈̦Ҏ̪Ҕ̭Ҙ̰Ҝ̳ҟ̵Ң̶Ҥ̷ҥ̷ҥ̶Ҥ̴Ң̲Ҟ̯Қ̪Ҕ̥ҍ̛̠҄ѻ̕ѯ̐Ѥ̌ј̇ы̃н́б˾Х˾Й˼Џ˼І˼Ͻ˼϶˽ϰ˽ϫ˽ϧ˾ϣ˽Ϣ˾Ϡ˾ϟ˿Ϟ˾ϟ˾ϟ˾Ϡ˾Ϣ˽Ϣ˾ϣ˽ϥ˾Ϧ˽ϧ˽Ϩ˽ϩ˽Ϫ˽Ϫ˽Ϫ˽Ϫ˽Ϫ˽Ϫ˽ϩ˽Ϩ˽ϧ˽Ϧ˾Ϥ˽ϣ˾ϡ˾Ϡ˾Ϟ˿Ϝ˿ϛ˿Ϙ˿Ϙ˿ϖ̀ϔ̀ϔ̀ϒ̀ϒ̀ϑ́ϐ̀ϐ́Ϗ̀Ϗ́Ϗ́ώ́Ϗ́ύ̀ώ́ύ̂ύ́ύ́ό́ύ́ό̂ΰϋ̂ΰϊ̂ϊ̂ΐω̂ψ̃ω̂ψ̂χ̂ψ̂ψ̂ψ̂ω̂ω̂ώϋ̂ΰΰύ́ώ́Ϗ̀ϐ̀ϑ̀ϓ̀ϔ̀ϕ˿ϖ˿ϙ˿ϙ˿Ϝ˾ϝ˾ϟ˾ϡ˽Ϥ˾ϥ˽ϩ˽ϫ˼Ϯ˽ϲ˼϶˼Ϻ˼Ͽ˼Є˼Љ˽Џ˽Ж˽М˾Ф̀Ъ́в̂к̅с̆щ̉ё̋ј̎џ̑Ѧ̔Ѭ̖ѳ̙ѷ̜Ѽ̝Ҁ̡̠̣҃҆҈̣Ҋ̤Ҋ̤ҋ̤Ҋ̢҈̢̟̝҆҄ѿ̛ѹ̗Ѵ̓Ѭ̐Ѥ̍ћ̉ђ̆ш̄о́д̀Ы˾С˽И˼А˼Ј˼Ё˽Ϻ˼ϵ˼ϯ˽ϫ˽ϧ˾Ϣ˾Ϟ˿Ϛ̀ϔ̀ϐ̂ϊ̃τ̅ξ̆θ̈α̋Ϊ̍Σ̑Λ̓Γ̗΍̛΅̢͹"],["İstanbul","Tekirdağ",16,[39818,15718],"͵юʹюͳэͳыͳыͱшͰчͰфͮсͬпͬлͩзͩгͦЭͥШͤС͢К͡Б͠Љ͠Ͼ͡ϵ͡ϩͤϠͦϔͩϋͭςͰθͶα͹Ω;Σ΃ΜΆΘ΋ΔΎΏΒΌΔΊΗ·ΙΆΛ΄Ν΂Ν΂Ο΁Ο΀Π΁Π΀Ο΁Ο΁Ν΁Ν΃Λ΄Κ΅Η·ΖΈΓ΋ΑΌΏΏΌΒΊΔΈΗ΅Ι΃Μ΁ΟͿ΢ͼΤͻΨ͹ΪͷέͶί͵βͳδͱηͱιͯμͯξͭπͬςͬτͪχͪωͩϊͩύͧϐͧϑͦϔͦϖͥϙͤϛͤϞͣϠͣϣ͢ϥ͢Ϩ͡ϫ͡ϭ͡ϯ͡ϲ͠ϴ͡Ϸ͠Ϲ͠ϻ͠Ͻ͠Ѐ͠Ё͠Ђ͠Ѕ͠Ѕ͠І͠Ї͡І͠Ї͠Ї͠І͠Ѕ͠Ѓ͠Ђ͠Ͽ͠Ͻ͠Ϻ͠϶͡ϲ͡ϭ͢ϨͣϢͤϜͥϗͨϐͩϊͬτͮξͱθʹγͷέ͹ΪͽΥͿΡ΁Ξ΄ΛΆΙΈΖΉΕΊΔ΋ΓΌΒ΍ΑΌΑ΍Α΍Α΍ΑΌΒ΋ΒΊΔΉΕΈΖΆΘ΅Κ΃Μ΂ΟͿΠ;ΣͼΥͻΨ͹ΪͷέͶί͵βͳδͲζͱιͰκͯμͮξͮοͭπͭπͭρͭςͬςͭσͬςͬσͬσͭςͬσͬςͬσͭςͬσͬσͬςͬτͬσͬυͫυͪχͪψͪϊͩόͨύͧϐͧϒͦϕͥϗͥϙͤϝͣϞͣϢͣϤ͢ϧ͡Ϫ͢Ϭ͡Ϯ͠ϰ͡ϳ͠ϴ͡϶͠Ϸ͠Ϲ͠Ϻ͠ϻ͠ϼ͠ϼ͠Ͼ͠Ͽ͠Ͽ͠Ѐ͠Ѐ͠Ђ͠Ё͠Ѓ͠Ѓ͡Є͠Ѕ͠Ѕ͠Ї͠Ї͠Ј͠Њ͡Њ͠Ћ͡Ќ͠Ѝ͡Џ͡Џ͠А͡Б͡Г͢Г͡Д͡Е͢Ж͡Ж͢Ж͡З͢З͢Ж͡Ж͢Ж͡Е͡Е͢Д͡В͡В͡Б͠А͡Џ͡Ў͠Ѝ͡Ќ͠Њ͠Њ͡Љ͠Ї͠Ї͠І͠Ѕ͠Є͠Ѓ͠Ё͠Ѐ͠Ͻ͠ϼ͠Ϲ͡϶͠ϳ͡Ϯ͢ϫ͢ϥͣϠͥϙͦϔͩόͫφͮξͲη͵ΰͺΩ;Σ΂ΝΆΙΊΔ΍ΐΒΌΔΊΖΈΙΆΛ΄Μ΃Ν΂Ν΂Ν΂Ξ΂Μ΃Μ΃Κ΅ΙΆΗ·ΕΉΓ΋ΐ΍Ύΐ΋ΓΉΖΆΘ΃Μ΁Ο;ΣͻΦͺΪͷέʹαͳεͱθͰμͭξͭσͫυͪωͩόͧώͧϑͧϔͥϗͥϙͤϜͤϞͣϠͣϣ͢ϥ͢ϧ͡ϩ͢Ϭ͡ϭ͡ϱ͠ϲ͡ϴ͠Ϸ͠Ϻ͠ϼ͠Ͼ͠Ђ͠Є͠Ї͡Ћ͠Ў͡Б͢Ж͢Й͢НͤТͥЦͦЫͧбͩжͬлͮтͱчʹю͸єͼњ΀ѡ΅ѦΊѬΏѲΕѶΙѻΟѿΣ҂Ψ҅Ϋ҈ίҊαҋγҍεҍζҎεҍεҍδҍαҋήҊά҈Χ҅΢ҁΞѾΘѺΓѵ΍ѰΉѪ΃ѥͿўͻљͷѓʹюͲшͯфͭпͫлͪиͩдͧбͧЮͦЬͦЩͥШͤФͤУͣРͣН͢Л͢Й͡Е͡В͡Ў͠Ћ͠Ї͠Ђ͡Ͽ͠Ϲ͠ϵ͡ϱ͡ϫ͢ϧͣϢͤϞͤϚͦϖͦϒͨϐͨύͩόͩϊͪωͪωͪωͩϊͩϋͩόͧϏͧϒͦϖͤϛͣϠ͢ϧ͢Ϭ͠ϳ͠Ϻ͠Ё͠І͡Ћ͡А͡Г͡Ж͢И͢К͢Й͢Й͢И͡Ж͢Г͠Б͡Ѝ͠Њ͠Ї͡Ѓ͠Ѐ͠Ͻ͠Ϲ͠Ϸ͠ϴ͡ϱ͡Ϯ͡ϭ͢Ϫ͡ϩ͢Ϩ͢Ϧͣϥ͢Ϥͣϣͣϣ͢ϢͣϡͣϢͣϡͣϡͣϡͣϠͤϡͣϠͣϡͣϠͣϠͣϠͤϠͣϠͣϠͣϠͤϟͣϟͤϟͣϟͤϞͣϟͤϝͤϞͤϝͣϝͤϝͤϜͤϜͥϝͤϛͤϜͤϜͤϜͤϝͤϜͤϝͤϞͣϞͤϟͣϠͣϡͣϢ͢Ϥͣϥ͡ϧ͢ϩ͢ϫ͡ϭ͡ϯ͠ϱ͡ϳ͠϶͠Ϸ͡Ϻ͠ϼ͠Ͽ͠Ѐ͠Ђ͠Є͠І͠Ї͠Љ͠Њ͡Ћ͠Ќ͡Ќ͠Ў͡Ў͡Ў͠Ў͡Џ͡Џ͠Ў͡Џ͡Ў͠Ў͡Ў͠Ў͡Ѝ͡Ѝ͠Ѝ͡Ѝ͠Ѝ͡Ѝ͠Ѝ͡Ѝ͠Ў͡Ў͡Џ͠А͡Б͡В͡Г͢Д͡Ж͢И͢Й͢МͣОͣПͤТͤХͥЦͥЩͦЫͧЮͧЯͨбͨдͩеͪзͪиͫкͫлͬмͬнͭоͬоͭпͭпͭрͮрͭрͭрͮрͭрͭрͮрͭрͭрͮрͭрͭрͮрͭрͮрͮсͭсͮсͮтͮтͯтͮуͯуͯфͰфͯхͰхͰцͱчͰчͱшͲщͲъͲъͳьʹьʹю͵я͵ѐͶё͸ѓ͸є͸іͺїͼњͼњͽѝͿў΀Ѡ΁Ѣ΃Ѥ΅ѥΆѨ·ѩΊѬ΋ѭ΍ѯΏѱΐѳΓѵΕѶΖѹΙѺΛѼΜѽΟѿΡҁ΢҂Υ҃Φ҄Χ҆Ω҆Ϋ҇Ϋ҈ά҈έ҉έ҈έ҉ά҈Ϋ҈Ϋ҇Ω҇Χ҅Υ҃΢҂ΠҀΝѾΚѻΖѸΓѵΏѲΌѭΈѪ΅Ѧ΁Ѣ;ѝͺј͸є͵ѐͳыͱцͮуͭоͫкͩжͨгͧЯͦЫͥШͤФͤТͣО͢Л͢И͡Е͡Б͡Џ͠Ќ͡Ј͠Ѕ͠Ђ͠Ͼ͠Ϻ͠Ϸ͡ϲ͡Ϯ͡Ϫ͢ϦͣϡͤϝͥϙͦϔͨϐͨόͫψͫτͭρͯνͰλͱηͲζʹγ͵α͵ΰͷήͷήͷά͸έ͸Ϋ͸άͷά͸έͷέͷήͶήͶΰ͵αʹβʹγͳεͲζͱηͱιͰλͯμͮνͮοͮοͭςͬςͬσͫυͬυͪφͫχͪχͪψͪωͪωͪϊͩϊͩϊͩϋͩόͨόͩύͨώͨώͨϏͧϑͧϑͦϓͧϓͥϖͦϗͤϙͥϛͣϞͤϠͣϢ͢ϥ͢Ϩ͡ϫ͡ϭ͡ϱ͠ϴ͡Ϸ͠Ϻ͠Ͼ͠Ѐ͠Є͠Ї͠Љ͡Ѝ͠Џ͡В͢Д͡З͢И͢ЛͣМͣНͣПͣРͣТͤТͤТͤУͤФͤУͤФͤУͤФͤУͣТͤУͤСͣТͤСͣРͣРͣРͣПͣПͣПͣОͣПͣОͣПͣПͣПͣРͤРͣРͣСͤТͤСͣУͤУͤУͤФͤХͥХͤХͥХͤЦͥЧͤЦͥЧͥЦͥЧͤЦͥЧͥЦͤЦͥХͤХͤФͤУͤТͣСͣРͣПͣН͢Л͢Й͢З͡Е͡В͡Џ͠Ќ͡Љ͠Ѕ͠Ђ͠Ͼ͠ϻ͠϶͡ϲ͡Ϯ͡Ϫ͢ϦͣϢͤϞͥϚͥϗͦϓͧϑͨώͩόͩϊͪωͪψͫψͪχͪψͪωͩϋͨύͨϏͦϓͦϘͤϜͣϡ͢ϧ͡Ϯ͠ϵ͠ϻ͠Є͡Њ͡Г͢ЛͤСͥШͧЯͩжͬн"],["Tekirdağ","Çanakkale",16,[-100790,12530],"ΞѾΡҁΤ҃Χ҄Ω҇Ϋ҇ήҊΰҊβҌδҍεҍζҎηҎηҎζҏζҍεҎγҌΰҊέ҉Ω҆Τ҄ΟѿΚѻΓѶΎѯΈѪ΂Ѣͼќ͸єʹэͰцͭпͫйͨвͦЬͥЦͣР͢Л͡Д͡Џ͠Љ͠Ѓ͡ϼ͠϶͡ϰ͡ϩͣϢͥϛͥϕͨϏͪωͫυͮπͮμͱκͱηͲζͳεͳεͳδͲζͲηͰκͯμͮξͭσͪφͩϋͨϏͦϕͥϚͣϠ͢ϥ͡Ϭ͡ϱ͠ϸ͠Ͻ͠Ѓ͡Љ͠Ў͡Д͢ИͣНͣСͥХͥШͦЬͧЯͨвͩдͪзͪйͫкͬмͬоͭпͮсͮтͯуͯфͰхͰцͰчͱчͱчͱшͱшͱшͱшͱчͰчͱчͰхͯфͯуͭтͮпͬнͫлͪиͩеͨгͧЯͧЬͥЩͤЦͤУͤР͢ОͣЛ͢К͢З͡З͢Д͡Д͡Г͡Г͡В͡Г͡В͡В͡Г͡В͡Г͢Г͡В͡Г͡В͡В͡Б͡Б͠Б͡Џ͡Џ͡Џ͠Ў͡Ѝ͠Ѝ͡Ѝ͠Ќ͡Ѝ͠Ќ͡Ѝ͠Ў͡Ў͡А͡Б͡Г͡Е͢И͢КͣНͣРͤУͤЦͦЩͦЬͧаͩвͩжͪзͫлͬмͬпͮрͮтͮтͯуͯфͯфͰфͯфͯфͮуͯтͮтͮтͮсͭрͮрͭпͭрͭпͭпͭрͮсͮсͮуͯуͰхͱчͱщͲъʹьʹю͵ѐͷђͷє͹ѕͺїͺјͼњͼћͽћͽќ;ѝͽѝ;ѝ;ќͽѝͽќͼњͼњͻљͺј͹і͸єͷѓͶѐ͵яʹюͲыͲщͱшͱчͯхͯфͯуͯтͮтͮтͯуͯуͯхͱчͲы͵юͷђͺљ΀Ѡ·ѨΎѰΘѺΤ҃ΰҊμґχҕϑҙϙқϟҝϤҞϨҞϪҞϫҟϬҞϫҟϬҟϪҞϪҟϨҞϨҞϦҞϥҞϤҝϣҞϢҝϡҝϠҝϟҜϞҝϞҜϜҜϛқϛҜϙқϘқϖқϕҚϓҙϒҙϏҙύҗϊҗωҖφҕτҕρғοҒνґλґιҏθҏζҎεҍδҍγҌγҌγҍγҌγҌεҍεҎζҎθҎθҐλҐμґνґοҒρғςҔσҔυҔυҕχҖχҕψҖωҖψҖωҖωҗωҖωҖψҖωҖψҖψҖψҖψҖψҖψҖωҖωҖωҖϊҗϋҗόҗύҘύҘϏҘϐҘϑҙϒҚϔҙϔҚϕҚϖқϖҚϗқϘқϘқϘқϘҚϘқϘқϘқϘқϗқϖҚϖқϕҚϕҚϓҙϓҚϓҙϑҙϑҙϐҙϐҙϏҘϏҘώҘώҘύҘύҘύҗόҘόҗόҗόҘόҗόҗϋҗϋҗόҗϋҗϋҗϊҗϋҗϊҖωҗωҖωҖχҖχҕφҕυҕτҔσҔςҔρғπғοґνҒμґκҐιҏηҏζҎεҍγҌβҌαҋίҊή҉έ҉ά҈Ϊ҇Ω҆Ψ҆Χ҅Φ҄Τ҃Σ҂΢ҁΠҁΟѿΞѿΝѽΛѼΚѼΙѹΖѹΖѷΓѶΒѴΑѳΎѱ΍ѯΌѮΊѬΉѪ·ѩΆѨ΅Ѧ΄ѥ΃Ѥ΂ѣ΁Ѣ΁ѡ΁ѡ΀Ѡ΀Ѡ΀Ѡ΀Ѡ΀Ѡ΀Ѡ΁ѡ΁ѡ΁Ѣ΂Ѣ΁Ѣ΃ѣ΂Ѥ΃Ѥ΃Ѥ΄Ѥ΃Ѥ΄ѥ΃Ѥ΃ѥ΄Ѥ΃Ѥ΃ѣ΂ѣ΂ѣ΂Ѣ΁Ѣ΁ѡ΀Ѡ΀ѠͿџͿџͿўͿў;ў;ў;ѝͿў;ѝ;ўͿџͿўͿџ΀Ѡ΀Ѡ΁ѡ΁ѡ΁Ѣ΂ѣ΃ѣ΃Ѥ΃Ѥ΄ѥ΄Ѧ΅ѥ΄Ѧ΅Ѧ΅ѧ΅Ѧ΅Ѧ΄Ѧ΅ѥ΄ѥ΃ѥ΃Ѥ΃ѣ΁Ѣ΁ѡ΁ѡͿџͿџ;ѝͽћͼћͻљͺї͹ї͸є͸єͶёͶѐʹяʹэͳьͳъͱщͱшͱчͰхͯхͯфͯуͯуͮтͮуͯтͮтͯуͯуͯфͯхͰхͱчͱщͲщͳыͳэ͵яͶѐͶђ͸є͹їͻјͼњͽќͿў΀Ѡ΁ѣ΄Ѥ΅ѦΆѨΉѫΊѬ΋ѮΎѰΐѱΑѴΓѵΕѷΗѹΙѺΚѻΜѽΞѿΟѿΠҀΡҁΣ҂Σ҂Τ҃Υ҃Τ҄Υ҃Τ҃Τ҃Σ҂΢҂ΡҁΠѿΞѿΝѾΛѼΚѻΘѺΗѸΕѷΔѶΒѴΑѳΐѳΏѱΎѰ΍Ѱ΍ѯ΍Ѱ΍Ѯ΍Ѱ΍ѯ΍ѰΏѰΏѱΏѲΑѳΒѵΓѵΕѷΖѸΘѹΚѻΜѽΞѾΟҀ΢҂Υ҃Χ҅Ϊ҇ά҈ΰҋβҌζҍιҐνґπҒσҔχҖϊҗώҗϑҙϔҚϗқϚқϜҜϟҝϡҝϣҝϤҞϥҝϦҞϧҞϧҞϨҞϧҟϨҞϧҞϦҞϧҞϦҝϥҞϦҞϦҞϦҞϦҞϧҞϩҞϪҟϬҞϰҟϲҠϷҠϼҠЂҠЈҟЏҠИҞРҝШҚвҘлҕуґьҍѓ҉њ҄ѠҀѦѻѫѷѯѳѲѰѶѭѸѪѺѨѻѥѽѤѾѣѾѢѿѢѿѡѿѡѿѢѽѣѽѤѼѦѺѨѷѪѵѭѲѰѮѴѪѹѣѽѝ҂ѕ҈ьҌтҒеҗШқКҞЌҟϾҠϰҟϣҞϙқϏҘφҕοғκҏδҍΰҋέ҈Ϊ҇Ψ҆Φ҅Φ҃Τ҃Σ҃Τ҂Σ҃Σ҂Τ҃Σ҂Τ҃Υ҃Τ҄Υ҃Τ҃Υ҃Τ҃Σ҃΢ҁΠҀΟѿΛѽΘѹΔѶΐѲΉѬ΄ѥ;ѝ͸єͳьͯуͬмͩжͨгͨаͨбͨвͩеͪйͭоͯфͱшʹю͸ѓͺјͽќͿџ΃ѣ΄Ѧ·ѩΉѫ΋ѭ΍ѯΏѱΐѲΑѴΒѴΔѶΕѷΕѷΗѸΗѹΘѺΙѺΙѻΚѻΚѻΛѼΛѽΜѼΜѾΝѽΝѾΝѾΞѾΞѾΞѿΞѿΟѾΞѿΟѿΟѿΞѿΟѿΞѿΞѾΞѿΞѾΞѾΝѾΝѾΜѽΜѽΛѼΛѼΚѻΙѻΙѺΗѹΘѹΖѸΕѷΕѷΔѶΓѵΒѴΑѴΑѳΏѲΏѱΏѱ΍Ѱ΍ѯ΍ѯΌѮ΋ѭΌѮΊѭ΋ѬΊѭ΋ѬΊѭΊѬΊѬ΋ѭΊѬΊѬ΋ѭΊѬ΋ѭΊѬΊѭΊѬΊѫΉѫΈѫΈѪ·ѨΆѧ΄Ѧ΂Ѣ΀ѡ;ќͻљ͸ѕͶѐͲыͰфͭпͪйͨвͦЫͤХͣО͢З͡В͠Ћ͠І͠Ђ͠Ͼ͡Ϲ͠ϵ"],["Çanakkale","İzmir",30,[-190502,105667],"ЙԫАԬϿԬϨԫϏԨηԢΟԝ΍ԕ;Ԏͱԇͨԃ͡Ӿ͛ӻ͘ӹ͕Ӷ͒ӵ͒Ӵ͐ӳ͐ӳ͐Ӳ͏ӳ͐ӳ͐ӳ͐ӳ͑ӳ͑Ӵ͒ӵ͓ӵ͕Ӷ͕ӷ͖ӷ͘ӹ͙ӹ͛Ӻ͜Ӽ͞Ӽ͟ӽ͡Ӿ͢ӿͤԀͥԁͦԂͧԂͩԃͩԃͪԄͫԄͫԅͫԅͬԄͬԅͬԅͫԅͭԅͬԅͬԅͭԆͭԅͮԆͯԇͱԈͲԈ͵ԉͷԋ͹ԍ;Ԏ΁Ԑ΅ԑ΋ԔΏԖΕԙΛԚ΢ԝΩԟΰԡηԣπԥψԧϐԨϙԪϡԪϪԫϳԬϺԬЃԬЋԬВԫКԫСԪЧԪЭԨгԨзԧлԦпԥтԥфԤцԤчԣшԣшԤчԣцԤфԤуԥрԥоԥлԦйԧжԧгԨаԨЯԨЬԩЪԩЩԩШԩЧԪШԩШԩШԪЪԩЫԩЮԨЯԨвԨеԧиԧмԦоԦтԤцԤшԣьԢяԢѓԠѕԠїԟћԞќԝџԝѡԜѢԛѤԛѤԛѦԚѧԚѧԚѨԙѧԚѧԚѧԚѥԚѥԚѤԛѣԜѡԛџԝўԝѝԝћԞњԞјԟїԟіԟѕԠєԠєԠѓԠѓԡђԠѓԡђԠѓԠѓԡѓԠѓԠѓԡѓԠѓԠѓԠѓԡѓԠѓԠђԡђԡёԠёԡѐԡёԡяԡѐԢѐԡѐԡёԡђԠєԠіԠљԞќԞѠԜѤԛѪԙѰԖѶԔѾԐ҅ԍҏԈҗԃҡӽҫӶҵӰҿӧӈӟӒӗӛӍӣӄӫһӱұӹҨӾҟԄҗԈҎԌ҇ԏҀԓѸԕѲԘѭԚѧԛѣԝўԞњԟїԠєԡёԡѐԢэԢэԢьԣыԢьԢьԢюԡяԡђԠєԟїԞќԜџԛѥԘѩԗѰԔѴԓѺԏѿԎ҄ԋ҈ԊҊԊҌԉҌԊҊԌ҈ԏ҂ԑѻԕѲԚѨԝѝԡѐԤуԨжԩЩԪМԬБԬІԬϽԬϵԫϮԫϧԫϢԪϞԩϚԩϗԩϕԩϒԨϑԨϏԨϏԨύԧύԨόԧόԧόԨϋԧόԨόԧόԨόԧύԨώԨϏԨϐԨϐԩϓԩϓԨϕԪϗԩϘԪϚԩϜԪϞԫϠԪϡԫϣԪϤԫϥԫϦԫϧԫϧԫϧԫϦԫϦԫϦԪϣԫϣԪϠԪϞԪϜԩϚԪϖԨϔԩϑԧϏԨϋԧωԦφԦτԥρԥπԥξԥνԤμԤλԤλԣκԤκԤκԣκԤκԤμԤλԥνԤνԥξԥπԥρԦςԦτԦυԧψԧϊԧόԨϏԩϒԨϕԪϙԪϝԪϢԫϨԬϭԬϴԬϼԫЄԬЍԫЗԪСԩЮԦкԣщԟїԙѩԒѺԈҍӽҢӭҸӛӍӄӢҫӶҎԈѮԗюԡЭԩЎԫϰԫϗԩοԥΪԟΚԚΊԔ;ԏʹԉͪԄͣӿ͝Ӽ͖ӷ͒ӵ͎ӱ͉Ӯ͆ӫ̓ө̀Ӧ̼Ӥ̻Ӣ̷ӟ̵Ӝ̲ӛ̰Ә̮Ӗ̫ӓ̩ӑ̦ӏ̤ӌ̣ӊ̠ӈ̞Ӆ̜Ӄ̛ӂ̙ҿ̗Ҿ̗Ҽ̕һ̕Һ̔ҹ̓ҹ̔Ҹ̓ҹ̔Ҹ̔Һ̕Һ̖Ҽ̗ҽ̙Ӏ̛ӂ̞Ӆ̠Ӈ̣Ӌ̥ӎ̪ӑ̭ӕ̰ә̵ӝ̹Ӡ̾ӥ͂Ө͆Ӭ͋ӯ͏Ӳ͔Ӷ͘Ӹ͜ӻ͟ӾͣӿͦԂͨԂͪԄͬԅͭԆͮԆͮԆͮԆͭԅͫԅͫԄͨԃͦԁͣԀ͠Ӿ͜ӻ͙ӹ͔Ӷ͐ӳ͌Ӱ͇Ӭ͂Ө̽Ӥ̸Ӡ̳ӛ̮Ӗ̪Ӓ̥Ӎ̡ӈ̜ӄ̙ҿ̕һ̒Ҷ̏ҳ̍Ұ̋ҭ̊ҫ̈Ҫ̈Ҩ̈ҩ̈ҩ̉Ҫ̋ҭ̌ү̏ҳ̒Ҷ̖Ҽ̛Ӂ̟Ӈ̥Ӎ̫ӓ̳ӛ̺ӡ͂Ө͋Ӱ͕Ӷ͟ӽͫԄ͵Ԋ΂ԐΏԖΜԛΪԟιԤωԧϙԩϪԫϼԬЍԫРԫвԧхԤіԟѨԚѸԒ҈ԌҗԃҤӻҰӳһӫӄӢӍӛӔӔӛӍӠӈӤӃӨҾӫһӭҸӮҶӰҴӰҴӰҴӰҵӮҶӭҸӫҺӨҾӥӂӢӆӝӊӚӏӔӓӐәӊӝӆӢӀӦҼӪҷӮҳӱҮӴҫӶҨӹҦӺҤӻҢӼҢӽҡӽҡӽҢӼңӼҤӼҦӺҧӹҨӸҪӷҬӶҭӵүӴҰӳҲӲҲӱҳӱҵӰҴӯҶӯҶӮҶӯҶӮҷӮҷӮҷӭҷӮҸӭҷӭҹӭҹӬҺӬҺӪҽӪҾӨҿӧӃӤӅӣӈӟӌӜӏәӔӔӘӐӝӌӡӅӧӀӬҺӰҳӶҬӻҥӿҝԄҕԉҎԌ҆ԑѽԔѶԖѯԗѮԖѱԒѻԑѼԑѽԍ҃Ԏ҅ԍ҄ԍ҄ԍ҅ԋ҉ԊҊԋҋԊҊԊҊԊҊԇґԆҒԆҒԆҒԇґӽҡӽҢӼҡӧӁӚӍӈӟӂӥӀӦҽөҷӮҮӴңӼҒԆѽԑѩԘљԟюԡфԥйԦЪԩЗԫЂԬϭԫϜԪϑԨϏԨϓԨϙԪϣԫϮԫϸԬЂԬЍԫЗԫСԫЩԩвԨйԦрԥцԤыԢяԢѓԠіԟјԟљԟљԞљԟјԞіԠѓԠяԢъԢхԤоԦзԧЮԨХԪЛԪБԬЅԬϹԬϬԫϠԪϓԩχԦκԤίԡΣԝΙԙΏԖΆԒ;ԏͷԋͱԇͬԅͦԂͣӿ͠Ӿ͝Ӽ͛Ӻ͚Ӻ͘ӹ͘Ӹ͘ӹ͘Ӹ͘ӹ͘ӹ͚ӹ͚Ӻ͜ӻ͜Ӽ͝Ӽ͞Ӽ͠Ӿ͠Ӿ͢ӿͣӿͤԀͥԁͧԂͨԃͪԄͭԅͯԇͲԈ͵ԊͺԌ;ԏ΄ԑ΋ԔΒԗΚԚΤԞίԡμԤψԧϗԩϧԪϷԬЇԬЙԫЩԩкԦъԣљԞѧԚѴԕѿԏ҉ԋғԆқԁҡӼҨӹҭӵұӲҵӯҹӭһӫҽөҿӧӀӦӂӥӂӥӃӣӄӤӄӣӅӢӄӣӄӣӄӣӄӤӂӤӂӥӁӦҿӨҽөһӪҸӭҵӯұӳҬӵҨӹҡӼҜԁғԅҌԊ҂ԎѹԓѭԗѣԛіԟъԣмԦЮԨРԫГԫЄԬ϶ԬϨԫϚԩύԨρԥγԢΧԞΜԛΐԖ΅ԒͻԍͱԈͩԂ͡ӿ͙ӹ͓ӵ͍ӱ͉Ӯ͆ӫ̓ө́ӧ́Ө͂Ӫ́ө͆Ӭ͋ӯ͏Ӳ͖Ӹ͞ӼͥԁͰԇͺԌ΄ԒΑԖΝԛΪԟηԣυԦϒԩϡԪϰԬϾԬЏԫПԪбԨфԤїԟѭԘ҂ԎҘԂүӳӅӣәӎӫҺӼңԈҍԓѷԜѣԠѐԥсԨгԩЧԫОԫЗԫВԬЍԬЋԬЊԫЊԬЊԬЌԬЏԫБԫЖԫЙԫОԪУԩЩԨЯԧеԦмԥуԢыԡѓԞњԛѣԘѬԔѵԐѾԌ҇ԇґԁҚӼңӵҭӯҵөҾӡӆӚӎӒӖӋӝӃӣҼӫҳӰҫӶңӼҚԂҒԆ҉ԋҀԏѶԔѭԗѣԛјԟэԢтԥзԧЫԩОԪБԫЄԬϷԬϨԫϘԩϊԧιԤΨԟΗԘΆԓͶԊͪԄ͢ӿ"],["Konya","Adana",30,[319039,355712],"ӓӕӗӒӚӎӞӊӡӇӥӁӫһӯҵӴҮӹҨӽҢԁҚԅҔԉҌԍ҆ԐѾԓѶԗѰԙѩԛѢԞќԟїԡђԡюԣъԣчԥхԤсԦпԥнԦмԧйԦиԧзԧжԨжԧдԨдԧдԨгԧгԨвԨгԨвԧвԨбԨвԨбԨаԨбԨаԩаԨЯԨаԨаԨЯԨаԩаԨаԨаԨбԨбԨбԧгԨгԨдԧеԧжԧиԦиԧлԥмԦоԥрԥуԤфԣчԣщԣыԡюԡѐԡѓԟѕԟјԞњԞќԜџԜѡԛѣԛѦԚѧԘѩԙѫԗѭԗѮԗѰԕѲԕѳԕѴԔѶԓѷԓѹԒѺԑѼԑѼԐѿԐѿԏҁԎ҂ԍ҄ԍ҅ԍ҆ԋ҇ԋ҉ԋҊԊҋԉҌԈҎԈҎԈҐԇҐԆґԆҒԆғԅҔԅҔԅҔԄҕԄҕԄҖԄҖԄҖԄҗԃҖԄҗԃҖԄҗԃҖԄҖԄҖԄҕԅҔԅҔԆғԆґԇґԇҏԉҎԉҌԋҊԋ҈ԍ҅Ԏ҃ԏҀԑѽԒѹԔѶԖѲԗѯԘѪԚѦԛѣԝўԞњԠіԠђԢюԣыԣцԥуԥрԦнԦйԧиԧдԨгԨбԨЯԩЭԨЭԩЫԩЪԩЪԪШԩЩԩШԪЧԩШԩШԪЧԩШԩШԪЩԩЩԩЩԩЪԩЫԩЫԩЬԨЭԩЭԨЯԨЯԨаԨбԨвԨгԧгԨдԧеԧеԨжԧеԧжԧеԨеԧдԧдԨвԨвԨЯԩЮԩЬԩЫԩЧԪЦԩУԫРԪОԫМԫИԫЖԬДԫАԬЏԫЌԬЉԬЈԬІԬЃԬЃԬЀԬЀԬϾԬϽԬϼԬϻԬϻԬϺԬϹԬϹԬϹԬϸԫϷԬϸԬϷԬ϶ԬϷԬ϶Ԭ϶ԫϵԬϵԬϵԬϵԬϵԫϴԬϴԬϴԬϴԫϴԬϴԬϴԬϴԫϵԬϵԬ϶ԬϷԬϸԬϹԬϺԬϼԬϽԬϿԬЀԬЁԬЄԬЄԬІԫЈԬЉԬЊԬЌԬЍԫЎԬЏԬЏԫАԬАԫАԬЎԬЏԫЍԬЌԬЌԬЋԫЊԬЉԬЉԬЉԬЈԬЉԬЈԬЉԫЉԬЋԬЋԬЎԫЏԬГԫЕԫКԪНԫСԩЦԩЪԨЯԨеԦкԥрԤцԢьԠѓԞњԜѢԚѨԖѯԔѷԐѾԍ҄ԊҋԇґԃҗԀҝӼҢӺҦӶҫӴүӲҲӯҵӮҷӬҸӬҺӫҺӫһӬҺӬҹӬҸӯҶӯҵӱҳӳҰӵҭӶҫӹҨӻҥӼҡӿҟԁқԂҙԄҕԆғԇҐԈҎԊҋԋҊԋ҇ԍ҆ԍ҅ԍ҃ԏ҂Ԏ҂ԏҀԐҀԐѿԏѿԑѿԐѾԐѾԐѽԑѾԐѾԑѽԐѾԐѾԑѽԐѾԑѽԐѾԑѾԐѽԐѾԑѾԐѿԐѾԐѿԏѿԐҀԏҁԎҁԏ҃ԍ҃Ԏ҄Ԍ҆Ԍ҇ԋ҉ԊҋԉҌԈҏԆҒԅҔԃҖԂҚԀҜӾҟӽңӺҥӸҩӶҬӴҮӱҲӰҵӭҷӬҺөҼӨҿӧҿӥӂӥӂӤӄӣӃӤӃӤӃӥӁӧӀӨҾӪҼӭҸӰҴӴүӷҩӼңԁҜԅғԋ҉ԐѿԕѳԚѧԞњԢъԦмԩЫԫЛԬЋԬϹԫϨԩϗԦψԤιԟΪԜΝԖΒԓΆԍͽԊʹԄͫԁͥӼ͞ӹ͘ӵ͓ӳ͏ӯ͌ӭ͈Ӭ͆Ӫ̈́Ө̓ө͂ӧ́Ө͂ӧ́ө͂Ө̓Ӫ̈́ӫͅӫ͆Ӯ͉ӯ͊Ӱ͍ӳ͐Ӵ͒ӷ͕ӹ͙ӻ͜Ӿ͟ӿͣԂͧԄͪԆͭԇͱԊʹԋ͸ԍͺԎ;ԏ΁ԑ΃ԒΆԓΈԔ΋ԕΌԖΎԖΐԗΑԗΑԗΓԘΔԘΔԘΔԘΕԘΕԙΖԙΖԘΗԙΗԚΗԙΘԙΘԚΙԚΙԚΚԚΛԛΜԛΝԜΟԝΠԝ΢ԝΥԟΧԟΩԠέԡίԢγԣζԤλԤξԦσԧψԧύԩϓԩϘԪϞԫϤԫϩԬϰԬϴԫϻԬϿԬЅԬЈԬЎԬБԫДԫИԫКԪМԫОԪПԫРԪРԪРԫПԪПԫНԪМԫКԫИԫЖԬЕԫВԬАԫЎԬЍԬЋԬЊԬЉԫЈԬЈԬЈԬЉԬЉԬЊԬЋԫЎԬАԫВԬЕԫИԪМԫОԪТԪЦԩШԩЪԨЭԩЯԨаԨаԨбԨаԨЯԩЬԩЪԪХԪРԫКԫВԬЊԬЁԬϷԫϫԫϠԨϔԧωԥξԢγԟΩԜΟԙΘԗΑԔ΋Ԓ·Ԓ΃Ԑ΃Ԑ΁ԑ΃ԑ΄ԓΈԔ΋ԗΑԙΘԜΠԟΨԢδԥπԨώԪϞԬϰԬЄԪЛԨвԢыԚѦԐѿԂҘӴҰӣӄӑӖӂӥҲӲңӻҖԄҋԊ҂ԎѹԒѳԖѭԗѪԙѦԚѥԛѣԛѣԛѣԛѥԛѦԚѩԙѬԗѰԗѴԔѹԓѾԐ҄Ԏ҉ԋҎԈҔԅҙԂҞӿңӼҧӹҬӶҰӳҳӱҶӮҹӬһӪҾөҾӧӀӧӀӧӀӦӀӧҿӨҽӨҽөҼӪҺӫҹӬҹӭҷӮҶӮҶӮҵӰҵӯҴӰҳӱҳӰҳӱҳӱҲӱҳӱҲӱҳӲұӱұӳҰӳҮӴҬӶҪӷҧӺҢӼҟӾҙԂғԆҍԉ҅ԌѾԑѵԔѫԘѡԜіԟъԣоԦвԧФԪЖԫЈԬϹԬϫԫϜԪύԨπԥβԢΧԞΚԚΑԗ·Ԓ΀ԏͷԋͱԈͫԄͥԂ͡Ӿ͞Ӽ͚Ӻ͘ӹ͗Ӹ͖ӷ͕ӷ͖Ӷ͕ӷ͖ӷ͖ӷ͖ӷ͗Ӹ͘ӹ͘ӹ͚ӹ͛ӻ͝Ӽ͟ӽ͡ӾͤԀͦԂͪԄͭԅͲԈ͵ԋͻԌͿԏ΅Ԓ΋ԔΒԗΙԚΠԜΩԟβԢλԤτԦύԧϗԩϡԫϩԫϲԬϺԬЂԬЈԫЎԬЕԫЙԫОԫТԪЦԩЩԪЬԨЯԩбԨдԧжԧиԧлԦоԦтԤчԤьԢёԡљԞѠԜѨԚѱԖѻԒ҃ԍҍԉҗԃҠӾҨӸұӳҷӭҾөӁӥӄӣӅӣӃӤӀӦҹӬұӳҤӻҖԄ҃ԍѰԗћԝшԣзԧЩԩСԫМԪНԫТԪЪԩйԧщԢѝԞѱԕ҅ԍҙԂҪӷҺӬӇӡӐӗӚӏӠӇӤӂөҾӪһӬҺӬҹӬҺӪһөҼӨӀӤӂӡӆӝӋәӐӓӕӍӛӇӠҿӨҷӭҮӵҦӺҜԀғԅҊԋ҂ԎѹԓѱԕѪԙѤԛџԝњԞјԞіԠѕԠіԟїԟћԞўԝѤԛѪԘѱԖѺԒ҅ԍҏԈҝԀҫӶҹӬӋӝӚӍӫҼӹҦԇҐԒѺԜѢԡэԧйԩЧԫИԬЋԬϿԬ϶ԫϯԫϨԫϤԪϠԪϝԪϛԪϙԩϘԩϗԩϖԩϕԩϕԩϕԨϔԩϓԩϒԨϒԨϐԨϏԨϏԨύԧϋԧϋԧωԧωԧψԧψԦχԧψԧψԧϊԧϊԨύԨϐԨϓԩϖԪϚԪϟԫϣԫϩԫϭԬϲԬϸԬϼԬЂԬЅԫЊԬЎԬБԫДԫЖԫКԫЛԪНԫОԪСԪСԪУԪХԩЧԩЪԩЭԨаԨдԦйԦоԤхԢьԟѕԝўԚѨԕѲԑѼԌ҇ԇґԀҜӼҢӷҫӰҴөҽ"],["Adana","Mersin",12,[553420,455933],"ΊЙΊЕΉБΉЏΉЌΈЋΈЇΉІΈЃΈЂΈЀΈϾΈϾΈϼΈϻΈϻΈϹΈϺΉϸΈϹΈϸΈϸΉϸΈϹΈϸΈϹΈϹΉϺΈϻΈϻΈϼΈϼΈϾΈϾΈϿΈЀΈЀΈЂΈЂΈЃΈЄΈЅΈЅΉІΈЇΈЈΈЈΉЉΈЉΈЊΉЊΈЊΉЋΈЋΉЌΈЋΉЌΈЌΉЌΉЌΈЌΉЍΉЌΈЍΉЌΉЌΈЍΉЌΈЍΉЌΉЍΈЌΉЍΉЍΈЌΉЍΉЍΉЍΈЍΉЎΉЍΉЎΈЍΉЎΉЏΉЎΉЏΉЏΉАΉАΉАΉБΉБΊВΉВΉВΊГΊГΉДΊДΊЕΉЕΊЕΊЖΊЕΊЗ΋ЖΊЗΊЗΊИ΋ЗΊИΊИ΋ЗΊЙ΋ИΊИ΋ИΊЙ΋ИΊИ΋ЙΊИ΋ЙΊИ΋ЙΊИ΋ЙΊИ΋ЙΊИ΋ЙΊИ΋Й΋ЙΊИ΋ЙΊЙ΋ИΊЙ΋Й΋К΋ЙΊК΋К΋Л΋К΋МΌЛ΋М΋НΌНΌОΌОΌПΌРΌР΍С΍СΌТ΍ТΎУ΍У΍ФΎУ΍ФΎХΎФ΍ХΎФΎХΎХ΍ХΎХΎХΎХΎХΎХΎЦΎХΎЧΎЦΏЧΏШΎШΐШΏЪΐЪΐЫΐЬΑЭΑЮΒЯΒаΒбΓвΓгΔдΔеΕжΕзΖзΖйΗйΗкΗкΘмΘмΘнΙнΙоΚоΚпΚрΚрΛрΛсΛсΜтΛтΜтΜтΝуΜуΜтΝуΜфΝуΜуΝуΜуΝуΜтΜуΜтΜтΛтΛсΛсΛрΛрΚпΚрΙоΚоΙоΙнΘнΙнΘмΘмΘмΘмΗлΘлΘмΘлΗлΘмΘлΗмΘлΘмΘмΘмΘлΘмΘмΘмΘлΗлΘлΗлΗйΖкΗиΕиΖзΕжΔжΔдΔгΓгΒбΓаΑаΒЮΑЮΐЬΐЬΐЫΐЪΐЪΏЪΏЩΏЩΐШΏЩΏШΏЩΏЩΏЩΏЩΐЪΐЪΐЫΐЫΐЬΑЭΑЮΑЮΒЯΒаΒаΒвΓвΔгΓгΔдΔеΕжΕжΕжΖиΕзΖиΖйΗйΖйΗйΖкΗкΗкΗкΗкΘлΗкΗлΗкΘлΗкΗлΘлΗкΗлΗлΘкΗлΗкΗлΘкΗкΗлΗкΗкΗкΗкΖйΗкΗйΖйΖйΗйΖиΖиΕиΖиΕзΖзΕзΕжΕжΕжΔеΕеΔеΔеΔдΔдΓгΔдΓгΔвΓгΓвΓвΒвΓбΒбΓбΒбΓбΒаΒаΒаΒаΑЯΒаΒЯΒаΒЯΑЯΒаΒаΒЯΒаΒаΒаΒбΒаΓбΒвΓбΓвΓвΓгΓвΔдΓгΔдΔдΔдΔеΔдΕеΔжΕеΔжΕжΕжΕжΕзΕжΖзΕиΖзΖиΖйΖиΖйΗкΗкΗкΘлΘмΘмΘнΙнΚоΙпΚпΛрΚрΛсΜтΜтΜуΝуΜуΞфΝхΞхΞхΞхΞцΟцΞцΟчΟцΟчΟчΟцΟчΠчΟчΟшΠчΟчΠчΟшΠшΠчΠшΠшΠщΡшΠщΡщ΢ъΡъ΢ыΣыΣьΣьΤэΥюΥяΦяΧѐΧёΨёΨђΩѓΩѓΪѓΪєΪѓΪєΩѓΩѓΩђΧёΧѐΤюΣыΡъΟхΛтΙоΖзΓбΏЪ΍Т΋ЙΉЏΈІΈϻΉϲΊϩΌϢΎϚΑϑ"],["Adana","Gaziantep",21,[554582,456063],"ӏЦӐОӐИӒАӑЋӒЃӒϻӒϳӑϬӐϣӏϜӍϔӋόӊτӇμӄζӂίҾΨҼ΢ҹΝҷΘҴΓұΐҰΎҮΊҭΉҬΈҬ·ҫΆҫΆҬ·ҬΈҭΉүΌұΏҲΑҵΖҸΚҺΟҽΤӀΪӂΰӅηӇνӉτӋϊӍϒӎϘӏϠӑϦӑϬӑϳӒϹӒϿӒЄӒЉӒЎӑВӑЗӐЛӐПӏУӎЦӎЪӍЮӌаӌдӊиӊкӉнӈрӇтӆхӆчӅъӄыӃэӃюӂѐӂёӂёӁђӁђӂѓӁђӁёӂёӂѐӃяӃэӄьӄыӅщӆчӆхӇфӇтӈрӈпӉнӊмӉлӊйӋзӋзӋеӋдӌвӍаӌЯӎЭӍЫӎШӏЦӏФӏРӐНӑЙӑЕӑБӒЍӑЇӒЃӒϾӒϹӒϴӑϯӑϪӐϥӐϡӏϝӏϚӍϖӎϔӌϑӌϏӌύӌύӋϋӋϋӌόӋϋӌύӌώӌϏӍϒӍϔӎϗӏϚӏϝӏϠӑϥӐϨӑϭӒϱӑϵӒϺӒϾӒЃӒЈӒЌӑВӑЖӐМӐРӎФӎЪӍЭӌвӋжӊкӉнӈрӇуӆхӆшӄщӅыӄьӃьӄьӄьӄьӄъӅщӆчӆфӇтӉпӉмӊйӌеӌбӍЭӎЩӎЦӐТӏОӑЛӐИӑЕӑВӒАӑЎӒЋӒЊӒЉӑЈӒІӒІӒЅӒЅӒЅӒЄӒЅӒЄӒЄӒЄӒЃӒЃӒЃӒЂӒЀӒЀӒϾӒϼӒϺӒϸӑϵӒϲӑϰӑϬӑϩӐϥӐϡӏϞӏϚӍϖӍϑӌώӋϋӊφӉτӈπӇνӆκӆιӄζӄδӃγӃαӂΰӂίӂίӁήӁήӂήӁέӁήӂίӁήӂΰӂΰӃαӃαӃγӃγӄδӅζӄζӅηӅηӆιӅιӆιӆκӆκӆκӆκӆκӅιӆιӅθӆθӄζӅζӄεӄδӃγӃβӃαӂαӂΰӂΰӂΰӃίӂαӂΰӃβӃβӄδӄεӅηӅθӆκӇλӇνӇοӈοӈρӈρӉρӈρӈπӈοӇνӆλӅθӄδӂίӀΫҽΥһΟҷΙҳΓүΌҪ΅ҦͿҡ͹Ҝͳҗͯғͪҏͦҋͣ҈҆҄҃͛҃͜͠͞͝҂͛҄҅҇͝͝͠Ҋ͡ҎͥґͩҕͬқͲҟͷҤͽҩ΃Ү΋ҳΒҷΙһΡҿΩӂΰӅηӈξӉτӋϊӌώӍϓӎϗӏϚӎϝӐϞӏϟӐϠӏϠӐϠӏϟӏϝӏϜӎϙӎϗӎϔӍϑӌϏӋϋӊψӊφӉσӈπӇνӇλӅκӅηӄεӄδӃβӃαӂΰӂίӁήӁήӁάӀάӀΫӀΫӀΩҿΩҾΧҾΧҽΥҽΤҼ΢һΡҺΟҺΞҸΛҸΚҶΘҶΖҴΕҳΒҳΑұΐҰΎҰΌҮΌҮΊҭΉҭΈҬ·ҫ·ҫ·ҫΆҫ΅Ҫ΅Ҫ΄ҩ΅Ҫ΃ҩ΄Ҩ΂Ҩ΃Ҩ΁ҧ΁ҧ΀Ҧ΀ҥ;ҤͽҢͻҢͺҠ͸ҞͶҝʹҚͲҙͯҗͮҔͫҒͪґͧҎͥҋͤҊ͡҈҆҄͠͞͝҂͛҂͛҂͛҂͛҂҅҇͜͟͝ҋͣҏͦҔͫҙͱҡ͸Ҩ΂ҰΎҸΚҿΪӆκӋϋӏϝӑϮӒϽӒЌӐЙӏФӍЯӋжӈоӇфӆчӄыӃэӃюӃюӃэӄэӄъӆчӇфӈпӊкӋеӍЮӎШӏТӑКӑЕӑЎӒЉӒЄӒЀӒϻӒϹӑϵӒϴӑϱӒϰӑϯӑϮӒϮӑϮӑϮӑϯӒϯӑϰӒϱӑϲӒϲӑϴӒϳӒϴӑϴӒϳӑϳӒϳӒϱӑϱӑϰӒϯӑϯӑϭӑϮӑϭӒϭӑϭӑϯӑϯӒϱӑϲӒ϶ӒϸӒϼӒЀӒЅӒЊӑЏӑЕӐКӐРӎЦӎЫӌаӌдӊйӉнӈпӇуӇхӅцӆшӅшӅщӅшӆчӆцӆхӇтӈсӉнӊлӋзӋгӍЯӍЫӏХӐРӐКӑГӒЌӒЃӒϻӑϱӑϨӏϜӌϒӊχӇμӃβҿΩһΠҷΙҳΒҰΎҭΉҫΆҪ΄ҩ΄ҩ΃ҫΆҬ·үΌҲΒҷΘһΡӀΫӅθӊυӍϔӐϤӒϳӒЂӑЏӐКӏФӎЬӌвӋжӊиӊкӊкӊиӋжӌвӍЮӎЩӏУӐМӑЕӑЍӒЅӒϽӒϵӑϬӐϤӏϝӎϕӌύӊχӈπӅκӄδӂήҿΪҽΤһΠҸΜҷΘҴΔҲΑұΎҮ΋ҭΉҫ·Ҫ΄ҩ΃Ҩ΂ҧ΁Ҧ΀ҧ΀ҦͿҦ΀ҧ΀ҧ΁Ҩ΂Ҫ΄ҪΆҬ·ҮΊүΌұΏҳΓҵΕҷΙҹΜҺΠҽΤҿΨӀΫӂίӃγӅηӆκӇξӉςӉτӊψӌϋӌϏӌϑӎϔӎϗӎϚӏϜӏϞӐϡӐϣӐϥӑϧӑϩӑϫӑϬӑϭӑϮӑϯӒϯӑϰӑϰӒϰӑϰӑϮӒϮӑϭӑϫӐϩӑϨӐϥӐϣӐϡӏϝӏϛӎϘӍϕӍϒӌώӌόӊψӊυӈςӈοӇνӆκӅηӄζӄβӂαӂίӁήӀΫӀΪҿΩҾΨҾΧҾΥҽΥҽΤҼΣҼ΢Ҽ΢һΡһΡһΠһΟҺΟҺΟҺΞҺΞҹΞҺΟҺΞҺΟһΠһΡҼ΢ҼΣҾΥҾΨӀΪӁάӂΰӃδӆθӇνӈρӊχӌύӍϓӎϙӐϠӐϦӑϬӒϲӒϷӒϾӒЂӑЉӒЍӑВӑЗӐМӐПӏФӎЧӎЫӍЭӌбӋеӋзӉлӉоӇтӆчӄъӃяӁѓҿїҽћһџҹѤҷѧҵѪҳѮұѲүѴҭѷҪѺҪѽҧѿҦҀҤ҃ң҄Ң҆ҡ҈ҟ҈ҞҊҝҌқҍҚҐҗґҕҕґҘҍқ҉ҟ҄ҤѽҨѷҭѯҲѧҸўһіӀэӃхӆоӉзӋбӌЭӍЪӎЧӎЦӏХӎХӏХӏЧӎЩӎЪӎЭӍЯӍвӌдӋзӋйӊлӉоӉпӈтӈуӇхӆцӆшӅщӅъӅьӄэӃюӃяӃѐӂёӁѓӁєӁѕӀіҿјҿњҾњҽѝҽѝҼѠһѡҺѢҺѥҸѦҸѧҶѪҶѫҵѬҳѮҳѰҲѱұѳҰѳүѶүѶҭѸҬѺҬѺҪѽҩѾҨѿҧҁҦ҃Ҥ҄Ҥ҅Ң҇ҡ҈Ҡ҉ҟҋҞҋҝҍқҎқҎҚҐҚґҘґҗҒҗғҗғҖғҖғҕғҖҒҗҒҗҒҗґҘґҘҐҘҏҚ"],["Gaziantep","Diyarbakır",30,[729186,448966],"ӴҮӺҦԇґԗѬԥсԫЙԬϻԫϨԩϙԨϐԧυԥπԥπԥςԦυԧυԦωԨϋԧϊԧϋԧϊԩϑԨϒԨϑԩϑԨϑԩϖԪϝԪϝԪϝԪϝԫϱԬϸԬϸԩЫԣтԞћԞќԟјԠђԢэԤчԤуԦнԦиԨгԨЯԩЪԪЧԪТԪПԫНԫКԫЙԫИԫЗԫЗԫЗԫЙԫКԫМԪПԪТԪЦԩЪԨЮԨбԧзԦкԦпԤтԤцԣшԢьԢэԢяԡѐԡяԢяԡюԣьԢъԤцԤуԦпԦлԧжԨбԩЬԩШԪФԪПԫЛԫЗԫДԬБԬЏԫЍԬЌԬЊԬЊԬЉԫЉԬЉԬЉԬЊԬЊԬЌԫЌԬЎԬЎԫЎԬЏԬЎԫЎԬЍԬЌԬЋԫЉԬЇԬЄԬЀԬϻԬϸԬϲԫϭԫϧԫϡԩϚԩϓԧϋԦυԤμԣεԠήԟΧԜΟԙΙԘΓԕ΍ԓ·Ԑ΃ԏͿԍͻԌ͹Ԋ͵ԉ͵ԉͳԉͳԉͳԉͳԉʹԊ͵ԋ͸ԍͻԎ;Ԑ΁Ԓ΅ԓΉԖΎԗΑԘΖԛΛԜΠԞΥԟΩԡίԢγԣθԤνԦρԦυԧωԧύԨϐԩϔԩϖԪϙԩϛԪϝԪϟԫϟԪϟԪϟԪϟԪϝԪϜԩϚԪϗԨϓԨϏԨόԦχԦρԤξԣθԣδԡίԟάԟΧԞΥԜΡԜΟԜΟԛΝԜΝԛΞԜΠԝ΢ԞΥԟΪԡέԢγԣηԤξԦςԧψԧύԩϒԩϖԩϛԪϞԫϡԪϤԫϦԫϨԫϨԫϩԬϨԫϨԪϦԫϦԫϤԫϢԪϡԪϞԪϝԪϛԩϙԩϗԩϗԩϕԩϕԩϓԩϓԨϒԨϒԩϒԨϑԩϒԨϑԨϒԩϑԨϑԨϑԨϑԩϑԨϐԨϑԨϐԩϐԨϐԨϐԨϏԨϐԨϏԨϐԨϏԨϏԨϐԨϐԨϐԩϐԨϒԨϒԩϔԩϔԩϕԩϗԩϘԪϙԩϚԪϛԪϜԪϜԪϜԩϜԪϜԪϜԪϛԩϙԪϘԩϖԨϔԩϐԧύԧωԦτԥπԤκԢεԡήԟΩԝ΢ԛΜԘΕԖΏԒΈԐ΁ԍͼԊ͵ԇͯԄͪԁͥӾ͡ӻ͜Ӹ͗Ӷ͔ӳ͐ӱ͍Ӯ͊ӭ͈ӫ͆ө̓Ө͂ӧ̀Ӧ̿Ӥ̾Ӥ̼ӣ̼Ӣ̺ӡ̻Ӣ̺ӡ̺ӡ̺Ӣ̹ӡ̺ӡ̺Ӣ̻Ӣ̻ӣ̻ӣ̼Ӥ̾ӥ̽Ӧ̿Ӧ̀Ө͂Ө͂Ӫ̈́ӫͅӫ͇ӭ͈ӯ͊ӯ͋ӱ͍Ӳ͏Ӵ͑Ӵ͒Ӷ͔Ӹ͗ӹ͙ӻ͛Ӽ͞Ӿ͠ԀͤԂͦԄͪԅͮԈͱԊ͵Ԍ͹ԎͽԐ΂Ԓ΅ԓΉԖΎԗΑԘΖԚΚԛΝԝ΢ԞΤԟΨԟΫԡέԡΰԢγԢεԣζԣιԤκԤλԤμԤμԥνԤμԤνԤμԤλԤιԣθԢδԢΰԟΫԞΤԚΚԖΏԏ΀Ԇͯӻ͜ӫ͆ә̱Ӄ̜Ҭ̋Җ˽ҁ˱Ѯ˩џˣђˠъ˝ф˜п˛о˚м˚н˛п˚с˛х˜щ˞ю˞ѓ˟јˢџˣѤ˥ѫ˨ѱ˪Ѹ˭Ѿ˰҃˲Ҋ˶ҏ˸Ҕ˻ҙ˾ҝ́Ң̃Ҥ̅ҩ̈Ҫ̉Ү̋ү̍ұ̎ҳ̏ҳ̏ҵ̐Ҵ̑ҵ̑ҵ̐ҵ̑Ҵ̐ҵ̐ҳ̐ҳ̏Ҳ̏Ҳ̎Ұ̍ү̌ҭ̌ҭ̋Ҭ̉Ҫ̉ҩ̈ҧ̇ҥ̆Ҥ̅ҡ̃ҟ́қ˿Ҙ˽ғ˻Ґ˹Ҋ˶҅˳Ѿ˰Ѹˬѯ˪Ѧ˦ѝˣђ˟ц˝л˙Я˘Т˖Е˕Њ˔Ͼ˔ϴ˔ϩ˕Ϣ˖Ϛ˖ϖ˗ϑ˘Ϗ˘Ϗ˘ϐ˘ϓ˗Ϙ˗ϟ˖ϧ˕ϲ˔ϼ˔Љ˕Ж˔Ф˗г˘р˛я˟ќˢѨ˧ѳ˫ѽ˰҇˴Ґ˸Җ˽Ҟ̀ң̅ҩ̈Ү̌ҳ̏Ҷ̒һ̕Ҿ̘ӂ̛ӆ̞Ӊ̡ӌ̥Ӑ̨Ӕ̫ӗ̯Ӝ̴ӟ̸Ӥ̼ӧ͂ӭ͇Ӱ͍ӵ͓Ӻ͚ӿ͡ԃͩԇͱԌ͸ԏ΀ԔΉԖΐԚΙԜΡԟΩԡίԣθԥνԦυԧϊԨώԨϔԪϗԩϚԪϞԫϡԪϣԫϤԫϥԫϦԫϦԪϦԫϥԫϥԫϤԪϣԫϢԪϠԪϞԪϜԪϚԩϗԩϕԨϒԨώԧϋԧχԥσԥπԤλԣζԢβԠέԟΨԝΣԛΝԙΗԗΒԕΌԒΆԏͿԌͺԉͳԆͭԂͧӾ͡ӻ͜ӷ͖Ӵ͑Ӱ͌Ӭ͇ө̓ӥ̾Ӣ̻Ӟ̶ӛ̳ә̰ӕ̭Ӓ̪Ӑ̨Ӎ̥Ӌ̣Ӊ̡Ӈ̠Ӆ̞Ӄ̜ӂ̛Ӏ̙ҿ̙ҽ̗Ҽ̖Һ̕Һ̔Ҹ̔ҷ̒ҷ̒Ҷ̒ҵ̑Ҷ̑ҵ̑ҵ̑Ҷ̑Ҷ̒Ҹ̓ҹ̓һ̖Ҿ̗Ӏ̚Ӄ̝Ӈ̟Ӌ̣ӏ̧ӓ̫ә̰ӝ̶ӣ̼ө͂Ӯ͊Ӵ͑ӹ͙Ӿ͠ԃͨԆͰԋͷԏ;ԑ΅ԕΌԗΒԙΗԛΜԜΠԝΣԟΦԟΩԟΫԠΫԠάԠέԠάԠάԠΫԟΪԟΩԟΨԟΧԞΥԝΥԞΣԝ΢ԝ΢ԜΡԜΠԜΠԜΟԜΟԜΠԝΠԜΠԝΡԝΣԝΤԞΦԟΧԟΩԠΫԠέԡίԡαԢγԣδԢζԣθԤιԤκԣκԤλԤλԤκԤκԣκԤθԣηԢεԢγԢαԠήԠάԟΩԞΦԝΣԝΟԛΝԚΚԙΘԘΔԗΓԗΐԕ΍ԕΌԔΊԓΉԒ·ԓΆԑΆԒ΄ԑ΃Ԑ΃ԑ΃Ԑ΃ԑ΂Ԑ΃ԑ΂Ԑ΂Ԑ΂Ԑ΂Ԑ΁Ԑ΂Ԑ΁Ԑ΁Ԑ΁Ԑ΁ԏ΀ԏ΀ԏͿԏͿԎ;ԎͽԎͼԍͻԍͻԌͺԌ͹ԋͷԋͷԊͶԊ͵ԉͳԉͳԈͲԈͱԇͰԇͰԆͯԆͮԆͭԆͭԅͭԆͭԅͬԅͭԅͬԆͭԅͭԆͭԆͮԆͯԇͰԈͱԈͲԊʹԊͶԋ͸ԍͺԎͽԏͿԐ΃Ԓ΅ԔΉԕ΍ԖΑԘΔԚΙԛΜԜ΢ԟΦԟΪԡίԢδԤιԤνԥρԧφԧϊԨώԨϒԩϖԪϚԪϞԪϡԫϤԫϧԫϪԫϭԬϱԬϳԬϷԫϺԬϼԬЀԬЃԬІԬЊԬЌԬЏԫБԫЕԫИԫКԫНԪОԫРԪРԪСԪСԫПԪОԫЛԫИԫЕԬАԬЌԫІԬЀԬϺԬϳԫϭԫϥԪϠԪϙԩϓԧώԧωԦυԦπԤνԤκԣιԣζԢεԣεԢγԢδԢγԢγԢδԢγԢεԣεԢεԣζԣζԣηԣηԣηԣζԣηԢζԣζԢδԣεԢγԡβԢβԡΰԡίԡίԠέԠάԠΫԟΩԟΩԟΩԟΨ"],["Ankara","Samsun",30,[341273,126579],"ԤрԦнԧиԧдԩаԨЬԪЧԪФԪПԫЛԫИԫГԬАԬЌԫЉԬІԬЄԬЂԬЁԬЂԬЂԬЄԬІԬЊԬЍԫГԫИԫРԩЧԨЯԧйԤфԡяԞћԚѨԔѴԏҁԉҍԃҗӽҡӸҩӳҰӯҵӭҸӬҹӬҺӭҷӰҴӵҭӻҥԁқԈҍԑѽԘѬԞјԥфԨЯԫКԬЇԫϳԫϢԨϒԦσԣηԟΫԝΡԙΗԗΑԓΊԑ΄ԐͿԍͼԋ͸ԋͶԉ͵ԉͳԉͳԉͲԈͳԉʹԊʹԊͶԋ͸ԍ͹ԍͼԎ;Ԑ΂Ԓ΄Ԓ·Ԕ΋ԖΎԗΓԙΖԛΛԜΟԝΥԠΪԡΰԣζԤμԦτԧϋԩϓԩϜԫϤԫϭԬϸԬЁԬЍԫЗԪУԨЯԦлԤчԠђԝџԙѩԔѴԑѾԋ҈ԈҐԂҗӿҟӻҤӸҩӴҮӳҰӱҳӰҴӱҳӱҲӴүӷҫӺҥӿҞԅҕԊ҉ԒѻԘѬԞћԣчԨвԪНԬЉԬϵԪϢԩϒԥτԤιԡΰԟΪԟΦԞΥԞΧԟΪԡίԣηԥοԧϋԩϖԫϢԫϰԬϼԬЈԬГԪНԪУԩЪԩЮԨаԨбԨаԨЯԩЬԩЩԪХԪТԫНԪЙԬЖԫДԫГԬГԫЖԫМԩФԨбԥсԠіԖѯԊҊӹҧӦӁӑӗҾӨҭӵҠӾҕԄҎԉҊԊ҇Ԍ҇Ԍ҉ԋҌԉґԇҙԂҠӽҫӷҵӯӀӦӍӛӚӏӥӁӱҳӻҤԅҔԍ҅ԔѵԚѧԟїԢыԦнԨгԩЧԪНԬЕԫЍԬІԬЀԬϻԬϷԬϲԫϰԬϭԫϪԫϪԫϨԫϨԫϧԫϨԫϩԫϩԬϪԫϬԫϬԬϮԫϮԬϯԫϯԬϯԫϯԬϭԫϫԫϩԫϥԪϢԪϞԪϙԩϓԧύԧχԥοԣθԡΰԟΨԜΟԙΘԗΑԓΊԑ΃Ԏ;Ԍ͹ԊʹԈͱԆͮԅͬԃͪԃͩԃͨԂͧԃͨԃͩԄͩԄͫԅͭԇͯԇͰԈͲԉͳԊͶԋͶԌ͹Ԍ͹ԌͺԍͼԎͽԎͽԏ΀Ԑ΀Ԑ΂ԑ΃ԑ΄Ԓ·ԔΈԔ΋ԕ΍ԖΑԘΔԚΙԛΝԝ΢ԟΧԠέԢβԣθԥξԥσԧψԨώԨϓԪϗԪϜԪϡԫϤԫϨԫϫԫϮԬϱԬϲԫϵԬϷԬϺԬϼԬϾԬЁԬЃԬЇԬЉԬЍԫЏԬГԫЖԫЙԪНԫПԪТԪХԩШԩЪԩЬԨЮԩЮԨЯԨЯԩЯԨЭԩЫԩШԪФԪРԫКԬЕԫЌԬЅԬϻԬϱԫϥԩϙԧόԥξԡίԜΡԗΑԑ΃Ԋ͵ԂͧӺ͛Ӳ͏Ӫ̈́ӡ̺ә̰ӑ̩ӊ̢ӂ̜Ҽ̖ҵ̐ү̍Ҫ̈Ҥ̆Ҡ̂қ˿җ˽Ҕ˻Ґ˹ҍ˷ҋ˶҈˵҆˳҄˳ҁ˱Ҁ˰ѽ˰ѻˮѹˮѷˬѵˬѴ˫ѱ˫Ѱ˩Ѯ˩ѭ˩ѫ˧Ѫ˨ѩ˧ѧ˦ѧ˦Ѧ˦Ѧ˦ѥ˥Ѧ˦Ѧ˦Ѩ˧ѩ˧ѫ˧ѭ˩Ѱ˪Ѵ˫ѷˬѺ˯ѿ˰҃˲҈˴Ҍ˷Ғ˺Җ˽Ҝ˿Ң̃Ҧ̇ҭ̊ұ̎ҷ̓Ҽ̖Ӂ̚ӆ̟Ӌ̣Ӑ̨Ӕ̫ә̱ӝ̵ӡ̺ӥ̾ө̓ӭ͈Ӱ͍Ӵ͒Ӹ͖ӻ͜ӿ͡ԁͧԅͬԈͱԋͷԍͼԑ΂Ԓ·ԕ΍ԗΒԚΗԛΝԜΡԞΦԠΫԡίԢγԣζԣκԥνԥπԥςԦτԦυԧφԦχԧψԧψԦψԧχԧχԦχԦφԧυԦτԥσԦσԥρԥπԥοԥνԤνԤμԤκԤκԣθԣηԣηԢεԣεԢγԢβԡαԡΰԡίԡίԠέԠάԠάԠΫԟΪԠΫԟΪԠΫԠΫԠάԠάԠέԡίԡίԡΰԢβԡγԢγԣεԢεԣεԣζԢεԣεԢδԢγԡαԡίԠέԟΩԟΦԝ΢ԛΟԚΚԙΖԗΒԕ΍ԔΉԑ΅Ԑ΀ԍͽԌ͸Ԋ͵ԇͱԆͭԄͪԂͧԀͤӾ͡ӽ͞ӻ͛ӹ͚Ӹ͗ӷ͕ӵ͓Ӵ͑ӳ͐ӱ͎ӱ͍ӯ͋Ӯ͊ӭ͈ӭ͇ӫ͆ӫͅӫ́ө̓Ө͂Ө́ӧ̀Ӧ̀ӥ̾Ӥ̽ӣ̼ӡ̺Ӡ̹ӟ̷Ӝ̴ӛ̳Ә̰Ӗ̭ӓ̫Ӑ̨ӎ̦Ӌ̣ӈ̠Ӆ̞ӂ̛Ӏ̙ҽ̗Һ̕ҹ̔ҷ̒ҵ̑Ҷ̑ҵ̒ҷ̑ҷ̓ҹ̔Ҽ̖Ҿ̘Ӂ̚ӄ̝Ӈ̠ӊ̢Ӎ̤ӏ̧ӑ̩ӓ̫ӕ̭Ӗ̭Ӗ̮ӕ̭Ӕ̬ӓ̪ӏ̧Ӌ̣ӆ̟Ӏ̙ҹ̔Ұ̎Ҩ̇ҟ̂Ҕ˻Ҋ˵ѿ˱ѵ˫ѫ˨ѡˤљˢё˟ы˝ц˝ф˛с˜у˛ф˜ч˝э˞єˠќˢѧ˦Ѳ˫Ѿ˰Ҍ˶Ҙ˾Ҧ̆ҳ̏ҿ̙ӊ̢ӓ̫ӝ̵Ӥ̽ӫͅӰ͍ӵ͒Ӹ͘Ӽ͝Ӿ͡ԁͤԂͧԃͩԃͪԅͪԄͬԅͫԄͫԄͫԄͩԃͩԂͨԂͦԁͤӿͣӿ͢Ӿ͠Ӽ͞Ӽ͜Ӻ͛ӹ͙Ӹ͗ӷ͕ӵ͓ӳ͐ӱ͎Ӱ͋ӭ͉ӫͅӨ͂ӥ̾Ӣ̻ӟ̷ӛ̳Ӗ̯ӓ̪ӎ̥ӈ̢ӄ̜Ҿ̘Ҹ̓ҳ̏Ү̌ҧ̇ң̄Ҟ́Қ˾ҕ˼Ғ˺Ґ˹ҍ˷ҋ˶Ҋ˶Ҋ˵ҋ˶Ҍ˷Ҏ˸ґ˹Җ˼Қ˿Ҡ̂ҧ̇Ү̋ҵ̒Ҿ̗ӆ̟ӎ̦ӗ̯ӟ̷ӧ́Ӯ͉ӵ͓Ӻ͛ԁͤԄͬԉͳԌ͹Ԑ΀ԑ΄ԓΉԕΌԖΏԖΐԗΒԗΑԗΒԗΑԖΏԕ΍Ԕ΋ԓΉԒΆԑ΃Ԑ΀Ԏ;ԍͼԌ͹ԋ͸ԋ͵ԉ͵ԉʹԉͳԊʹԉʹԊͶԌ͸Ԍͺԏ;Ԑ΁ԒΆԔ΋ԖΐԘΕԛΛԜΡԟΧԠέԢγԣθԥξԦσԦχԧϋԨώԨϑԩϓԩϔԩϔԨϕԩϓԩϒԨϐԧύԧψԦυԥοԤλԢδԡίԟΨԝ΢ԚΛԙΕԖΏԓΊԑ΃Ԏ;Ԍ͹ԉʹԇͯԅͫԂͧԀͤӾ͡Ӽ͝ӻ͛ӹ͙ӷ͖ӷ͕ӵ͓Ӵ͒ӳ͐ӳ͐ӱ͎ӱ͍Ӱ͌ӯ͋ӯ͊Ӯ͉ӭ͉Ӯ͉ӭ͈ӭ͈ӭ͈Ӯ͉Ӯ͊ӯ͊ӯ͌ӱ͍Ӳ͎Ӳ͐Ӵ͑ӵ͓ӷ͔ӷ͗Ӻ͙Ӻ͜ӽ͞Ӿ͠ԀͣԁͦԂͧԄͫԅͬԆͮԈͰԈͱԈͳԊ͵Ԋ͵ԊͶԋ͸Ԍ͸ԋ͸Ԍ͸ԋͷԊͶԊ͵ԈͲԇͰԅͬԃͩԁͤӽ͟ӹ͙ӵ͓Ӱ͌ӫͅӤ̽Ӝ̵ӕ̭Ӎ̤Ӄ̝Һ̔Ұ̍ҥ̆қ˿ґ˹҆˴ѽ˯ѳ˫Ѫ˧ѡ˥њˡѓˠь˞х˜с˛л˚з˙в˘а˘Э˗Ы˗Щ˗Ш˗Ш˗Ш˖Ш˗Ъ˗Ь˗Ю˘в˘е˙к˙р˛ч˝ю˞јˡѢ˥ѭ˨ѹˮ҆˴Ҕ˻Ң̃Ұ̍Ҿ̘ӌ̤ә̱Ӥ̽Ӱ͌Ӹ͘ԁͥԈͲԎͼԓΈԖΐԚΚԝΡԟΩԡίԢεԤλԥοԦτԦχԧϊԨϋԧώԨώԨώԨύԧόԧϊԧχԦτԥπԤκԢεԠέԞΥԛΜԗΒԓ·ԍͻԆͯӿ͢ӷ͖ӯ͊ӥ̾ӛ̴ӑ̩ӈ̠Ҿ̘ҵ̑Ҭ̊ҥ̅ҝ́Ҙ˽Ғ˺ҍ˷Ҋ˵҆˴҄˳҃˲҂˲҂˱҂˲҂˲҅˲҆˴҈˵ҍ˷ҏ˹ҕ˻ҙ˾Ҟ́ҥ̅Ҫ̉Ҳ̎Ҹ̔ҿ̙Ӈ̟ӎ̦Ӗ̭Ӝ̵Ӥ̽ӫͅӲ͎ӷ͗Ӿ͠ԃͩԈͱԌ͹Ԑ΂ԔΊԗΑԙΙԜΠԟΦԠάԡβԣηԤμԦρԦτԦχԧϋԨόԨϏԨϐԨϒԩϒԨϒԩϒԨϒԨϐԨϐԨύԧϊԧψԦυԦςԤνԤκԢεԡΰԠάԟΧԝ΢ԛΞԙΗԘΓԕΎԔΉԑ΅Ԑ΁Ԏͼԋ͹ԋͶԈͳԈͰԆͮԅͭԄͪԄͪԃͩԃͨԃͨԂͩԄͨԃͪԄͪԅͭԆͭԇͯԈͲԉͳԊͶԋͷԍͻԎͽԏͿԐ΂ԒΆԓΈԔΌԖΏԘΒԘΖԚΚԛΝԝΠԝΣԞΧԟΩԠάԡήԡΰԢβԢδԣεԢζԣηԣηԣζԢεԢγԢΰԠέԟΪԞΥԜΠԛΜԙΖԖΑԕ΋Ԓ΅ԏ΀ԌͺԉͳԆͮԂͧӾ͡ӻ͛Ӷ͔ӱ͎ӭ͈Ө͂ӣ̻Ӝ̵Ӗ̮ӏ̦Ӈ̠ҽ̗ҳ̏ҧ̇Ҙ˽҉˶ѹ˭ѧ˦єˠу˜б˘С˖В˔І˕Ϻ˔ϲ˔ϩ˕ϥ˕Ϡ˖Ϟ˖ϝ˖ϟ˖Ϡ˕Ϥ˖Ϩ˕Ϯ˔ϴ˔ϻ˔Є˔Ћ˕Е˔П˖Ч˗в˘н˚ц˜ђˠћˢѦ˦ѱ˪ѹˮ҃˱ҋ˶Ғ˻ҙ˾Ҡ̂Ҥ̅ҩ̈Ҭ̊ү̌ұ̎Ҵ̐Ҵ̐ҵ̑Ҷ̑Ҷ̒Ҷ̑Ҷ̒Ҷ̑Ҷ̒Ҷ̒ҷ̒Ҹ̓ҹ̔һ̕Ҿ̘Ӂ̚ӆ̟Ӌ̣Ӑ̨ӗ̯Ӟ̶ӥ̿Ӯ͈Ӵ͓ӽ͝ԃͪԊͶԑ΂ԕΏԛΛԟΧԡγԥξԧψԨϒԪϜԫϣԫϬԬϳԬϺԬЁԬЇԫЌԬБԫЖԫЛԪРԪФԩШԩЭԨбԧжԦйԦпԤтԤчԢыԢѐԠђԟіԞћԜѡ"],["Samsun","Trabzon",30,[643394,-18514],"ӪҼӨҾӨҿӧҾөҾӨҽӪҽӪһӬҺӭҷӰҴӲұӶҭӹҧӼҢԁҜԄҔԉҍԎ҄ԑѼԖѱԙѨԝўԠѓԤшԥоԨгԩЩԪПԫЗԬЎԬЇԬЀԬϺԬϵԫϰԬϭԫϩԫϨԫϧԪϥԫϦԫϧԫϨԫϪԬϬԫϰԬϳԬϸԬϼԬЁԬЇԬЋԫБԫЗԫМԪСԪЦԩЪԨаԨгԧжԦкԦмԥоԦрԤсԥтԥуԤуԤтԥуԥтԤтԥсԥрԥпԦпԥпԦнԥоԦнԦнԦмԦмԦмԦлԦлԦкԧиԧиԧеԨдԧвԩЯԩЫԩШԪХԪПԫЛԫЖԫАԬЋԬЄԬϿԬϺԬϴԫϮԬϪԪϥԫϡԪϝԩϚԩϗԩϕԩϒԨϑԨϐԨϏԨϏԨϏԨϑԩϑԨϒԩϔԩϖԩϗԪϚԪϝԪϞԪϢԫϤԫϦԫϪԫϬԬϯԬϲԫϴԬϸԬϺԬϽԬϿԬЂԬЅԬЇԬЉԬЌԫЎԬАԫБԬДԫЕԫЗԫЙԫКԫМԪНԫПԪРԪТԪФԩХԪШԩЪԩЬԨЯԨбԧжԧиԥнԥсԤхԣыԡѐԟіԞќԛѢԚѨԗѮԔѵԒѺԐҀԌ҆ԊҊԇҐԅҔԃҘԀҜӾҟӽҢӼңӺҥӺҧӺҦӹҦӺҦӻҥӼҤӼҢӾҠӿҞԀқԂҙԄҖԅғԈҐԉҍԊ҉ԍ҆Ԏ҂ԐѿԒѻԓѸԔѴԖѲԗѮԘѫԚѨԚѥԜѢԜѠԝѝԞњԟљԟіԠѕԠѓԡђԡёԠёԡёԡђԡђԠѓԠѕԟіԟјԞљԞќԝўԜѡԛѢԛѥԙѧԚѨԘѪԘѫԘѬԘѬԙѫԘѪԚѨԚѦԛѤԜѠԝќԟљԠєԡѐԣыԣцԥсԦнԧзԧдԩЯԨЫԪШԪХԩУԫСԪРԪПԫРԪПԪСԪТԪУԪЦԩЧԩЫԩЮԧвԨеԦйԦоԤтԤцԢьԡѐԠіԞњԜѠԛѥԘѪԗѯԕѴԓѸԐѽԏҁԍ҆ԋ҉ԉҌԇҐԅғԄҖԃҘԁқӿҝӾҠӽҡӼҤӺҦӸҧӸҪӶҬӵҭӳҰӱҲӰҴӮҶӭҹӫҺӪҼөҽӧҿӧҿӧӀӧҿӨҿөҽӪҼӬҸӯҶӲұӶҬӺҦӾҠԂҘԇҐԌ҇ԐѾԕѵԘѫԜѡԞљԢѐԣшԥсԥмԧиԨдԧгԨгԨдԧеԦйԦмԥтԣшԢюԠєԝќԜѣԘѩԗѰԔѵԒѹԑѾԏҁԎ҂Ԏ҃ԍ҄Ԏ҃ԏ҂ԏҀԐѾԑѼԓѹԓѷԕѳԗѰԗѭԙѩԚѦԜѣԜџԝѝԟњԟїԟєԡѓԡяԢюԣыԣчԤхԥрԦмԧиԧгԩЮԩЩԪУԪОԫЙԬГԫЏԬЋԬІԬЂԬЀԬϾԬϼԬϻԬϼԬϽԬЀԬЄԬЉԫЏԫЖԫОԪЦԨЯԧиԤсԣъԠѓԞќԛѢԙѪԗѯԕѴԓѶԓѹԒѹԓѹԔѶԕѲԘѭԚѦԝѝԠѓԤчԦкԩЫԫЛԫЊԬϻԬϫԩϜԩϑԦφԥνԢηԢαԠήԠάԠΫԠΫԠέԡαԣδԣκԥοԦτԧϋԩϑԩϗԪϝԪϣԬϩԫϯԬϵԬϺԬЀԬЅԬЊԫЏԬДԫЗԪМԫПԪУԩЦԩЩԩЬԩЯԧвԨгԧжԧиԦйԦмԦмԦоԥпԥпԥсԥсԥтԤуԥуԤфԤхԤхԣцԤчԣчԤшԣшԣщԣщԢыԣыԢыԢьԢэԢюԢэԢюԢюԡэԣьԢьԢъԣщԤчԤхԤтԦрԦмԦйԧеԨвԩЭԩЪԪХԪСԪОԫЙԫЖԬГԫБԬЎԬЍԫЋԬЌԬЌԬЎԫАԬГԫЗԪМԫСԩЧԩЮԧдԦмԤуԣыԠђԟљԜџԛѥԘѪԘѮԖѱԕѳԔѴԕѴԕѴԕѲԗѯԘѬԙѨԛѣԞќԟіԢюԤцԥнԨеԨЭԪХԪОԫИԬГԫЍԬЊԬЅԬЃԬЁԬϿԬϿԬϿԬЀԬЀԬЁԬЂԬЃԬЃԬЄԬЃԬЃԬЃԬЁԬЁԬϿԬϿԬϽԬϻԬϹԬϷԬϴԫϱԬϯԫϫԫϩԫϥԪϡԪϞԪϙԩϕԨϐԧϋԦφԥοԤκԢδԡήԞΧԝΡԚΛԘΔԖΎԓΈԐ΂ԍͼԋͶԈͲԅͭԃͨԁͥӿ͢Ӿ͠Ӽ͞Ӽ͜ӻ͝Ӽ͝Ӽ͞Ӿ͠ԀͣԃͨԅͭԉͳԍͼԒ΅ԖΏԛΜԟΫԤιԧϊԩϛԬϫԬϻԫЊԫЖԫСԩЪԨаԧдԧзԧзԧеԨвԩЬԪХԪМԬБԬІԬϹԫϬԪϞԨϑԦσԣζԟΪԜΞԗΔԔΊԐ΂ԍ͹ԈͳԆͮԃͨԀͤӾ͡ӽ͞ӻ͜ӻ͛Ӻ͚ӹ͚Ӻ͚ӻ͛Ӽ͝Ӽ͞ӿ͡ԀͣԂͧԄͫԆͮԈͲԊ͵Ԍͺԏ;Ԑ΁ԑ΅ԓΉԕΌԖΎԗΒԘΔԘΕԙΘԚΘԙΘԚΙԙΘԙΗԙΕԘΕԗΒԗΑԖΐԕ΍ԕ΍Ԕ΋ԔΊԔΉԓΈԓΉԓΈԔΊԔΊԕ΍ԖΐԗΓԚΗԛΝԜ΢ԟΨԡήԢεԥμԥσԧϊԩϑԩϗԪϟԫϥԫϫԬϰԫϵԬϺԬϾԬЀԬЃԬЄԬЄԬЅԬЅԬЃԬЂԬЀԬϾԬϻԬϹԬϵԫϱԬϭԫϩԫϥԪϠԪϛԩϗԨϒԨώԧωԦυԥπԥνԣθԢδԡΰԠάԟΨԝΤԝΠԛΜԚΚԘΖԘΓԗΑԕΏԕΌԕ΋ԓΊԔΉԓΉԔΊԔΊԕ΍ԖΐԘΔԚΙԛΞԟΦԠήԣθԦρԧύԩϙԫϥԬϳԬЁԬЎԪЛԪШԧгԦнԤцԢэԠђԟјԞњԞќԝѝԝѝԞћԟљԟєԢѐԣъԤуԦкԨвԩЩԪПԬЕԬЋԫЀԬϷԬϬԪϣԪϚԨϑԧψԥρԤκԢγԠάԞΦԜΡԛΛԙΗԗΑԕ΍ԓΉԒΆԐ΂ԏ;ԍͼԌ͹ԋͶԉ͵ԉͲԇͱԇͰԇͮԆͯԆͮԇͯԇͰԈͱԊ͵ԋͷԍͼԐ΁Ԓ·ԖΎԘΕԜΟԟΨԢγԤξԧϋԪϗԪϥԬϳԬЀԬЎԪМԪШԧеԥсԢьԟїԜѠԙѪԕѳԑѻԎ҄ԊҋԆґԃҙӾҞӻҥӸҩӴүӰҳӮҸӪһӧҿӥӂӣӄӠӈӟӉӝӋӛӌӛӎәӎәӏәӐәӏәӏӚӎӛӎӜӌӝӊӟӉӡӆӣӄӦӁӧҿӪҼӭҸӯҵӱҲӴүӶҬӹҨӺҦӼҢӿҟԀҜԁҚԄҗԄҔԆҒԈҐԈҎԊҋԋ҈Ԍ҆Ԏ҄ԏҁԐѾԒѹԔѶԖѱԙѫԚѤԝўԠіԢэԤхԦлԧвԪШԪОԫЕԬЌԬЃԬϺԬϱԫϪԪϢԪϝԩϖԨώ"],["Trabzon","Erzurum",30,[924174,11748],"ԦτԦτԦυԦφԧψԧϋԨώԩϕԪϝԫϪԬϼԬВԩШԦмԢэԞјԝѠԚѦԘѫԗѯԕѴԓѷԑѼԏҀԎ҄Ԍ҇ԊҋԈҎԇҐԆғԄҔԄҖԄҖԄҗԄҕԄҕԆҒԇҐԉҍԌ҈ԍ҃ԑѾԓѷԖѰԙѩԜѡԟљԡёԣщԥрԦиԩаԩЩԪСԫЙԫГԬЍԬЈԬЂԬϾԬϹԬ϶ԫϳԬϱԫϮԬϮԫϬԬϬԫϭԫϭԬϯԫϱԬϳԬϷԬϺԬϿԬЃԬЈԬЏԫДԫЛԪТԩЩԨбԦйԥтԣщԡђԞљԜѢԘѩԗѱԓѸԐѾԍ҄ԋҊԈҎԆҒԄҕԃҘԁҚԁқԀҜԁқԂҚԂҘԅҕԆҒԈҎԋ҉Ԏ҃ԐѾԓѸԖѱԙѩԜѢԞљԡђԣщԤсԧиԨаԪШԪРԫИԫБԬЈԬЁԬϺԬϳԫϬԫϥԪϟԪϘԨϓԧόԧφԥρԤλԣζԡΰԠΫԞΧԝΡԛΜԙΗԗΓԖΎԓΊԒ΅Ԑ΂ԎͽԌͺԋ͵ԈͲԆͯԅͫԂͨԁͥӿ͢Ӿ͠Ӽ͝ӻ͛ӹ͚ӹ͘Ӹ͘Ӹ͖ӷ͗Ӹ͖Ӹ͘ӹ͘Ӻ͛Ӽ͝Ӿ͡ԂͦԄͫԉͳԍͼԓΆԗΒԜΠԡίԥπԨϒԫϥԬϸԫЌԫПԨбԤтԠѓԜѢԖѱԐѾԊҋԄҖӽҡӶҬӮҵӨҿӠӇӘӐӐӘӉӟӁӦҸӭҲӱҫӷҤӻҞӿҙԂҔԅґԇҍԈҌԊҊԊ҉ԋ҉ԋҊԋҊԊҋԉҍԉҏԈґԇҒԆҕԄҖԄҙԂҙԂҜԁҜԀҝԀҝӿҝԀҜԀҜԀҜԁҚԁҘԂҘԃҖԄҕԄҔԅҔԅғԅҕԅҕԄҘԃҙԂҝԀҠӾҤӻҩӸҮӴҳӰҺӬҾӨӅӣӉӞӏәӓӕӘӑӛӍӞӉӡӇӣӄӥӂӥӂӦӀӦӁӥӂӥӂӣӃӢӆӠӇӞӊӜӌәӏӖӒӔӕӐӘӍӛӋӝӇӡӃӣӁӦҽөҺӫҷӮҳӱұӲҭӵҫӷҧӹҦӺҢӼҡӽҠӾҟӿҟӾҟӾҢӽҥӺҩӸҮӵҵӯһӪӄӣӌӜӕӓӞӊӦӁӮҶӵҮӺҥԀҝԃҗԆґԉҎԊҋԊҊԊҊԊҌԉҍԇҐԅҔԃҘӿҜӽҢӹҨӵҭӰҳӭҹӨҽӥӃӠӈӜӋәӐӕӒӓӖӐӘӎӚӍӛӌӜӌӜӋӝӌӜӌӜӍӛӏәӐӘӒӖӔӕӖӒәӏӚӎӝӋӟӉӡӆӢӅӥӂӦӁӨҾөҽӪҼӫҺӬҹӭҸӮҷӯҶӯҵӰҴӰҴӰҳӱҳӲҲӱҲӲұӳұӲҰӳҰӴҰӳүӴүӴҮӵҮӵҭӵҭӵҭӵҭӶҬӵҭӶҬӵҭӵҭӵҮӳҮӳҰӲҲӰҴӯҶӬҹөҼӦӁӢӅӞӊӘӐӒӖӋӝӃӤҺӫҰӳҥӻҚԁҎԉҁԎѵԔѪԙўԝѕԠьԢхԤпԥнԦлԦмԦпԥтԥшԣюԢєԠѕԟюԢиԦИԫϴԬϗԩοԤΜԙͭԆ͂Ӧ̶ӟ̶ӝ̠Ӈ̟Ӈ̠ӈ̠Ӈ̛ӂ̕һ̕Һ̕һ̖Һ̕һ̎Ҳ̍Ұ̍ү̌Ұ̌Ү́ҝ́Ҟ˼ҕ˯Ѽ˦ѧˤѠ˥ѣ˧Ѫ˫Ѳˮѻ˲҃˸ҍ˼җ̃ҡ̋Ҭ̒ҷ̜Ӄ̦ӎ̲Ӛ̿ӥ͌Ӱ͛ӻͪԃͺԌΉԔΙԙΨԟζԣτԦϐԨϜԩϦԫϰԬϹԬЀԬЈԬЏԫЗԫПԫШԩгԨоԥюԢѝԝѯԖ҂ԏҖԃҫӷҾӨӐӗӠӇӯҵӻҤԅҔԎ҃ԔѵԚѦԟљԢэԥсԦзԩЭԪФԫМԫЕԫЏԬЊԬЅԬЁԬϾԬϽԬϻԬϻԬϻԬϼԬϿԬЁԬЅԬЈԫЎԬВԫЙԪРԪЧԨЯԧиԥрԢыԠєԝўԙѩԕѲԑѽԌ҇ԆҒԀҜӺҦӲҲөҼӟӈӕӔӉӟҺӫҬӶҚԁ҇ԌѴԔџԝщԣдԧПԪЋԬϹԬϨԫϙԩϋԨοԥεԢάԠΣԝΝԛΗԚΓԗΐԖ΍ԕ΍ԕΎԖΐԖΖԙΛԚΥԞΰԡνԥύԧϟԪϲԬІԬЙԫЭԨнԦюԢћԞѧԙѰԖѺԓҀԏ҆ԍҋԉҎԈҒԇҔԄҖԄҗԃҘԃҗԃҖԄҔԅҐԇҊԋ҃ԎѹԒѬԘќԞшԣгԧКԫЀԬϦԫόԧγԣΟԛ΋ԕͼԍͰԇͤԀ͜Ӽ͕Ӷ͐ӳ͋ӯ͇Ӭ̈́Ӫ͂Ө̀Ӧ̾Ӧ̾ӥ̽Ӥ̽ӣ̼Ӥ̽ӣ̼Ӥ̽Ӥ̾ӥ̿ӥ̀ӧ͂Ӫ́Ӫ͆ӫ͉ӭ͋Ӱ͎Ӳ͒Ӵ͖ӷ͚Ӻ͞Ӽ͢ԀͨԂͭԆʹԉ͹Ԍ΁ԐΉԓΐԖΙԚΣԝέԡιԣυԦϓԩϣԪϴԬЈԬНԫгԧьԢѥԛѾԐҗԃҭӵӃӤӔӓӥӂӲұӽҢԅғԍ҆ԑѺԖѱԚѨԜѠԞћԠѕԠёԢэԣыԣшԤчԤхԤфԤуԥтԤтԥтԥсԥрԥрԥпԦоԦоԥмԦмԧкԦйԧзԧжԨдԨвԨаԨЮԩЭԩЪԩШԪЧԩФԪУԪСԫРԪОԫНԫЛԪЛԫЙԫЙԫИԫЗԬЖԫЖԫЖԫЕԬДԫЕԫЕԬДԫЕԫДԫДԬДԫДԫДԬЕԫДԫДԬДԫДԫДԬЕԫДԫЕԫЕԬЖԫЖԫИԫЙԫЛԪОԪРԪУԪШԨЭԨдԦлԤфԡѐԝўԗѮԎҁԄҗӴҭӣӄӑӗӁӦ"],["Erzurum","Van",30,[1056052,129218],"Ӎ̥ӑ̩ӛ̲Ӧ̀ӳ͐ԀͤԌͺԖΏԟΦԤνԨϐԫϣԫϳԬЀԬЋԫВԬЖԫИԫИԫЕԬЏԫЉԬϿԬϴԫϩԪϛԨώԥρԢδԟΨԛΝԘΔԕ΍ԒΆԐ΂ԏ;ԍͼԍͻԌͺԍͺԎͼԎͿԐ΀ԑ΅ԓ·ԕΌԖΐԘΕԚΙԛΝԝ΢ԞΥԟΪԡήԡαԣεԣθԤμԥοԥςԦυԧχԧϋԨύԨϑԩϓԩϗԪϙԩϝԫϡԫϤԫϩԫϬԬϱԫϵԬϺԬϾԬЂԬЇԬЌԬЏԫДԫИԫМԪПԪТԪХԩЧԪЩԩЪԨЫԩЫԩЫԩЪԪЩԩЧԪЦԩФԫРԪОԫЙԫЖԬВԫЎԬЉԬЅԬЀԬϼԬϷԬϳԫϯԬϫԫϧԪϤԫϡԪϞԪϝԩϛԪϚԩϙԪϚԪϚԩϛԪϝԪϟԫϢԫϦԫϩԫϮԬϳԬϸԬϾԬЄԬЊԫАԫЗԫОԪФԩЪԨаԧжԦлԥрԤфԤчԢыԢьԢяԢяԡяԢюԢьԢыԤцԤуԦоԧиԧбԩЪԫТԪКԬАԬІԬϽԬϲԫϨԪϞԨϔԧωԥρԣηԡήԞΦԜΞԙΗԖΑԔΊԒ΅ԏ΀Ԏͼԋ͸ԊʹԈͲԆͯԆͮԅͫԄͫԄͪԃͩԃͩԄͩԃͩԄͫԄͫԅͬԆͮԇͯԈͲԉͳԋͶԌ͹ԍͼԏͿԐ΂ԒΆԓΉԕ΍ԗΐԘΕԚΙԛΝԝ΢ԞΥԠΫԠήԢγԣηԤμԥπԦτԧψԧόԩϏԨϓԩϗԪϙԪϝԪϠԪϢԫϤԫϧԫϨԫϫԬϬԫϭԬϯԫϰԬϱԬϲԫϳԬϵԬ϶ԬϸԬϺԬϽԬϿԬЃԬІԫЋԬАԫЗԫНԩЦԩЯԦйԤхԡѐԝўԘѫԓѸԌ҆ԆҔӽҠӶҫӯҶӧҿӡӇӚӎӕӓӒӗӎӚӌӜӋӜӋӝӌӜӍӛӐәӒӕӖӓәӏӝӋӠӇӤӃӧҿӪҽӫҹӭҸӮҷӮҸӬҸӫҺөҽӧӁӣӄӟӈӜӌӗӑӓӕӐәӌӜӈӟӅӣӂӤӀӧҾӨҽөҼӪһӪһӫһӫһӪһӫһӫһӪһӫһӪҼӪҼӪҼөҽөҾөҾӨҿӧӀӧӀӦӂӥӁӥӂӦӂӥӁӥӁӥӁӦӀӧҾӨҾӨҼӪҺӫҹӬҷӮҶӯҴӯҳӱҲӲҲӱҳӱҳӱҵӯҶӮҺӬҽөӀӧӄӢӉӟӍӛӒӖӗӑӜӍӠӇӥӂөҽӬҹӱҳӳҰӶҫӹҨӼңӽҠԀҝԂҙԄҕԆғԈҎԊҋԌ҆Ԏ҃ԑѾԒѹԕѴԗѮԚѧԛѢԞњԠєԣьԤфԥоԧеԩЯԩШԪРԫЛԬГԫЎԬЉԬЃԬϿԬϺԬϷԬϳԫϱԬϮԫϭԫϬԬϫԫϫԫϪԫϬԬϭԫϮԬϰԬϲԫϵԬϸԬϻԬϽԬЁԬЅԬЈԬЌԫЏԬВԫЖԫЙԫМԪПԪТԪФԩЧԪЪԨЫԩЮԨбԨвԧеԧзԦйԦмԦоԥрԤфԤцԣщԢэԡѐԠѓԟјԞћԝўԛѣԚѦԙѪԗѭԖѱԕѴԓѷԒѺԑѼԐѾԐҀԎ҂ԏ҂ԍ҃Ԏ҄Ԏ҃Ԏ҂ԏ҂ԏҀԐѿԑѽԑѺԓѸԔѶԕѳԗѯԘѬԙѪԚѥԛѢԝџԞќԟјԟєԡђԢюԢыԤшԣхԥтԥрԦнԦлԧйԧзԧеԧдԨгԨвԨбԨбԨбԧбԨгԨгԧдԧзԧиԦмԥоԥтԤхԣщԢэԡёԠѕԞљԝѝԜѡԚѥԚѩԗѬԗѰԕѴԓѷԒѺԐѾԎ҃Ԍ҆ԊҌԆґԂҙӽҡӶҬӭҸӡӇӐӗҽөҤӺ҈ԋѩԙшԣЪԩЍԫϴԬϟԪώԨρԥζԣήԠΨԟΤԝΠԝΝԛΛԚΙԚΘԙΕԙΔԘΒԗΏԖΌԔ·ԓ΂ԐͼԍͳԉͪԄ͞Ӽ͑Ӵ͂Ө̱ә̡ӈ̐Ҵ́ҝ˴҆˩Ѯˢј˛у˙в˖У˕И˔А˔Ћ˕Ї˔Ї˔І˔Ј˔Ћ˔Ў˕Д˕И˖Р˖Ч˘а˚й˜х˟ёˤѠ˩Ѯ˰Ѿ˸Ҏ́Ҟ̊Ҭ̕Һ̟ӆ̧ӏ̮ӗ̳ӛ̶Ӟ̷Ӟ̵ӝ̱ә̬ӕ̦Ӎ̝Ӆ̖һ̎ұ̅ҥ˿Қ˹Ґ˳҄ˮѼ˫ѳ˩ѭ˦ѧ˥Ѥ˥ѡˤѢ˥Ѥ˦ѧ˨Ѭ˫ѳˮѺ˳҃˷Ҏ˽җ̅ң̋ү̕ҹ̝Ӆ̨ӏ̱Ӛ̼ӣ͇Ӭ͒Ӵ͜ӻͨԂͲԉ;ԎΊԔΖԘΣԞΰԡνԤόԧϚԪϨԫϵԬЃԫЏԬКԫХԪЮԨеԧмԦсԥхԤцԤшԣчԣцԤуԤсԦмԥиԧвԨЮԨШԪТԪМԪЖԬАԫЊԬЅԬЀԬϻԬ϶ԬϱԫϮԬϪԫϧԫϤԫϢԪϠԪϞԪϜԪϜԪϛԪϚԩϚԪϚԩϚԪϜԪϜԪϞԪϠԪϢԫϦԪϨԫϬԬϱԫϴԬϺԬϿԬЅԬЌԬВԫКԫСԪЪԩбԨкԧтԤъԣѓԠњԞѣԛѪԙѲԕѹԓѿԐ҅ԍҋԊҏԇҕԄҙԃҝӿҠӾҤӻҦӺҪӷҬӶүӳҲӲҴӰҷӮҹӬҽөҿӧӃӤӇӡӋӝӏәӓӕәӏӝӋӣӄөҽӮҷӴүӹҧӾҟԃҗԇҐԌ҇ԐѿԒѹԖѲԘѫԚѦԜѢԝўԝћԟњԟїԟїԟїԟїԟјԞљԞћԞѝԜџԜѢԚѤԚѧԙѩԘѬԗѯԖѱԔѴԔѶԓѸԒѺԑѼԐѾԐҀԏҁԎ҃ԍ҄ԍ҅Ԍ҇ԋ҈ԋҊԊҋԉҌԈҍԈҏԇґԆҒԆғԄҕԃҗԃҘԂҙԀҜԀҜӿҟӾҠӽҡӼңӻҤӺҦӹҧӸҨӸҪӷҪӶҬӵҬӶҭӴҭӵүӴҮӳүӴүӴүӴҮӴүӳүӵҮӴҮӵҭӵҭӶҬӷҫӷҪӸҩӸҨӺҦӺҦӻҥӼңӼҡӾҡӾҟԀҝԀҜԁқԂҙԂҘԄҗԄҕԅҔԆҒԇґԇҐԈҎԉҍԉҌԊҊԋҊԋ҉Ԍ҇Ԍ҇Ԍ҅ԍ҅Ԏ҄Ԏ҃Ԏ҃Ԏ҂ԏҁԏҁԏҀԏҀԐҀԏҀԐѿԏҀԐҀԏҀԏҀԏҀԏҁԏҁԏҁԏҁԎ҃Ԏ҂Ԏ҃ԍ҄ԍ҅ԍ҆Ԍ҆Ԍ҈ԋ҉ԊҊԊҋԉҍԈҎԇґԆҒԅҔԃҖԃҘԁқӿҞӾҠӼҢӺҦӹҧӷҪӶҭӴҮӲҰӲҲӰҴӰҴӯҶӯҵӯҶӯҵӰҴӰҳӳұӴҮӷҫӹҧӼңӿҝԂҙԆҒԊҋԍ҅ԐѾԓѷԗѰԙѨԜѢԞћԟѕԡѐԣыԣчԥфԤсԦпԥоԦоԥоԦоԥпԥрԥтԤфԤцԣшԣъԢэԡюԡѐԡђԠђԡєԟѕԠѕԠєԠѕԠѕԠѓԠєԠѓԡђԠёԡђԡёԡёԡёԠёԡєԟїԜўԘѬԐѾԄҕӵҭӤӂӕӓӉӟҾӨҲӱҠӾ҂ԎўԜзԦИԫЂԬϲԬϩԫϙԩΫԟΎԔ͢ӿ͢ӿ͙ӹ͊ӯ͊Ӯ͋ӯ͊Ӯ̓ө̿Ӧ̿ӥ̿Ӧ̾Ӧ̿ӥ̷ӟ̶Ӟ̶ӝ̶Ӟ̵ӝ̨Ӑ̨Ӑ̤ӌ̑ҵ̅ң˼Җ˺Ғ˹ґ˸ҏ˸ҍ˶Ҍ˶Ҋ˴҈˴҇˴҅˲҄˲҃˲҂˲҂˱҂˳҃˲҅˴҆˵҉˷ҍ˺ґ˻ҕ̀қ̂Ҡ̇ҧ̋ҭ̏Ҵ̕Һ̛Ӂ̠ӈ̦ӎ̬Ӕ̱ә̷ӟ̼ӣ̀ӧͅӪ͉Ӯ͍ӱ͐Ӳ͓ӵ͕ӷ͗Ӹ͙ӹ͛ӻ͛Ӻ͝Ӽ͝Ӽ͝Ӽ͝Ӽ͞Ӽ͝Ӽ͝Ӽ͝Ӽ͜ӻ͜ӻ͜Ӽ͜ӻ͜ӻ͛ӻ͜ӻ͜ӻ͝Ӽ͝Ӽ͟Ӽ͟Ӿ͡ӾͣԀͤԀͧԂͨԃͬԅͮԆͰԇͳԉͶԊ͹Ԍͼԍ;ԏ΀ԏ΄ԑ΅ԒΈԓΉԓΌԕΌԕΏԕΏԗΑԖΒԗΒԗΓԘΔԘΔԘΔԘΕԘΕԘΕԘΕԙΕԘΖԘΖԙΖԙΖԙΗԙΘԙΙԙΙԚΛԛΜԛΝԛΠԜ΢ԝΥԞΨԟάԠίԡδԢθԣξԥσԥϊԧϑԩϘԩϠԪϨԫϰԬϹԬЁԬЋԫДԬНԪЦԪЯԨйԧрԥщԣђԠљԟѡԜѨԙѯԖѶԔѽԑ҃Ԏ҈ԋҎԈғԆҘԂҝԀҠӾҤӻҧӹҪӸҬӵҮӵүӴүӳүӴҮӴҭӵҫӷҨӸҤӼҟӾҙԂғԆҋԉ҃ԎѺԒѯԗѥԚњԞёԡъԣ"],["Ankara","Kayseri",30,[340755,127046],"ҌԊ҅ԌҁԐѽԐѼԑѺԓѷԓѵԔѳԕѲԖѱԖѱԖѰԖѰԖѯԗѱԖѰԖѱԖѱԖѱԖѰԖѰԗѭԗѪԙѧԙѣԜўԜљԟѓԠыԣхԤнԥеԨЬԨУԪКԫВԬЊԫЃԬϽԬϹԬϵԬϲԬϰԫϯԬϯԫϯԬϯԫϱԬϱԬϴԫϵԬϷԬϺԬϼԬϿԬЂԬЃԬІԬЉԬЊԬЋԫЍԬЎԬЏԫАԬБԫБԬГԫГԬДԫЕԫЖԬЗԫЙԫЙԫЛԪНԫОԪРԫТԪФԪЧԩЩԩЭԩЯԨдԨиԦоԦуԤщԣѐԡљԟѢԛѭԘѺԒ҇ԌҖԃҧӹҹӭӋӜӝӋӮҷӽҢԉҋԔѶԜѡԡэԧлԨЫԫМԬЏԬЃԬϹԫϯԫϨԫϡԩϛԩϗԩϑԨϏԧόԧϊԧωԧψԧϊԧϋԨώԨϒԪϗԪϝԪϤԬϬԫ϶ԬϿԬЊԫЕԫСԨЭԧиԤхԡѐԞћԚѦԖѰԓѹԎҁԋҊԇҐԃҗԀҝӻңӹҩӵҭӱҲӮҶӫһӨҿӤӂӡӇӞӊӚӎӗӑӓӕӐәӌӜӈӟӅӣӁӥҽөҺӬҶӮҳӱүӳҬӶҩӸҦӹңӼҡӾҝӿқԁҘԃҖԄҔԅґԆҐԈҍԈҍԉҊԊҊԋ҈ԋ҈Ԍ҆Ԍ҇Ԍ҇Ԍ҇Ԍ҉ԋҊԊҍԉґԇҔԅҙԂҞӾҥӻҬӶҵӯҾӨӈӠӓӕӝӊӪҽӴҮӿҞԈҎԑѽԘѫԞљԤшԦжԪЦԫЖԬЉԬϻԬϰԪϥԪϜԩϔԧόԧφԥρԤλԣθԢδԢβԡΰԡίԡήԠίԡΰԢΰԢγԢδԣζԣιԤλԤνԥοԦςԦσԦυԦφԧψԧψԦωԧϊԧωԧωԧψԦφԧυԥσԦρԤξԤλԤιԢζԣδԡβԡΰԡίԡήԠέԡήԠήԡΰԢαԢγԣθԤλԥςԧψԨϏԪϚԪϤԬϯԬϽԬЋԪКԪЩԦкԣъԞњԘѪԓѹԌ҇ԅҔӾҟӷҪӱҲӬҺӦӁӢӅӞӊӛӍӘӐӗӒӕӒӕӔӔӓӖӔӖӒӗӐәӏӜӍӝӊӠӈӣӄӦӁӨҾӬҺӮҶӱҳӳүӶҬӹҨӻҤӽҢӾҞԁҜԂҘԄҗԄҔԆғԆҒԇҐԇҐԈҐԇҐԇґԆґԆғԄҕԃҗԂҙԀҜӿҟӼңӹҧӷҪӴүӱҲӮҷӪҼӧҿӣӄӟӉӜӌӘӐӔӔӑӘӍӛӊӞӆӠӄӤӂӥҿӧҽөҼӪҺӫҹӭҷӭҸӭҷӮҷӭҸӭҹӭҺӫһӫҼөҿӨӀӦӃӥӄӢӇӡӉӞӌӝӎәӒӗӔӔӗӑӛӍӞӊӡӆӥӂӨҾӬҺӯҵӳҰӷҫӹҦӾҠԁҚԅҕԉҍԌ҇ԏҀԒѹԖѲԘѫԛѣԞѝԟѕԢяԣшԥсԦлԨгԨЮԪЧԪСԪМԬЖԫВԬЎԫЊԬІԬЄԬЀԬϾԬϽԬϺԬϹԬϹԬϹԬϸԬϺԬϻԬϽԬϿԬЃԬЅԬЊԫЎԬВԫИԪНԪТԪШԨЮԨдԦкԥпԤцԣъԡѐԠѕԞљԝўԜѡԚѥԚѨԘѫԘѬԗѯԖѯԖѱԖѱԖѱԖѱԖѱԖѱԖѰԗѯԖѯԘѭԘѬԘѫԙѪԙѨԚѧԚѥԛѣԜѣԜѡԜџԝѠԜўԝўԝѝԝўԝўԝўԝџԜѠԜѡԛѣԚѥԚѧԙѪԗѭԖѱԕѵԒѹԐѾԎ҃ԋҊԇҏԄҖԀҝӻҤӵҬӰҴӪҽӢӅӛӍӒӖӊӞӀӦҸӭҮӴҦӻҜԀҔԅҌԉ҄ԍѽԑѷԓѱԖѫԙѧԙѣԛѠԝўԝћԝњԟјԞјԟїԠіԟѕԟѕԠѕԠєԠєԠѓԠєԠѓԡѓԠѓԠѓԠѓԡђԠѓԡѓԠѓԠѓԠєԡѕԟіԠјԞњԟќԝџԝѢԛѦԚѨԚѬԗѰԗѴԕѸԓѻԑҀԏ҄Ԏ҈ԋҌԉґԇҔԅҙԂҜԀҠӾҤӻҨӹҫӶҰӳҴӱҸӭҼөӁӦӅӢӊӞӏәӓӕӘӐӝӋӡӆӦӁӪҼӮҶӲұӶҬӺҧӽҡӿҝԃҘԅҕԆҐԉҍԋҊԌ҇ԍ҄ԏҁԐѿԑѼԒѺԓѸԔѵԕѳԖѱԗѮԘѬԙѩԚѦԛѣԝѠԝѝԞњԟїԡѓԡяԢьԣшԤцԥтԥпԦнԦлԧиԧзԧеԧеԨгԧгԨгԨгԧгԨвԨгԧдԨгԧдԨгԧдԨдԧдԨгԨгԧвԨвԨбԨЯԩЯԨЭԩЭԩЫԩЫԩЫԩЪԩЪԩЪԩЪԩЫԩЫԨЬԩЭԩЮԨЯԨбԧвԨеԧжԧиԦлԦмԥпԥрԤуԤхԤчԣщԣъԢэԡяԡёԠђԠѕԟіԟјԞњԞќԝѝԝџԜѡԛѢԜѣԚѥԚѦԚѧԙѨԙѨԙѪԙѩԙѪԙѪԙѨԙѩԚѧԚѦԛѤԛѢԝѠԝѝԞћԟїԠѓԡѐԣьԣчԥтԥоԧиԧдԩЮԩЪԪФԪПԫЛԫЕԫБԬЍԬЈԬІԬЂԬϿԬϽԬϻԬϹԬϹԬϸԬϸԫϸԬϸԬϺԬϻԬϾԬϿԬЂԬІԬЈԬЍԫЏԬДԫИԪНԫСԩХԩЪԩЯԧгԧиԦмԥсԤхԣщԢьԡѐԠѓԠѕԟјԞљԞњԞќԞќԝќԞќԞћԞњԞјԠїԠєԠђԡѐԢьԣыԤчԤхԤтԥсԦоԥнԦлԧлԦкԦкԧкԦлԦмԥоԥрԥтԤхԣчԣьԡюԡѓԟіԞћԜџԜѣԙѧԘѫԗѰԕѴԒѸԒѼԏҁԍ҄ԋ҉ԉҌԇґԄҕԂҙԀҜӾҡӻҤӹҨӶҫӴүӱҲӯҵӭҸӪҼӨҾӥӂӣӄӢӆӟӈӞӊӜӌӜӌӚӎӚӎӚӎӚӎӛӎӛӍӜӋӝӋӠӈӡӆӤӃӧӀӪҼӭҷӰҴӴҮӸҪӺҥӾҠԀҜԃҘԄҕԆғԇҐԈҎԈҏԈҏԇҐԅҔԃҘӿҝӼңӶҬӰҴөҽӡӆӘӏӐәӆӢҼөҳӱҫӶҢӽҜԀҕԅҏԇҌԉ҉ԋ҆ԍ҆Ԍ҅ԍ҆Ԍ҈ԌҊԊҌԊҐԇғԅҘԃҝԀҡӽҦӺҫӶұӳҵӮһӫӀӦӅӣӊӞӏәӔӔӘӐӜӌӡӆӥӂөҽӭҹӰҴӳүӷҫӹҦӽҢӿҞԃҘԅҔԇҏԋ҉Ԏ҄ԐѾԓѹԕѲԗѭԚѦԝѠԞћԟєԢяԣщԤхԥпԦмԧйԧеԧдԨгԨгԧгԨдԧзԦиԦлԦпԥсԤхԣшԢьԡяԡђԠѕԟїԞљԞћԞћԞќԞћԞњԟїԠєԡяԣыԤфԦмԧгԪШԫКԫЍԬϾԫϨ"],["Kayseri","Adana",30,[567946,262688],"˙г˕Е˔Ё˔ϲ˕Ϥ˗ϖ˙ϋ˚σ˝κ˝ε˟ΰˠΫˡΩˢΦˢΥˢΥˢΥˢΧˡΨˠά˟ή˟γ˜θ˜ν˚σ˙ϊ˘ϑ˖ϙ˖Ϡ˕Ϫ˔ϲ˔ϼ˔Ѕ˕Џ˕К˖Х˘Я˚к˜х˟ѐˢћ˥ѥ˪ѰˮѺ˳҄˷Ҏ˽җ̂Ҡ̈Ҩ̌ү̒ҷ̘Ҿ̜Ӄ̢Ӊ̦ӏ̫Ӓ̮ӗ̳ӛ̶ӝ̹ӡ̼Ӥ̀Ӧ͂Ӫ́Ӫ͇Ӭ͉ӭ͊ӯ͍ӱ͎Ӳ͐Ӳ͒Ӵ͒ӵ͕Ӷ͕ӷ͗Ӹ͘ӹ͚ӹ͛ӻ͝Ӽ͞Ӽ͠Ӿ͢ӿͤԀͦԂͨԂͪԄͭԆͰԇͳԉ͵ԊͺԌͼԎ΂ԏ΅ԒΊԔΏԖΔԘΙԚΟԛΤԞΪԟΰԡεԣλԤπԥφԦϋԨϐԨϔԩϙԩϝԪϡԪϣԫϧԫϩԫϪԫϭԬϭԫϮԫϯԬϯԬϯԫϯԬϮԫϭԫϫԬϫԫϨԫϧԫϤԫϢԪϟԪϜԪϙԪϖԩϓԨϐԨόԨψԦτԦπԥλԥθԣγԢίԡΫԟΦԟΣԝΞԛΚԚΗԙΒԘΐԖΌԔΈԓΆԒ΃ԑ΀ԏͽԏͼԍ͹Ԍ͸ԋͶԊ͵ԊͳԉͳԉͲԈͱԈͱԇͰԈͰԇͰԇͰԇͰԈͱԇͱԈͲԈͳԉͳԉ͵Ԋͷԋ͸ԋͺԍͼԍͿԏ΁ԏ΃ԑ·ԓ΋ԔΎԕΒԗΖԙΛԛΠԜΥԞΪԟίԡεԢλԤρԦχԦόԨϓԨϙԪϟԪϥԫϫԫϱԬϷԫϼԬЂԬЇԬЍԬБԬЖԫЛԪПԫУԪЧԩЪԩЭԩЯԨбԨгԨдԧдԨгԧгԨбԨЯԨЫԩЧԪТԪЛԪГԬЉԬϿԬϱԫϣԫϒԨοԥΪԟΔԘ;ԎͧԂ͐ӳ̽Ӥ̬Ӕ̝ӄ̑Ҷ̉Ҫ̂ҟ˼җ˹Ґ˷ҋ˵҉˳҆˴҅˳҆˴҈˶҉˶Ҍ˹ҏ˺Ғ˻Җ˾Ҙ̀Ҝ́ҟ̄Ң̅Ҥ̆ҧ̈Ҩ̉Ҫ̊Ҭ̋Ҭ̋Ү̋Ү̌Ү̌Ү̌ү̌Ү̌Ү̋Ү̋Ү̌ҭ̋Ү̋ҭ̋ҭ̋ҭ̋Ү̋ҭ̌Ү̌ү̍ү̌Ұ̎ұ̎ұ̏ҳ̐Ҵ̑ҵ̑Ҷ̓ҷ̔ҹ̔Һ̖һ̖Ҽ̘Ҿ̘ҿ̙ҿ̛Ӂ̛Ӄ̜Ӄ̝ӄ̞Ӆ̟Ӈ̠Ӈ̡ӈ̡Ӊ̢Ӌ̣ӊ̤ӌ̤ӌ̥Ӎ̦ӎ̦ӎ̦ӎ̧ӏ̧ӏ̧ӏ̧ӏ̧Ӑ̧ӏ̧ӏ̦ӎ̦ӏ̦Ӎ̥ӎ̥ӌ̤ӌ̣ӌ̣Ӌ̣ӊ̢ӊ̢ӊ̢ӊ̢Ӊ̢ӊ̢ӊ̣Ӌ̤Ӌ̤Ӎ̦ӎ̧ӏ̪Ӓ̫ӓ̮Ӗ̰ә̴ӛ̶ӟ̺ӡ̾ӥ́ӧ͆ӫ͊ӯ͎ӱ͒ӵ͗Ӹ͛Ӻ͟ӽ͢ӿͦԂͪԃͬԆͯԆͲԈͳԊͶԊͷԋ͸ԋ͹ԌͺԌͺԍͻԌͺԍ͹ԌͺԌ͹Ԍ͸Ԍ͸ԋͷԋͷԋͷԋͶԊ͵Ԋ͵ԊͳԉͳԉͳԈͰԈͰԆͮԆͬԅͩԄͨԂͤԁ͡Ӿ͞Ӽ͘ӹ͔Ӷ͎Ӳ͈Ӭ́ӧ̹ӡ̱ә̩ӑ̠ӈ̗ҽ̎ұ̆Ҧ˾Ҙ˶ҋ˯Ѿ˪Ѱ˥ѣˠі˞ъ˛п˙ж˗Ю˗Ч˖У˕С˖Р˖Т˗Ч˗Э˙ж˛с˟ѐˤѡ˫ѳ˵҉̂ҟ̒ҷ̥ӌ̹ӡ͏ӱͤԁ͹ԋ΍ԕΠԜαԢρԥϑԩϞԪϫԫ϶ԬЀԬЉԫБԬЙԫРԪЧԪЬԨбԨзԧмԦрԥхԤщԣэԢђԡїԟњԞџԜѤԜѧԙѬԘѰԗѳԔѸԔѻԑѾԐҀԏ҄Ԏ҅ԍ҆Ԍ҇Ԍ҇Ԍ҇Ԍ҃ԎҁԏѽԐѸԔѱԕѫԙѢԛћԞђԡшԣрԥзԧЮԨЦԪПԪКԫДԫЏԬЎԬЋԫЋԬЋԬЍԬЏԫВԬЕԫКԫПԪФԪЫԩвԨйԦтԥъԣєԠќԝѧԚѲԖѻԑ҇ԌґԇҝӿҨӹҴӰҿӧӋӝӖӒӠӇӪҼӳҰӻҤԂҚԈҎԍ҄ԒѻԕѳԘѬԚѧԛѢԜѠԝџԜѡԚѥԙѪԕѲԒѼԋ҇ԄҖӻҤӱҳӤӃӖӒӉӟҹӫҬӶҟӿғԅ҈ԋҀԐѷԓѲԖѭԗѩԙѦԛѤԚѣԛѣԜѤԚѥԛѨԚѪԘѭԘѱԕѵԔѻԒҀԐ҅ԍҊԊҐԇҕԄқԁҠӾҤӻҩӸҭӵҰӳҴӰҷӭҺӬҼӪҾӨҿӧӀӧӀӦӀӧӀӧҾӧҾөҼөһӫҺӫҹӭҸӭҷӭҷӯҵӮҵӰҴӯҴӰҴӱҳӰҳӱҳӱҲӱҳӱҳӱҲӲұӱұӳҰӳҭӵҬӶҩӸҥӺҢӽҝӿҗԃґԇҋԊ҃ԎѺԒѲԕѨԚѝԝђԠцԤкԦЭԩПԪВԬЃԬϴԬϦԪϗԪωԦμԤίԡ΢ԝΘԚΎԕ΅Ԓͽԍ͵ԋͰԆͩԄͤԀ͠Ӿ͝ӻ͙Ӻ͘ӹ͗ӷ͖ӷ͕ӷ͖ӷ͕ӷ͖ӷ͖ӷ͖ӷ͘Ӹ͘ӹ͙ӹ͚Ӻ͜ӻ͝ӽ͠ӽ͡ӿͥԀͧԃͫԄͯԆͲԉͷԋͼԍ΁Ԑ·Ԓ΍ԕΔԘΛԛΣԝάԠεԢνԥχԦϑԩϚԩϣԫϬԫϵԬϼԬЄԬЊԬАԫЖԫЛԫПԫУԪЧԩЪԩЭԩаԨвԨдԧзԧйԧмԥпԦфԤшԣюԢѓԠћԞѣԛѫԙѴԔѽԑ҆ԌҐԇҚԂҢӼҬӶҲӱҺӬҿӧӂӥӄӣӅӣӂӤҾӨҷӮҭӵҠӾҐԇѾԐѩԙѕԠтԤвԨЦԪПԪМԫНԪФԪЯԨоԦяԡѣԛѸԓҌԊҞӾҰӳҾөӊӝӔӕӛӌӢӆӦӁөҼӫһӬҹӬҺӫҺӪһөҾӦӀӤӃӠӈӛӌӗӑӒӗӋӝӄӣҽөҴӰҬӶҢӼҚԂҐԇ҇ԋѿԐѷԔѯԗѨԙѢԛѝԞњԞїԟіԟѕԠіԟјԟќԞѠԜѥԚѬԘѴԕѽԐ҈ԌҔԅҠӾҰӳҿӧӏәӠӈӯҵӾҟԊ҉ԖѲԝќԤчԧгԪТԬДԬІԬϽԫϳԬϭԫϧԪϣԪϟԪϜԪϚԩϙԩϗԪϗԩϖԩϕԨϕԩϔԩϔԩϓԨϒԨϑԩϐԧϏԨώԨόԧόԧϊԧωԧωԧχԦψԧχԧψԧωԧϊԧϋԨώԨϐԩϔԩϗԪϜԪϠԫϥԫϪԫϯԬϴԬϹԬϾԬЃԬЇԬЋԫЎԬВԫЕԫИԫКԫМԪНԫПԪСԪТԪУԪЦԩШԩЫԨЭԨвԧеԧкԥсԣцԢяԟїԜѡԘѫԕѴԏѿԋҊԅғԀҝӻҥӵҬӮҷ"],["Tekirdağ","Edirne",14,[-99848,11304],"ШͺЧ͹Х͹Ф͹С͸Р͸НͷКͶЗͶЕͶБ͵ЏʹЋ͵ЉʹЅʹЂʹϿʹϼʹϹ͵϶ʹϳʹϰ͵ϮͶϬ͵ϪͶϩͶϧͶϧͶϧͶϦͷϦͶϦͷϧͶϦͶϨͷϧͶϩͶϩͶϩ͵ϫͶϫͶϫ͵ϫͶϬ͵ϫͶϫ͵ϫͶϫͶϪ͵ϩͶϧͶϦͷϦͶϣͷϣͷϢ͸Ϡͷϟ͸Ϟ͹ϝ͸Ϝ͹ϛ͹Ϛ͹ϛ͹Ϛ͹ϙ͹ϚͺϚ͹Ϛ͹ϛ͹Ϝ͹Ϝ͹Ϟ͸Ϟ͸ϟ͸ϡ͸ϡͷϢͷϣͷϤͷϥͷϦͶϧͷϧͶϩͶϪ͵ϫͶϬ͵ϭͶϮ͵ϯ͵ϰ͵ϱ͵ϲʹϵ͵ϵʹϸʹϺ͵ϼʹϾʹЂʹЃʹЇʹЊʹЍ͵Б͵Е͵ИͶНͷР͸Ф͹ЩͺЭͻв;е;л΁о΃у΅ч·ыΊя΍єΏїΒњΕѝΘѡΚѣΝѥΠѧΡѨ΢ѪΤѪΦѫΥѬΦѫΧѫΦѫΥѩΤѩΣѦΠѥΟѡΛџΙћΖїΓєΏя΍ыΊцΆр΄л΁жͿаͼЫͻЦ͹Р͸НͷЗͶД͵Џ͵Ќ͵ЈʹІʹЂʹϿʹϼʹϺʹϹʹ϶͵϶ʹϴ͵ϳʹϳ͵ϲʹϲ͵ϲ͵ϲ͵ϳʹϴ͵ϴʹ϶͵϶ʹϸʹϹʹϼʹϽʹϿʹЂʹЄʹЇ͵ЉʹЌʹЎ͵Б͵Г͵ЕͶИͶКͷМͶО͸РͷС͸У͹Х͹Х͹Ч͹ШͺЩͺЩͺЫͻЫͻЫͻЬͻЬͻЭͻЬͻЬͼЬͻЬͻЬͻЫͺЪͻЩͺШͺЦ͹Х͹Т͸П͸МͷЙͶД͵Џ͵ЉʹЂ͵ϻʹϲʹϩͶϠ͸ϗͺύ;τ΁μΆεΊήΏΨΓΣΗΟΛΛΟΙ΢ΖΤΔΦΓΨΒΪΑΪΑάΐάΏέΏήΏέΎήΏήΎήΏήΎήΏήΎήΏήΏήΎέΐήΏάΏέΐάΐέΐΫΑάΐΫΑΫΑΫΑΪΒΪΒΩΓΩΒΨΓΨΔΨΓΨΓΧΔΨΔΧΓΨΔΧΓΨΔΧΓΨΓΩΒΩΒΩΑΫΑΫΐάΏάΏήΎί΍ΰ΍ΰΌβ΋γ΋γΊεΉεΊζΉζΉηΈζΉηΉζΉηΉζΊεΉε΋δ΋δ΋β΍α΍ίΎίΐέΐΫΒΪΒΩΔΧΕΦΖΤΗΤΘΡΚΡΚΠΜΞΜΞΞΜΞΜΠΚΠΚΡΚΡΘΣΘΣΗΤΗΥΕΦΕΧΔΨΔΩΒΪΑΫΐέΐίΎΰ΍γ΋εΊθΈκΆξ΅ρ΃τ΂ψͿό;ϏͽϓͻϗͻϚ͹Ϟ͸ϡ͸ϤͷϦͶϪͶϬ͵Ϯ͵ϯ͵ϲ͵ϲ͵ϳʹϵ͵϶ʹ϶ʹϸ͵ϹʹϹʹϹʹϻʹϺʹϻ͵ϺʹϻʹϻʹϻʹϺʹϹʹϸʹ϶͵ϳʹϰ͵ϬͶϧͶϡ͸Ϛ͹ϑͼψ΀ν΅γ΋ΩΒΠΛΗΣΐάΌγ·ι΄ο΂σ΀χͿψͿϊͿϊͿϊͿϊͿω΀χ΁υ΂τ΃ρ΄ο΅νΆλ·ιΉηΊε΋γΌβΌαΎίΎίΎίΎίΎήΎί΍ί΍ΰ΍αΌβ΋γΊδΉζΈι·κ΅μ΄ο΃ρ΂τ΀φͿω;όͽϏͼϑͻϕͺϗͺϚ͸Ϝ͸ϟ͸ϢͶϤͷϦͶϨͶϪ͵Ϭ͵ϬͶϮ͵ϯ͵ϰ͵ϰʹϰ͵ϰ͵ϱ͵ϯ͵ϰ͵ϯ͵ϭͶϭ͵ϫͶϩͶϨͷϦͷϤͷϣͷϠ͸ϟ͹ϝ͹ϛ͹ϙͺϘͻϖͺϕͼϓͻϓͼϑͼϑͽϑͼϐͽϏͼϐͽϐͼϐͽϏͼϑͽϐͼϒͻϒͼϒͼϓͻϔͻϔͺϖͻϖͺϖͺϘͺϘ͹ϙͺϙ͹ϛ͹Ϛ͹ϛ͹Ϝ͸Ϝ͹ϝ͸Ϟ͸Ϟ͸ϟ͸Ϡ͸Ϡͷϡ͸ϡͷϢͷϣͷϤͷϤͶϥͷϥͶϦͶϧͷϨͶϨ͵ϩͶϪͶϪͶϪ͵ϫͶϫ͵ϫͶϬ͵ϫͶϬͶϫ͵ϫͶϪ͵ϫͶϩͶϩͶϨͷϦͶϥͷϤ͸ϡ͸ϟ͸ϝ͹ϛͺϘͺϖͼϓͼϐ;ώ;ϋͿω΁φ΁τ΃ς΃π΅ξ΅νΆλ·κ·ιΈθΉηΉζΊεΊδΊδΌγ΋β΍α΍ΰΎήΏέΐάΒΫΒΨΔΨΕΥΗΤΘ΢ΚΠΜΞΞΜΟΛΡΚ΢ΘΣΗΥΕΦΕΦΕΧΔΧΔΦΔΧΔΦΕΦΕΤΖΣΘ΢ΘΟΛΞΜΜΞΚΠΘΣΕΥΔΨΑΪΐάΎίΌβ΋γΉζΈηΈιΆλ΅ν΅ν΄ο΄π΃π΃ς΂ς΂σ΂σ΁τ΂τ΁υ΁φ΀φ΁φ΀χͿψ΀ωͿϊ;ϋ;ό;όͽώͽώͽϐͼϑͼϒͻϓͻϕͻϕͺϗͺϗͺϙ͹ϙͺϚ͹Ϛ͹ϛ͹ϛ͹ϛ͹ϛ͹ϛ͹ϛ͹Ϛ͹ϚͺϙͺϘͺϗͺϖͻϕͻϔͼϑͼϑͽώ;ύͿϋͿω΀χ΁υ΂σ΃ρ΄ο΅νΆλ·κΈθΉζΊε΋δ΋βΌα΍α΍ΰ΍ΰ΍ΰ΍ΰΎΰΌΰ΍αΌβ΋β΋δΉζΉη·ιΆλ΅ν΄ο΃ς΁τ΁φͿω;ϋ;ώͽϏͼϑͻϒͼϔͺϕͻϖͺϗͺϘ͹Ϙͺϙ͹Ϛͺϙ͹Ϛͺϙ͹Ϛ͹ϚͺϚ͹Ϛ͹Ϛ͹Ϛ͹ϚͺϚ͹ϛ͹Ϛ͹ϛ͹Ϛ͹ϛ͹Ϛ͹ϛͺϚ͹Ϛ͹Ϛ͹ϚͺϚ͹Ϛ͹ϙͺϙͺϙͺϗͺϗͺϖͻϖͻϔͻϓͼϒͼϒͼϐͽώ;ώ;ύ;ϋ;ϊ΀ϊͿψ΀ψ΀χ΀χ΀φ΁χ΀φ΁φ΀χ΀χ΀χ΀ψͿωͿωͿϋ;ϋ;ύͽύ;ϏͼϐͼϐͼϒͼϒͻϔͻϔͻϔͻϕͻϔͻϕͻϔͻϔͼϓͻϒͽϐͼϐͽϏ;ύ;ό;ϊ΀ϊͿψ΀χ΁φ΀φ΁φ΁υ΁υ΁υ΁φ΀φ΀χ΀ψ΀ψͿϊ;ϋ;όͽϏͽϐͻϑͼϔͺϕͻϖ͹ϙ͹ϛ͹Ϝ͸ϝ͸Ϡ͸ϡͷϢͷϤͶϦͶϧͶϨͶϪͶϫ͵ϭ͵Ϯ͵ϯ͵ϰ͵ϲ͵ϲʹϴ͵ϵʹ϶ʹϷʹϹ͵ϺʹϻʹϼʹϾʹϿʹЀʹЁʹЄʹЅʹЇʹЉ͵Ќ͵Џ͵Б͵ЖͷЙͷП͹УͺШͼЮ;ж΂нΆфΊьΏђΔјΕћΕњΐєΊъ΃р;еͼЮͺШͷЙʹЇ͵ϰͶϫͶϪ͸ϝ͸Ϟ͹ϝ͸Ϟ͹ϚͻϖͺϖͺϗͻϖͺϖͼϑͽϏͽϐͽϏͽώ΁τ΂τ΅νΎίΙ΢"],["İzmir","Bodrum",22,[-125683,303504],"Ұ҄ҭ҈ҪҌҦҐңҔҟҘҚҝҔңҍҩ҆ҮѾҴѶҺѭӀѢӄјӊэӎтӒзӕЭӗУәКӛБӛЊӜЃӜϽӜϸӜϳӛϯӜϬӛϩӛϧӚϥӛϤӚϣӚϣӚϢӚϣӚϤӚϤӚϦӛϨӛϩӚϬӛϮӜϱӛϴӜϷӜϻӜϾӜЂӜІӛЋӜЏӜЕӛЙӚПӚХәЫӘаӖзӕнӔуӑщӐяӍіӋћӈѢӅѧӂѬӀѲҼѷҹѼҶҁҲ҅Ұ҈ҬҍҩҐҦҔҤҖҠҙҟққҝҚҟҘҡҗҢҔңҔңғҤғҤғҤҒҤғҢҕҢҕҠҗҞҙҜқҚҞҖҠҔңҐҦҍҩ҉ҭ҅үҁҲѽҵѹҸѵҺѱҽѭҿѪӁѦӂѤӄѡӆџӆѝӈќӈњӈњӉјӉљӊљӉјӊљӉљӉњӉћӈќӈќӈўӇџӆѠӆѢӅѣӅѤӄѦӃѧӂѪӁѫӀѭҿѯҾѱҽѴһѶҹѸҸѼҶѾҴҁҳ҄ү҇ҮҊҬҍҩҏҧҒҤҕңҖҠҙҟҚҜҜқҞҚҞҘҠҘҟҘҠҗҠҗҟҗҟҙҞҙҜққҜҙҞҗҠҕҢғҤҏҧҎҨҊҬ҇ҭ҅ҰҁҲѾҴѼҶѹҸѶҹѴһѲҼѰҾѯҾѮҾѭҿѮҿѮҾѰҽѲҽѳһѷҺѹҷѽҵҁҲ҆үҊҫҎҨҔңҘҟҝҚҡҖҥґҩҍҬҊҮ҆Ұ҃Ҳ҂ҳҀҳҀҴѿҲҁҲ҂Ұ҄ҭ҇ҬҊҧҎҤғҠҗҚҝҔңҏҧ҇Ү҂ҲѺҶѴһѮҿѨӂѢӄўӇњӉіӋѓӋёӍяӍэӎьӏьӎыӏыӏыӏыӏыӎьӏьӎьӏэӎэӎэӎэӎэӎюӎэӎюӎюӍяӎяӍѐӍёӌєӌѕӋїӊњӉѝӇѠӆѣӅѦӂѩӂѭҿѰҽѳҼѶҹѹҸѼҶѾҴҀҳҁҲ҃ұ҃ұ҃ұҁұҀҳѽҶѸҸѱҽѪӁўӆђӌуӒаӗНӚЇӛϲӜϞәόӖλӑέӋΡӇΗӁΏҽΈҸ΁ҴͼҰͷҬͲҨͮҤͩҡͦҜ͢ҙ͞Җ͛ґ͙ҏ͕ҋ͓҈͑҅͏҂͍Ҁ͌Ѿ͊ѽ͊ѻ͉Ѻ͉Ѻ͈Ѻ͊Ѻ͊ѽ͌Ѿ͍Ҁ͕͐҃͒҇Ҋ͗Ҏ͛ґ͟Җ͢ҘͥҝͨҟͬңͯҦͲҨ͵ҪͷҬ͸ҭͺҮͻҰͻүͻүͻү͹Ү͹ҮͷҬ͵ҫʹҩͲҨͰҧͯҥͬңͫҡͩҡͨҟͧҞͦҝͦҝͥҝͦҝͧҝͧҟͩҟͪҡͬңͮҥͰҦͲҨ͵ҫͷҬ͹ҭͼҰ;Ҳ΀ҳ΂Ҵ΅ҷ·ҷΉҹΊҺ΍ҼΏҼΐҾΓҿΔҿΗӂΘӂΛӃΞӅΠӆ΢ӇΦӉΩӊάӋίӍβӍζӏιӑμӑοӒςӓφӔψӕϋӕύӗϐӖϑӗϔӘϕӘϗӘϘӘϚәϚӘϛәϜәϜәϝӚϞәϝәϞәϞӚϞәϞәϞӚϞәϞӚϞәϟәϞӚϞәϞӚϞәϞәϟӚϞәϞәϞӚϞәϞӚϞәϞәϞӚϝәϞәϝәϞӚϝәϝәϜәϝәϜәϜәϜәϛәϛәϛәϚәϙӘϚәϙӘϘәϙӘϗәϘӘϖӘϗӘϖӘϖӘϕӘϕӗϕӘϔӘϔӗϔӘϔӗϔӘϓӗϓӘϓӗϔӗϓӘϓӗϔӘϔӗϕӘϕӘϕӘϖӘϗӘϘӘϙәϚӘϜәϝәϠӚϡӚϥӚϧӛϪӛϮӛϲӜϷӛϻӜЁӜЈӜЏӜЗӚТӚЭӗлӔьӎѝӈѱҼ҇ҮҜқҮ҆ҾѮӊљӑфӕдәЧӚМӛДӜЏӛЋӜЉӜЈӜЈӜЉӛЋӜЍӛЏӜБӛДӛЕӛЗӚКӛКӚМӚМӚОӚНӚОӚОӚОӚОӚНӚМӚМӛМӚМӚМӚОӚПәСәУәЧӘЫӖаӖдӕйӓоӑуӐщӍюӌєӉљӇўӄѣӃѧӁѪҿѭҽѯҽѲһѳһѴҺѵҺѶҺѶҹѶҹѷҹѷҹѸҹѸҸѷҹѸҸѸҸѹҸѸҸѺҷѹҷѺҷѺҷѺҷѺҸѹҸѸҹѷһѵһѴҽѱҾѮӀѬӁѩӃѦӅѣӆџӈћӊјӋєӍѐӎюӎьӐщӐшӐчӐцӑчӐчӐчӐщӏыӎьӎюӌђӋѕӉјӈѝӅѢӂѧҿѭҽѲҸѸҵѽұ҃ҭ҈ҨҍҤҒҡҗҜқҗҟҕңҐҦҎҨҋҫ҉Ҭ҇Ү҆Ү҅ү҆ү҆Ү҇Ү҉ҬҊҬҌҩҎҨґҥҔңҗҡҙҝҝҚҠҗңҔҧҐҩҌҬ҉Ұ҅ұ҂ҴѾҷѻҸѸһѵҼѲҾѯҿѭӀѫӂѨӂѧӃѦӄѤӅѣӄѣӅѢӅѢӅѢӄѤӄѤӃѦӂѨӀѫҿѭҽѱҺѵҷѺҵѾҰ҄ҫҊҦҐҟҘҗҠҍҩ҃ұѶҺѧӂїӊхӑгӕРӚЎӜϺӛϨӛϗӘχӕκӐέӌΤӈΜӄΕӀΏҼΉҺΆҶ΁ҴͽұͺҮͶҬʹҪͳҨͰҧͰҦͯҥͮҥͭҤͬҢͫңͪҡͪҠͨҟͧҟͦҝͦҜͤҜͣҚͣҚ͡Ҙ͡Ҙ͟Җ͞Ҕ͜ғ͚ґ͙ҏ͗ҍ͕Ҋ͓҈͑҅͏҃͌ѿ͋ѽ͊ѻ͇Ѹ͇ѶͅѴ̈́ѳ̓ѱ̓Ѱ̓Ѱ͂Ѱ̓Ѱ̓Ѱ̓ѲͅѳͅѴ͇Ѷ͇ѹ͊ѻ͋ѽ͍ѿ͎҂͓͑҅͒҇҈͖ҋ͖Ҍ͘ҏ͚ҏ͚ґ͜ғ͝Ҕ͟ҕ͟җ͡ҘͣҙͣқͥҜͧҝͧҟͪҠͪҢͭңͮҥͰҦͲҨ͵ҪͶҬ͹ҮͼҰ;Ҳ΁ҳ΃ҵΆҷΈҹΊҹ΍һΎҽΏҽΑҾΒҾΓҿΒҿΒҾΐҾΏҽ΍һΉҹΆҷ΁ҴͼҰͶҫͱҧͫҢͥҜ͟Җ͙ҏ͔Ҋ͐҃͋ѽ͈ѹͅѳ͂Ѱ́ѭ̀ѫ̾Ѩ̾Ѩ̾ѧ̾Ѩ̾Ѩ̿ѩ̿ѫ́ѭ̓ѯ̈́ѳͅѵ͈Ѹ͋ѽ͍ѿ͏͔҃͒҇Ҋ͘ҍ͚Ґ͝Ҕ͟җͣҙͥҝͩҟͫңͯҥͱҧͳҩͶҫͷҬ͸ҮͻҮͻҰͽҰͽұ;ҲͿҲ;ҲͿұͽҲͽҰͼҰ͹Ү͸ҭͶҫͳҩͱҧͯҥͬңͩҠͦҝ͢Қ͠Җ͜ғ͘Ҏ͕ҋ͎͒҆ҁ͋Ѿ͉ѹͅѵ͂Ѯ"],["Diyarbakır","Van",30,[966131,351306],"ԩϙԪϚԪϝԪϠԫϡԪϣԫϤԫϤԪϤԫϣԪϡԫϟԩϜԪϗԨϔԨώԧψԥρԤκԢβԟΪԝ΢ԚΚԗΒԔΊԐ΂ԍͼԊ͵ԇͰԄͪԂͦӿ͢Ӽ͞ӻ͛ӹ͙Ӹ͗ӷ͖ӷ͖ӷ͕Ӷ͕Ӹ͖Ӹ͗ӹ͙Ӻ͚ӻ͝ӽ͞ӿ͡ӿͤԂͦԂͨԅͪԅͭԇͰԈͲԊʹԊͶԌ͹ԌͺԎͼԎ;ԏͿԐ΁Ԑ΁Ԑ΂ԑ΃ԑ΄ԑ΄ԒΆԒ΅Ԓ·ԓ·Ԓ·ԓΈԓΉԓΈԔΈԓΉԓΈԓΉԓΈԓ·Ԓ·ԓ·ԒΆԑ΅Ԓ΅ԑ΃Ԑ΃Ԑ΁Ԑ΁Ԑ΀Ԏ΀ԏ;Ԏ;ԎͽԎͽԎͽԎͽԎͽԎ;ԏ;ԏͿԏ΁Ԑ΂ԑ΃ԒΆԓΉԕΊԕΎԖΐԘΓԘΖԚΙԛΛԛΞԜΠԝ΢ԞΥԞΦԟΧԟΩԟΪԠΪԟΪԠΪԟΩԞΨԟΦԝΥԝ΢ԜΟԛΜԚΘԘΕԖΑԕ΍ԔΈԑ΅ԏ΀ԎͻԊͷԉͲԅͮԄͩԁͥӾ͠Ӽ͝ӹ͚Ӹ͖Ӷ͔Ӵ͒ӳ͑ӳ͐Ӳ͏Ӳ͎Ӳ͏ӳ͐Ӵ͑ӵ͓ӷ͖Ӻ͙Ӽ͞ӿ͢ԂͧԅͭԉͳԌͺԐ΀ԓΈԖΎԘΖԛΝԞΤԠΫԡβԤιԤξԦυԧωԨύԩϒԩϖԩϙԪϜԪϞԪϡԫϣԫϤԪϦԫϦԫϨԫϧԫϨԫϧԫϧԫϧԫϥԫϥԪϣԫϢԪϠԪϞԪϜԪϚԩϘԩϕԩϔԨϒԨϐԨώԨύԧόԧϋԨϋԧωԧϊԧϋԧόԨώԨϐԩϔԩϘԪϜԫϡԫϦԫϭԬϴԬϺԬЂԫЉԬВԫЙԪРԩШԩаԧжԦмԤуԤчԢьԡяԠѓԠіԟјԞњԞћԞћԝћԞћԟњԞјԟјԟіԠѕԡѓԡѐԡюԣъԣшԥфԥрԦлԦиԨвԩЮԩЩԪФԪОԫЙԫДԬЎԬЈԬЂԬϽԬ϶ԬϲԫϬԫϨԫϣԪϠԪϜԩϘԩϖԩϔԨϑԨϑԨώԨώԧύԨόԧϋԨόԧϋԧόԨόԧόԨόԧϋԨόԧϋԧϋԧωԧωԧψԦχԦυԦσԥρԥοԥξԤλԣιԣηԣεԢγԡαԡΰԡήԡήԠήԡήԠήԡΰԢγԣδԣιԤλԥπԦσԦψԨϋԨϏԨϔԪϗԩϛԫϟԪϢԫϥԫϧԫϨԫϨԫϨԫϧԫϥԪϣԪϟԪϜԪϘԨϔԩϐԧύԧωԦυԦςԥπԥοԤξԥοԥπԦρԦυԧωԧύԩϒԩϘԪϞԫϤԫϪԬϱԫϷԬϽԬЂԬЈԬЌԬБԫДԫЖԫКԫКԫМԪМԫЛԫМԫКԪКԫЙԬЗԫЖԫЕԫГԬВԫБԬАԬАԫЏԬЏԫАԬБԫГԬЕԫИԪНԪРԪЦԩЫԨбԧиԥоԤхԢьԡѓԞњԜѠԚѧԗѮԔѴԓѺԐѽԏ҂ԍ҄Ԍ҆Ԍ҈Ԍ҇Ԍ҇ԍ҅ԎҁԑѾԓѷԖѲԘѩԜѡԠїԢыԥрԨгԩХԫИԬЉԬϼԬϭԪϠԨϒԧφԣκԡίԞΤԚΛԗΑԔΊԐ΂ԍͻԊ͵ԇͱԅͫԂͨԀͤӾ͠Ӽ͝ӻ͛Ӹ͘Ӹ͖Ӷ͕Ӵ͒Ӵ͑Ӳ͎ӱ͎ӯ͋ӯ͊ӭ͈ӫͅӨ̓ӧ́Ӥ̽Ӣ̺Ӟ̷Ӝ̴Ӛ̲Ә̰ӗ̮ӗ̮ӕ̮Ӗ̭ӗ̮ӗ̰Ӛ̱Ӝ̵ӟ̷ӣ̼Ӧ̀ӫͅӯ͊ӳ͑Ӹ͗Ӽ͜ӿͣԂͨԆͬԇͰԉʹԋͶԋ͸Ԍ͹ԌͺԌ͸ԋ͸ԋͷԉʹԈͰԅͭԂͨԀ͢ӻ͝Ӹ͖ӳ͑Ӯ͉ӫ́ӥ̽ӟ̷Ӛ̲ӕ̭Ӑ̨Ӌ̣Ӈ̠Ӄ̜ҿ̙Ҽ̖Һ̔ҷ̒Ҷ̒Ҵ̐ҳ̏Ҳ̏Ҳ̎Ұ̎Ұ̍ү̌ү̌ҭ̋Ҭ̊Ҫ̉ҩ̈ҧ̇Ҧ̆ң̄ҡ̃ҟ́ҝ́қ˿қ˿Қ˿Қ˾қ˿Ҝ̀ҟ̂Ң̄ҧ̆ҫ̊ұ̍ҷ̓ҽ̗Ӆ̝Ӌ̤Ӓ̩ә̱Ӟ̷Ӥ̽Ӫ̓ӭ͉ӱ͍ӳ͐Ӷ͔ӷ͗ӹ͘Ӹ͘ӹ͘Ӹ͗ӷ͖ӵ͓ӳ͐Ӱ͌ӭ͈Ӫ̈́ӥ̾ӡ̺Ӝ̴ӗ̯ӑ̩Ӌ̣Ӆ̝Ҿ̘ҷ̓Ұ̍ҩ̈ң̄Ҝ̀Җ˼ҏ˸Ҋ˶҄˳Ҁ˰ѻ˯ѷˬѲ˫Ѱ˪Ѯ˨Ѭ˨ѫ˨ѫ˨Ѭ˨ѭ˩ѯ˩ѱ˪ѵˬѸ˭ѽ˯Ҁ˱҆˳ҋ˶ґ˺җ˽Ҟ́ҥ̅ҫ̊Ҳ̎ҹ̔Ӏ̚ӆ̞Ӎ̥Ӓ̪ӗ̯ӝ̵ӡ̺Ӧ̿ө̓Ӯ͉ӱ͎ӵ͓Ӹ͗ӻ͜ӿ͡ԁͦԅͫԇͱԋͷԎͽԒΆԖΎԙΙԞΥԢδԦυԪϙԫϱԬЋԩШԤхԛѣԐѾԃҖӶҬөҽӜӋӑӗӈӠҿӧҸӭҳӱүӴҫӶҩӷҩӹҩӸҪӷҫӶҰӳҴӰҺӬӁӥӋӝӔӔӠӈӫҹӸҩԃҗԎ҃ԗѭԟјԤуԨЮԫМԬЋԫϼԬϯԪϣԪϙԨϐԧϊԦσԥοԣκԣηԣδԡβԢβԡαԢΰԡαԡβԢβԣεԣηԣθԤμԥξԥρԦτԧωԩϘԫϱԬЉԫВԬВԪРԪУԪУԪУԪУԩЫԨЭԩЭԩЭԨЬԩЭԧеԧзԧжԧзԧжԣшԣщԣщԘѭԐѽԄҖӿҞӼҢӷҪӰҴӧӀәӏӊӝӀӦҺӫҼӫҾӨӃӤӇӠӌӝӎәӑӗӓӖӔӔӕӓӕӔӔӔӔӔӒӖӑӗӐәӎӚӋӝӉӞӇӡӄӣӁӦҿӧҼӪһӪҺӬҺӫһӪҾөӂӥӇӠӎӚӗӑӠӈӪҼӴҭӿҞԉҌԓѹԙѧԠєԥтԨбԩТԬДԬЇԬϽԫϲԫϩԫϢԪϜԩϗԨϓԨϏԨώԨύԧόԨώԨϏԨϑԩϔԩϘԪϜԫϡԫϧԫϬԬϴԬϺԫЂԬЉԬВԫЙԪТԩЫԧдԦнԤхԡяԟїԝџԙѧԗѮԕѵԑѻԐѿԍ҅Ԍ҇ԊҋԉҌԉҍԈҎԉҍԉҌԊҊԌ҈ԍ҄ԏҀԑѽԓѸԕѳԗѯԙѪԚѦԜѠԞќԟїԠѓԡяԣыԣшԤцԤфԤуԥтԥтԤтԥтԥтԤфԤфԤцԣчԣщԣщԣъԢыԣьԢьԢьԢьԣыԣщԣшԤхԥтԥоԦкԧжԨбԩЬԪЧԪСԪНԫИԬВԫЎԬЉԬЅԬЁԬϽԬϻԬϸԬ϶Ԭ϶ԬϵԫϴԬϵԬ϶ԬϷԬϹԬϻԬϼԬϾԬϿԬЀԬЁԬЀԬϿԬϽԬϺԫ϶ԬϱԫϫԫϢԩϙԨώԥρԢγԝΣԘΓԏ΂ԇͯӼ͝ӯ͌ӡ̺ӓ̪ӂ̜Ҳ̏ң̄ғ˻҅˳Ѹ˭Ѭ˨Ѣ˥јˡѐ˟ы˝ц˝у˛с˛т˜у˛х˜ъ˞ѐ˞іˡўˣѦ˦Ѱ˪ѻˮ҆˴ґ˹ҝ́Ҩ̇ҳ̐ҿ̘Ӊ̢ӓ̪Ӝ̴Ӥ̾Ӭ͇Ӵ͑Ӻ͚ӿͣԅͬԉͳԌͻԐ΁ԓ·ԕ΍ԖΐԘΔԙΖԙΖԙΗԘΖԘΔԗΒԕ΍ԓΉԑ΃ԎͽԋͶԆͯԃͨӾ͡Ӻ͚ӵ͓Ӱ͍Ӭ͆ӧ́ӣ̼Ӟ̶Ӛ̲ӗ̮Ӓ̪ӎ̦Ӌ̤Ӊ̠ӆ̟"],["Antalya","Bodrum",30,[163026,461859],"̸̷̶̶̶̷̸̢̢̢̢̢͚͚͖͔͎͇̘̜̞̻̟̹̠̠̟̹̝̗͈̅͛̅̅̅̆̆̇̈͗̉̋̋͒̍͑̏̐͋̒͊̔̈́͂̀̽̽̿̓̓̐͌̌͒̇̃͘̕̚̚͘͜͜͜͟˾ͦ˺ͮ˷͵˲ͼ˯΄ˬ΋˩Β˧ΗˤΝˤ΢ˢΥˡΨˠΫˠΫˠέˠάˠέˠάˠΫˠΫˡΫˠΫˠέ˟έ˟α˞γ˝η˜μ˚ς˙ϋ˗ϔ˖Ϟ˕ϫ˔Ϸ˔І˕Г˖У˘Я˚н˝щˠѓˣѝ˥ѥ˩ѭ˪ѱˬѵˬѷ˭ѸˬѶˬѴ˪Ѱ˧Ѭ˦ѦˤѠˢњˠѓ˞ю˝ч˛т˚л˘д˘Я˗Ч˕П˕З˔Ѝ˔Ѓ˕϶˕ϩ˖ϙ˚χ˝εˤ΢˪Ύ˲ͽ˺͔̖̝̼̟̻̞̺̜̗͉͙ͮ̃̊̑͋̈́̿̽̿̈́̑̍͑̇́ͣ̚̚͟˺ͬ˵͸˯΃˪Ώ˦ΛˡΧ˞δ˜ξ˙ϊ˗ϕ˖ϟ˕Ϩ˔ϱ˔Ϲ˔Ё˔Ј˔Џ˕Е˕Л˖П˖Х˗Ш˗Ь˘Я˘б˘г˙г˘д˙д˘г˘в˘а˘Я˗Ь˗Ъ˗Ч˖Х˖Т˖П˕Н˕К˕И˕З˕Е˔Е˕Е˕Ж˕И˕К˕М˖Р˖У˗Ч˗Ъ˗а˙д˙и˛о˛ф˝ш˟ю˟ѓˢјˢѝˤѠ˥Ѥ˦ѧ˧Ѩ˧ѩ˧Ѫ˧ѩ˧Ѩ˦ѧ˥ѤˤѠˢћˡѕ˞э˛ф˚и˗Ы˕М˕Ѝ˔ϻ˕Ϫ˖Ϙ˚φ˝ηˢΧ˥Λ˫Ύˮ΅˲ͽ˶Ͷ˸Ͳ˺ͮ˺ͬ˻ͭ˺ͮ˸ͱ˶ͷ˱ͽˮΈ˨ΓˣΡ˟β˚υ˗Ϙ˔ϭ˔Ё˕Г˖У˘Ю˘д˙ж˘а˖Ц˕В˔ϸ˗ϗ˟βˬ΋˽̵̴̢̥̘͎͖ͪ̐͌͂̏̈̄ͣ́ͦ͝˾ͨ˾ͪ˼ͩ˼ͩ˽ͦ˿̵̸̴̶̨̡̨̧̢̛͚͕͎͉̘̼̞̣̯̪̮̥̳̜̼̖͇͉͉͈̖̘̜̟̹̤̰̭̫̱̺̟̙̖͉͍͍͍͉͈͇͇͇͇͇͈͉͉͍͎͓͕͚ͤ̀̂̆̊̎̓́̀̈́̔̒̒͊̐͋̒͋̑̔̈́͂̽̽́͆̔̒͋̑͌̐̐͌̏̐̏͋̐͋̑͊̒̒̓̔̔̔̔̓̔̒̒͌̐̐̎͑̌̋̉̈̆̅̃́ͤ̀ͥ̚͘͟͜͟͡ͅ˿ͨ˾ͩ˽ͪ˻ͬ˼ͬ˻ͭ˺ͭ˻ͭ˺ͫ˼ͫ˻ͪ˽ͨ˽ͦ˿ͤ˿͚͕͍͉͉͉͉͉͍͍́̃̄͛̅̆͗̉̉͒̋͑̍͐̍̏͌̐͋̑͊̑̓̒̒̓̑͋̒͊̑͌̐̏̏͢͠͝͏̏͏͓͔͓͓̍͐̍͑̌͒̌͒̋̋̋̋̋͒̌͐̌͏̸̡̛͍͈̗̙̼̝̳̥̮̩̩̯̥̳̠̹̗͈͍͖͙̎̏͊̑̔̓̀̾̓̓̏̌͒̉̆̅̂́̀ͤ͢͝͠˿ͥ˾ͦ˿ͦ˾ͦ˿ͦ˿͚͖ͥ̀ͣ̂̂̄̆̇̉̌͒̍͘͢͟͞͏̷̵̸̢̧̛͉̗̞̻̥̳̩̮̭̬̰̣̠̜̙͉͎͖͚̐͌̓͆͂̾̽́͆̒̏͒̋̉̆̄́ͥ̕̕͢͞˾ͩ˽ͬ˻ͯ˺Ͳ˸ʹ˶Ͷ˶͹˴ͺ˳ͽ˳Ϳ˱΀˱΂˯΄˯Άˮ·ˮΉˬΊˬΌˬ΍˫Ύ˪Ώ˪Α˩Γ˩Γ˨Ε˨Ζ˨Η˧Θ˦Θ˧Κ˦Ι˦Λ˦Κ˥Κ˦Λ˦Κ˦Κ˥Κ˦Κ˦Κ˦Κ˦Κ˦Κ˦Κ˥Λ˦Λ˦Λ˥Μ˥Μ˥Ν˥Ξ˥ΞˤΞ˥ΟˤΟˤΞˤΝ˥Μ˥Ι˦Ε˨ΐ˪Ίˬ΂˰͸˴ͭ˻̶̗̳̥̣͇̂͒̌͂̓̆͛͡˹ͯ˰΃˧ΗˡΩ˜μ˘ϋ˗Ϛ˕ϧ˔ϴ˔Ͼ˔Ј˕В˕Л˖У˗Ъ˘в˚й˛р˜ц˞ь˟ђˡїˣѝ˥ѣ˦Ѩ˩Ѯ˫ѳ˭Ѹ˰Ѿ˲҃˴҇˸ҍ˹Ғ˽җ˿қ̂Ҡ̅ң̇Ҩ̊Ҭ̌ү̏Ҳ̑Ҷ̔Ҹ̕һ̘Ҿ̙Ӏ̜Ӄ̞ӄ̟ӈ̢Ӊ̤ӌ̦ӎ̨Ӑ̩Ӓ̬Ӕ̮Ӗ̰Ә̲Ӛ̴Ӝ̵ӝ̷ӟ̹Ӡ̹ӡ̻Ӣ̻Ӣ̻ӣ̼ӣ̻Ӣ̻Ӣ̹ӡ̷Ӟ̵Ӟ̳Ӛ̰Ә̬ӕ̩ӑ̥Ӎ̡Ӊ̝ӄ̙ҿ̔Һ̑ҵ̍ү̉ҫ̆ҥ̂ҡ̀Ҝ˽Ҙ˼Ҕ˹ґ˸Ҏ˶Ҍ˶Ҋ˵҉˵҈˴҇˴҇˴҇˴҇˵҈˴҈˶Ҋ˵Ҋ˷ҋ˶Ҍ˸ҍ˸ҏ˸ҏ˺ґ˺ғ˻Ҕ˼Җ˽җ˾ҙ̀Ҝ̀Ҟ̃Ҡ̄Ҥ̇Ҧ̉Ҫ̌ү̏Ҳ̒Ҹ̗Ҽ̚Ӂ̟ӆ̣Ӌ̧Ӑ̬ӓ̯Ә̳ӛ̶Ӟ̸Ӡ̻Ӣ̼ӣ̾Ӥ̽ӥ̽Ӥ̼ӣ̺ӡ̸Ӡ̵Ӝ̲Ӛ̮ӗ̫Ӕ̩Ӑ̦ӎ̣Ӌ̡Ӊ̠ӈ̟ӆ̞ӆ̞Ӆ̟ӆ̟Ӈ̡ӈ̢ӊ̤Ӌ̦ӏ̨ӑ̬ӓ̭Ӗ̱Ә̲ӛ̵ӝ̷Ӟ̹ӡ̺Ӣ̽ӣ̽Ӥ̿Ӧ̀ӧ͂ӧ̓ӪͅӪ͇Ӭ͉Ӯ͌Ӱ͎Ӳ͑ӳ͓ӵ͖ӷ͘ӹ͚Ӻ͜ӻ͝Ӽ͟ӽ͡Ӿ͡ӿͣԀͣӿͤԁͤԀͤԀͣԀͣӿͣԀ͢ӿͣӿͣԀͥԁͧԂͫԅͱԇ͵ԊͽԎ΄ԑ΍ԕΕԙΟԛΨԟΰԡθԤοԤυԦωԧόԨώԨώԧόԨωԧυԦξԥθԣίԡΧԞΟԜΔԘΌԔ΁ԑ͹ԋͮԆͥԁ͚Ӻ͐ӳ͇Ӭ̽Ӥ̵ӝ̭ӕ̦ӎ̠ӈ̜ӂ̗ҽ̒Ҹ̐ҳ̌Ү̉ҫ̆Ҧ̄ң̄Ң̂Ҡ̃ҡ̄ң̅Ҥ̆Ҧ̈ҩ̋ҭ̍ү̎ҳ̒ҵ̓Ҹ̔һ̗Ҽ̗ҽ̗ҽ̖Ҽ̕Һ̐ҵ̍ү̈Ҩ́ҟ˺ғ˳҄ˬѴˤѡ˞ь˘е˖О˔Ѕ˕ϯ˖ϙ˚υ˞δˢΤ˧Θ˫΍˯΄˳ͼ˵ͷ˷ͳ˸ͱ˹ͯ˹Ͱ˸Ͳ˷ʹ˴͸˲ͽ˰΄ˬΊ˩Α˦ΚˢΣˡά˝δ˜ν˚υ˘ό˘ϒ˗ϗ˖ϛ˖Ϝ˖ϝ˗ϛ˖Ϙ˘ϓ˘ό˚υ˜μ˞βˡΨ˥Ν˩ΒˮΆ˳ͻ˹ͱ˾̸̶̴̴̴̴̶̸͖͎͉̗̞̻̠̣̣̥̤̳̥̣̣̠̟̹̝̗͎ͧ̃̉̎̓̓̿̽̿͂͆̒͊̎̌͒̈͗̅͛̃̚̚̕͞͠˿ͤ˽ͩ˼ͬ˹ͯ˷Ͳ˶͵˵ͷ˵͹˳ͺ˴ͺ˳ͻ˴͹˴͹˵ͷ˶͵˸Ͳ˹ͯ˼ͫ˾̸̵̸̡̨͓͎͈̗̜̦̲̫̬̱̣̺̞̗͈͍͓͖͚͚͕̘̠̭̫̟̺ͧ́̄̇̋̏̓͂̽̿̈́̒̐͐̍̋̉̇̆͛̆͛̅̆̈̉͐̍͋̑͂̑͋́͘̚͘͘͢͞͡˴ͼ˦Θ˞ζ˗ϕ˔ϰ˕Њ˕П˘б˛п˝ъˠєˢћˤѠ˥Ѥ˧ѧ˧Ѫ˨Ѭ˨Ѭ˨Ѭ˨ѫ˧Ѫ˧ѧ˥Ѥˤѡˣўˢљˠє˟ё˝ы˝ш˜у˚р˚л˚з˘д˘а˗Ь˗Щ˖Х˖Т˖Р˕Н˖Л˕Й˕И˔Ж˕Е˕Г˔Г˕В˔В˕Б˔А˕Б˔Б˕Б˔В˕Г˕Е˕З˕Й˕Л˕О˖Р˖У˖Ц˗Щ˗Ь˘Я˙г˙з˙й˚м˛о˛р˛с˛т˛с˛с˛с˛п˚н˚м˚й˙з˙д˘б˗Ю˗Ы˗Щ˗Ч˖Ц˖Х˗Ц˖Ч˗Щ˗Э˘а˙ж˚л˛с˝щˠђˢњ˥ѥ˩ѯˮѹ˲҃˷ҍ˼Җ̂Ҟ̆ҧ̌Ү̐Ҵ̔ҹ̗ҽ̚Ӂ̜Ӄ̞Ӆ̟ӆ̟Ӈ̟ӆ̟ӆ̝Ӆ̝ӄ̛ӂ̚Ӏ̘ҿ̖Ҽ̔ҹ̒ҷ̐Ҵ̎ұ̍ү̋ҭ̊Ҭ̉Ҫ̈ҩ̈ҩ̈Ҩ̈ҩ̈Ҫ̉Ҫ̊ҫ̊ҭ̌Ү̎ұ̏ҳ̑ҵ̔ҹ̖Ҽ̘ҿ̛ӂ̞Ӆ̡ӈ̤ӌ̦ӎ̪Ӓ̬ӕ̰Ә̳Ӛ̶Ӟ̹ӡ̼ӣ̀ӧ̓ө͆ӫ͉Ӯ͌ӯ͎Ӳ͐ӳ͑Ӵ͔ӵ͔Ӷ͔Ӷ͔Ӷ͒ӵ͑ӳ͏Ӳ͌Ӱ͇ӭ̈́ө̾ӥ̹ӡ̴Ӝ̮Ӗ̨Ӑ̣Ӌ̝ӄ̙ҿ̔Һ̐Ҵ̍Ұ̋Ҭ̈Ҫ̇ҧ̆Ҧ̆ҥ̆ҧ̈Ҩ̉Ҫ̋ҭ̍ұ̑Ҵ̓ҹ̗Ҽ̚ӂ̟Ӆ̢ӊ̦ӏ̫ӓ̯ӗ̳ӛ̶Ӟ̹Ӡ̼ӣ̾ӥ̀Ӧ̀ӧ́ӧ́Ө̀Ӧ̿Ӧ̾ӥ̽Ӥ̻Ӣ̸Ӡ̶ӝ̲ӛ̰ӗ̫Ӕ̨ӑ̤Ӌ̡Ӊ̞Ӆ̙Ӏ̕Һ"],["İstanbul","Ankara",30,[42047,14758],"ԟΨԢδԥξԧωԨϓԪϞԬϪԬϷԫЃԬЏԫЙԪХԨЮԧзԥрԤчԢэԠѓԟіԞћԝѝԝџԜѠԜѠԝўԞќԞњԟіԠєԡёԡѐԡѐԡёԡђԠѕԟїԞћԜўԜѢԚѥԚѩԘѪԘѭԗѬԘѭԘѫԙѪԚѧԚѤԜѢԝўԞћԟјԟѕԡђԡѐԢьԣъԤчԤхԤуԥсԥпԥпԦнԦмԦнԦмԥнԦнԦпԥпԥсԤтԤхԤцԣшԣъԢэԡяԡёԠѕԟїԞњԝѝԝѠԛѣԚѥԚѨԘѪԘѬԗѮԗѯԗѯԖѰԗѯԗѮԗѭԙѫԙѨԛѤԜѠԞћԟіԢѐԢщԥуԦлԧдԩЭԪЦԪПԫИԫВԬЍԬЈԬЃԬϿԬϽԬϺԬϹԬϸԬϹԬϹԬϺԬϼԬϾԬЀԬЃԫІԬЊԬЍԬАԫДԫИԫЛԪПԪУԪЧԩЪԨЮԨбԨдԦзԧлԥнԥсԤфԤчԣъԢьԡѐԡђԟєԠіԞљԟљԞћԝќԞѝԝѝԝѝԝќԞѝԞћԞљԟљԟіԠєԡђԡяԢэԢыԣшԤчԤфԥтԥсԥпԦнԦнԥмԦмԧлԦмԦмԥмԦоԥпԥрԥтԤфԤхԣшԣщԣыԢэԡяԡёԠђԠѕԟїԟљԞћԝѝԝџԛѡԜѣԚѦԙѨԙѪԘѬԖѯԖѲԔѵԓѸԒѻԐѿԎ҂Ԍ҆ԋҊԈҎԆґԅҕԂҙԁҜӾҞӽҡӼҤӺҥӺҦӺҦӺҦӺҦӻҤӽҡӿҝԂҚԅҔԉҍԌ҇ԏѿԔѷԗѯԚѦԝѝԠѕԢьԤфԦмԧеԩЭԩЧԪСԫЛԫЕԬАԬЊԬІԬЀԬϼԬϵԫϰԫϪԫϣԪϜԩϕԧύԧφԤξԣεԠέԞΤԚΜԘΓԔ΋Ԑ΂ԍͻԉʹԆͭԂͧӿ͡ӻ͝ӹ͙ӷ͕ӵ͓Ӵ͑ӳ͐Ӳ͏ӳ͐Ӵ͑ӵ͓ӷ͖ӹ͙ӽ͞ӿͣԄͪԈͱԋ͸Ԑ΁ԔΊԗΓԛΝԟΧԡΰԣιԦσԧϋԩϓԪϛԪϢԫϩԬϮԫϳԬϸԬϽԬϿԬЃԬІԬЉԬЋԬЍԫАԬВԫЕԫЗԫКԫНԪПԪТԪЦԩЩԨЬԩбԧдԦйԦоԥтԣшԢьԡёԟіԞћԝџԛѣԚѧԘѪԘѮԖѱԔѳԔѶԓѸԒѺԑѼԑѾԐѿԏѿԏҁԏ҂Ԏ҂Ԏ҂Ԏ҄ԍ҃Ԏ҄ԍ҅Ԍ҆ԍ҆Ԍ҇ԋ҈ԋ҈ԋҊԊҊԊҋԉҌԉҍԈҎԈҏԈҐԆҐԇҒԆҒԅҔԅҔԄҕԄҖԃҗԃҘԂҘԂҙԂҚԁҚԂҚԁҚԂҚԁҚԂҚԂҙԂҘԃҘԃҗԅҕԅҔԆґԇҐԉҌԋҊԌ҆ԏ҂ԐѾԓѹԔѴԗѮԚѨԛѢԞћԠѓԢэԥфԥмԨгԩЫԪТԫЙԫБԬЉԬЀԬϹԬϲԫϫԫϥԪϟԩϙԩϕԨϏԨόԦψԦτԦρԥοԤμԣκԤθԢζԣδԡβԢΰԠίԠάԠΪԟΨԞΦԝΣԝΡԛΞԛΝԚΚԙΗԙΕԗΒԖΐԖΎԔ΋ԓΉԓ·ԑ΅ԑ΃Ԑ΁ԏ΀ԏͿԏͿԎͽԎͽԍͼԍͼԍͻԍͻԍͻԍͺԌͻԍͻԍͻԎͼԍͼԎͽԎ;ԏͿԏͿԏ΀Ԑ΁Ԑ΁Ԑ΂Ԑ΂ԑ΂Ԑ΂ԑ΃Ԑ΂Ԑ΂ԑ΂Ԑ΂ԏ΁Ԑ΀ԏ΀Ԑ΀ԎͿԏ;ԎͿԏ;ԎͽԎ;ԏͿԏͿԐ΁Ԑ΂Ԓ΅Ԓ·Ԕ΋ԖΎԗΒԙΗԛΝԝ΢ԟΨԡΰԣζԤξԧυԧώԪϘԪϠԫϪԬϴԬϽԬЈԫБԫЛԪФԨЬԨеԥнԥфԢъԡёԟїԞћԝѠԛѣԚѦԙѨԙѪԘѫԘѫԙѫԘѪԙѩԚѧԚѦԛѣԜѢԜџԞќԞњԟјԠѕԠђԡёԢюԢэԢыԣъԣщԣшԣчԤшԣчԤчԣчԤшԣшԣшԣщԣъԢъԣыԢыԣыԢъԣъԣъԣшԤчԣцԤхԥуԥсԥрԥнԦмԧкԧиԧжԧгԨвԨЯԩЭԩЬԩЪԩШԩШԪЧԩЧԪШԩЧԩЩԩЩԩЪԩЬԩЭԨЯԨаԨвԧеԧзԧкԥмԦрԤуԤхԣщԣыԡэԢяԡёԠѓԠєԠѕԟїԟїԟїԟљԞљԟљԞљԞљԟњԞњԞћԞњԝќԞѝԜџԜѡԛѤԙѨԘѭԕѳԒѹԏ҂ԊҋԄҕӽҡӷҫӮҶӦӀӟӉӛӎӗӐӘӑӜӌӢӄӮҸӹҦԇґԒѹԜѠԤцԨаԫЙԬЇԬ϶ԪϧԪϙԨώԥσԤιԡαԟΩԝΣԛΜԙΖԗΑԕ΍ԓΈԑ΅Ԑ΁ԏ΀ԏ;ԎͽԍͼԎͽԎͽԎ;Ԑ΀Ԑ΂ԑ΅ԓΆԓΊԖ΍ԖΑԘΕԚΘԛΜԜΡԞΤԞΧԠΫԡήԡαԢγԣζԣθԤκԤνԥξԥπԥσԦτԧχԧψԧόԨώԨϑԩϔԩϘԪϜԪϡԫϧԬϭԬϴԬϻԫЄԬЌԫЕԫПԩШԨвԦлԤцԡяԟјԜѢԘѩԖѱԓѸԑѾԍ҃Ԍ҇ԊҋԉҍԈҎԈҏԉҎԉҌԊҊԌ҇Ԏ҃ԑѽԓѶԗѯԚѦԝѝԠєԣщԦоԧгԪШԪОԬГԫЊԬЂԬϹԬϱԫϬԫϥԪϠԪϝԪϘԩϕԨϓԨϑԨϏԨώԨύԧόԨόԧόԨύԧύԨώԨώԨϏԨϐԨϏԨϑԩϐԨϑԨϐԨϑԨϐԩϐԨϐԨϏԨϐԨϏԨϏԨϏԨϏԨϏԨϏԨϑԨϑԩϒԩϕԩϗԩϙԪϜԪϡԫϤԫϩԬϭԫϳԬϹԬϿԬЅԬЌԫВԫКԫРԩЦԩЭԧдԧиԥпԥтԣчԣыԢюԡѐԠђԡѓԠєԟєԠєԡєԠђԡёԡяԢэԣъԣщԤцԤхԤтԥсԥрԦоԥпԦпԥпԥсԤуԤцԢъԢяԠєԞћԛѣԘѬԔѵԐѿԊҋԃҖӼңӴҮӫһӠӇӖӓӊӞҿӧҳӱҧӹҜԀҒԆ҈ԌѾԐѷԓѮԗѨԚѡԜњԞѕԟёԡыԣшԣфԤуԥрԥпԥпԥпԦрԥтԤфԤшԤыԢяԢєԠњԞѡԜѩԙѰԖѹԒ҂ԏҊԊғԆҚԁҢӽҧӹҭӵҲӲҴӯҸӮҹӬҺӫҹӬҹӬҷӮҳӰҰӳҫӷҤӻҜԀҕԅҊԊҀԏѴԕѨԙћԞэԢрԥгԨЦԪКԪЏԬІԬϽԬ϶ԬϱԫϭԬϫԫϫԫϭԬϱԫϷԬϿԬЉԬЗԫФԪжԧшԣќԞѰԖ҄ԍҖԄҧӹҶӯӂӤӎӛӖӒӜӋӢӅӧӀөҽӬҺӭҷӮҷӮҶӯҶӮҷӭҷӭҹӬҹӪһӪҼөҽӧҿӧӀӦӁӥӂӤӂӤӄӣӃӢӅӢӆӡӆӠӇӟӉӞӊӜӌӚӎӘӑӕӓӓӕӐӘӍӜӉӞӅӢӂӥҽөҸӭҴӰҰӳҪӷҧӹҢӽҟӾҜԁҙԂҗԃҖԄҔԄҔԆҒԅҒԆҒԇҐԇґԆґԇґԇґԇҐԆҐԇҐԈҍԉҋԊ҇ԌҁԎѼԑѵԕѮԗѦԚѝԝѕԠыԢтԥзԧЭԨУԪЙԫЏԬІԬϿԬϺԬϵԬϲԫϰԬϰԫϰԬϱԬϴԫϷԬϻԬЂԬЉԬБԫЛԫЦԪвԨрԥьԢњԞѧԚѴԔҁԏҎԈҚԂҥӺҰӳҺӫӃӤӌӝӒӖӘӐӞӉӣӅӦӁөҼӬҹӮҷӯҵӱҴӰҳӱҴӰҴӮҵӮҸӫҺөҽӦӁӡӅӝӋӘӑӑӗӊӞӂӥҹӬұӲҧӹҝԀғԅ҉ԋҀԏѷԔѯԗѦԚўԝјԞђԡьԢщԣфԤтԥпԥоԦмԦкԦкԧиԦзԧзԧдԧгԨбԨЯԨЬԩЩԩХԪСԪНԫИԫГԫЍԬЈԬЃԬϽԬϸԬϲԫϮԬϫԫϧԫϤԫϤԪϤԫϤԫϨԫϫԫϱԬϷԬϿԬЉԫВԬОԪЩԩжԨсԤюԢњԞѥԛѱԖѺԒ҅ԍҍԈҕԄҞԀҤӻҬӶҲӱҹӬҿӧӆӢӌӜӓӕәӐӟӈӥӂӫһӰҳӶҬӺҥӿҟԂҙԅғԈҏԊҊԌ҇Ԏ҄Ԏ҂ԏҀԐѿԑѽԐѽԑѽԑѼԑѽԑѽԑѼԑѽԑѽԑѼԑѼԒѻԒѹ"],["İstanbul","İzmir",30,[42044,14759],"ԟΪԢδԥοԧϊԩϓԪϠԬϬԫϸԬЅԬБԪОԩЪԨеԥсԢыԟіԝўԚѧԗѮԔѵԒѼԎҁԌ҇ԊҌԆґԅҕԁҙԀҝӽҢӻҤӸҩӶҫӳҰӱҳӮҷӪһӨҿӤӃӠӇӝӋәӏӕӓӒӗӎӚӊӞӆӡӃӤҿӧҼӪҸӭҵӯҲӱҰӳҮӵҫӶҪӷҩӸҨӹҧӹҧӹҦӺҧӺҦӺҦӹҧӺҧӹҧӹҩӸҩӸҩӷҫӷҭӶҭӴүӴұӲҳӱҵӯҷӮҺӫҼӪҿӧӃӥӅӢӉӟӌӛӐәӔӔӗӑӛӍӟӈӣӅӥӁөҽӬҺӮҷӰҴӱҲӳҰӳҰӴүӲҰӲҲӰҵӭҸөҼӥӂӟӈәӐӐӘӇӡһӪҰӳҢӼғԆ҄ԍѳԕѤԛєԠфԤеԧЦԪЙԫЋԫϿԬϳԬϩԫϞԪϔԩόԧσԦλԤγԢάԠΥԞΞԛΗԚΑԖΊԔ΄ԑ;ԏ͸ԋͱԈͬԅͦԁ͡Ӿ͛ӻ͖ӷ͑Ӵ͌ӯ͆Ӭ̓ө̽Ӥ̹ӡ̵ӝ̱ә̭ӕ̩Ӓ̧ӎ̣Ӌ̡Ӊ̟Ӈ̞Ӆ̝Ӄ̛Ӄ̜ӂ̛ӂ̛ӂ̛ӂ̜Ӄ̝ӄ̟ӆ̠ӈ̢ӊ̦ӎ̩ӑ̭Ӗ̲ә̶Ӟ̻Ӣ̀ӧ̈́Ӫ͊Ӯ͎Ӳ͔Ӷ͙ӹ͞ӼͤԁͪԃͰԇ͵ԊͻԍͿԏ΄ԑΉԓΌԕΐԖΓԘΖԙΘԙΜԛΟԜΡԜΤԞΦԞΩԟΪԠάԠέԠίԡίԡαԡαԡαԢγԢγԢγԢδԢδԢδԢδԣγԢγԡαԢΰԡέԠάԠΩԟΧԟΣԝΠԜΜԛΗԙΔԘΎԖΉԓ΄ԑͽԎͷԋͰԇͪԄͣԀ͜ӻ͖ӷ͎ӱ͈ӭ́Ө̼Ӣ̵Ӟ̰Ә̫ӓ̦ӎ̡Ӊ̝ӄ̙ҿ̕һ̒Ҷ̎Ҳ̌Ү̈Ҫ̇Ҧ̃Ң̂ҟ˿қ˽Ҙ˼ҕ˹ґ˸ҍ˵Ҋ˴҆˲҃˰ѿ˯ѻ˭Ѹ˫Ѷ˫Ѳ˪ѯ˨Ѯ˨ѫ˨ѫ˧ѩ˧Ѫ˧ѩ˨ѫ˨ѭ˪ѯ˫ѳ˭Ѹ˯ѽ˳҅˷ҍ˽Җ̂ҡ̊Ҭ̓ҷ̝ӄ̧ӏ̲ӛ̿ӥ͋ӯ͗ӸͣӿͮԆͷԌ΁ԏΈԓΎԖΓԗΗԙΘԚΙԚΙԙΘԙΕԙΑԖ΍ԖΈԒ΁ԑͼԍʹԉͬԅͥԁ͝Ӽ͕Ӷ͍ӱ͆ӫ̿ӥ̷Ӡ̱ә̬Ӕ̦ӎ̡ӈ̜ӄ̙ҿ̕Һ̒ҷ̐Ҵ̍Ұ̋ҭ̉ҫ̈Ҩ̆Ҧ̄ң̃ҡ́Ҟ̀ҝ˿Қ˾ҙ˼Җ˻ҕ˻ғ˺ґ˸Ґ˸Ҏ˷ҍ˶Ҋ˵҉˴҇˳҅˲҃˱ҁ˰ѿ˰ѽˮѻˮѺ˭ѷˬѶ˫ѳ˪ѱ˩ѯ˨ѫ˧Ѩ˥Ѥˤѡˢќˡјˠѓ˞ю˞щ˛ф˛р˚к˙ж˘б˗Ь˗Щ˖Ф˖С˕Н˖Л˕Й˕И˔Ж˕Ж˕З˕З˕И˕К˕Л˖О˕Р˗У˖Ц˗Ш˗Ь˗Ю˘а˙д˙е˙и˙й˚л˚л˚н˚м˚л˚л˚й˙з˘г˘а˗Ь˗Ш˖Т˕Н˕З˔А˕Њ˔Є˔Ͼ˔Ϸ˔ϲ˕Ϭ˕Ϧ˖ϡ˖ϝ˖Ϙ˗ϕ˘ϒ˘Ϗ˘ύ˙ϊ˙ω˚ψ˙χ˚χ˙υ˚φ˚υ˚φ˙υ˚υ˚φ˚υ˙φ˚υ˚φ˚φ˙χ˚φ˙ψ˙χ˚ω˙ω˙ϊ˘ϊ˙ό˘ό˙ώ˘ώ˘ϐ˗ϑ˘ϓ˗ϔ˗ϕ˗Ϙ˖Ϛ˖Ϝ˖Ϟ˖ϡ˕ϣ˖Ϧ˔Ϩ˕Ϭ˕ϯ˔ϳ˔Ϸ˔Ϻ˔Ѐ˔Є˔Љ˕Ў˔Д˕К˖Р˗Ц˗Ь˘г˚й˛р˜ч˞ьˠѓˡљˤџ˥Ѥ˧ѩ˩Ѯ˪ѳ˭ѷ˯ѻ˰ѿ˲҃˴҆˵Ҋ˷ҍ˹Ґ˻Ҕ˼Җ˾ҙ̀Ҝ́Ҟ̃ҡ̅Ҥ̆ҧ̈Ҩ̊Ҭ̋Ү̎Ұ̎Ҳ̐Ҵ̑ҵ̓Ҹ̓Ҹ̕Һ̕һ̖Ҽ̗Ҽ̗ҽ̗ҽ̗Ҿ̘ҽ̗Ҿ̘ҽ̗Ҿ̘Ҿ̘Ҿ̙ҿ̘ҿ̚Ӏ̚Ӂ̜Ӄ̝ӄ̞ӆ̠Ӈ̣Ӌ̥ӌ̧Ӑ̪ӓ̮ӕ̰ә̴ӛ̷Ӡ̼Ӣ̾Ӧ̓Ө͆Ӭ͊Ӯ͎Ӳ͑ӳ͕ӷ͗Ӹ͛Ӻ͝Ӽ͠ӾͣӿͥԁͧԂͩԃͫԅͭԆͰԆͰԈͳԉʹԉ͵ԊͶԊͷԋ͸ԋͷԋ͸ԌͷԋͷԊ͵ԋͶԊʹԉͲԈͲԈͯԇͮԆͬԅͩԄͨԂͥԁ͢ӿ͡Ӿ͞ӽ͝Ӽ͜ӻ͚Ӻ͙ӹ͘ӹ͘Ӹ͘ӹ͗Ӹ͘Ӹ͘Ӹ͘ӹ͙ӹ͙Ӻ͛Ӻ͜ӻ͜Ӽ͞Ӽ͟Ӿ͡Ӿ͡ӾͣԀͤԀͥԁͦԁͦԂͧԂͨԂͧԃͨԂͧԂͨԃͧԂͦԂͧԁͦԂͥԁͦԁͥԁͥԁͥԁͥԁͥԁͦԁͥԁͦԁͦԂͧԂͧԂͧԂͩԃͨԃͪԃͩԄͫԄͪԄͫԅͬԄͫԅͬԄͫԅͫԅͫԄͫԄͪԄͪԄͪԄͫԄͪԄͫԄͬԅͭԅͭԆͯԇͱԇͲԉͳԉͶԊͷԋͺԌͼԎͿԎ΀Ԑ΄ԑ΅ԒΈԓΉԓ΋ԔΌԕ΍ԕΌԕΌԔ΋ԕΊԓΈԓΆԒ΃ԑ΀Ԑ;Ԏ͹ԌͶԊͲԈͭԆͪԄͥԁ͡Ӿ͞Ӽ͙Ӻ͗ӷ͒ӵ͐ӳ͍ӱ͊Ӯ͈ӭͅӫ̈́ө́ӧ̿Ӧ̼Ӥ̻Ӣ̹Ӡ̶Ӟ̳ӛ̱ә̭Ӗ̫Ӓ̦ӏ̣Ӌ̞Ӆ̚Ӂ̖һ̐Ҵ̌Ү̆ҧ̂ҟ˼Җ˸Ҏ˳҆˯Ѽ˫ѳ˨ѫˤѢˢњˠђ˝ь˜х˛п˚л˙и˙д˘б˘а˘Я˗Я˘а˘а˘г˙ж˚й˚н˛с˜ч˞ы˟ђˡїˣѝ˥Ѣ˦Ѩ˩Ѯ˫ѳˮѹ˯ѽ˲҂˴҇˶ҋ˸Ҏ˺ғ˼ҕ˽ҙ̀қ́Ҟ̂Ҡ̄Ң̄Ҥ̆Ҧ̈Ҩ̈ҩ̉ҫ̋ҭ̌Ү̍Ұ̎Ҳ̐ҳ̑Ҷ̓ҷ̔Һ̖һ̗Ҿ̙ҿ̛ӂ̝ӄ̟Ӈ̡ӈ̣Ӌ̥Ӎ̧ӏ̪Ӓ̬Ӕ̮ӗ̰Ә̳ӛ̵ӝ̸Ӡ̻Ӣ̽Ӥ̀Ӧ͂ө͆ӫ͈ӭ͌Ӱ͏Ӳ͓ӵ͖ӷ͙Ӻ͞Ӽ͢ӿͦԂͫԄͰԇͶԊͺԍ΀ԏΆԒΌԕΑԗΘԙΝԛΣԝΧԟήԠαԢηԣκԣξԥςԥτԦφԧψԧϊԧωԧϊԧωԧχԦφԧτԥςԦπԥνԥμԤιԣθԣζԣδԢγԢαԢΰԡήԠήԡάԠΫԠΫԟΩԠΩԟΧԞΧԞΤԞΣԝΠԝΞԛΛԛΙԙΖԙΓԗΐԗΏԖΌԔ΋ԔΉԔ·ԓ·Ԓ·ԒΆԓ·ԒΉԓΉԔΌԕΏԕΒԗΕԙΙԚΞԛ΢ԝΦԞάԠΰԡδԣκԣξԥσԦχԦόԨϐԨϕԩϗԩϛԪϞԪϡԪϣԫϤԪϦԫϨԫϩԫϩԬϫԫϪԫϫԫϫԫϪԬϪԫϩԫϧԫϧԫϤԫϣԪϡԫϞԪϜԩϙԪϖԩϔԩϏԨύԧψԧυԦρԥνԥιԣδԣΰԡέԠΨԟΥԞΠԜΞԛΛԛΗԙΖԙΔԗΒԘΒԗΒԗΓԗΔԘΖԙΚԚΝԛ΢ԝΨԟίԡηԣπԥϋԧϖԩϤԫϱԫЀԬБԬСԪвԨуԤєԠѥԚѴԕ҄ԍҒԆҟӾҫӷҶӯҾӨӆӡӎӛӓӕӗӐӜӌӟӉӡӆӤӄӤӃӤӃӤӃӣӄӢӆӟӈӝӋәӏӖӒӑӗӍӛӈӠӂӥҽөҶӮҰӳҪӷңӼҝԀҖԄҏԇ҉ԋ҂ԎѼԒѷԓѰԖѬԘѦԚѢԜѝԝњԞіԠђԠѐԡюԢыԣъԢшԣшԤчԣшԣшԤшԣъԣыԢэԢяԡёԡѓԡіԟљԟћԝўԝѢԜѣԛѧԚѨԙѫԘѭԘѭԗѯԗѯԗѯԖѯԗѮԘѫԘѪԘѦԚѢԜўԝјԟђԠыԣфԤлԦвԨЩԩПԪЖԫЌԬЂԬϹԬϱԬϧԫϠԪϘԩϑԩϋԧυԦοԥκԣεԣαԡάԡΩԟΥԝ΢ԝΞԜΚԚΗԙΔԘΐԖΌԕΈԓ΅ԑ΀ԐͽԎ͹Ԍ͵ԊͲԈͮԆͫԄͩԃͥԁͤԀ͡ӿ͠ӽ͞ӽ͞ӽ͞Ӽ͞ӽ͟ӽ͡Ӿ͢ӿͥԁͩԃͫԅͱԇ͵ԊͺԌ΀Ԑ΅Ԓ΍ԕΓԗΚԚ΢ԝΨԟΰԡηԣξԥτԦϋԧϑԨϗԩϜԪϢԫϥԪϪԬϮԫϱԬϴԫϷԬϹԬϻԬϽԬϾԬЀԬЁԬЁԬЂԬЃԬЃԬЃԬЃԬЃԬЄԬЂԬЃԬЂԬЁԬЁԬЀԬϾԬϾԬϼԬϺԬϸԬϷԬϴԫϳԬϯԬϮԫϫԫϨԫϦԫϤԫϡԪϟԫϝԪϛԩϚԪϙԩϗԩϗԪϘԩϘԩϘԪϛԩϝԪϟԪϢԫϦԫϪԫϯԬϴԫϹԬϿԬЅԬЋԬАԫЗԬНԪУԪШԩЮԩвԨжԧкԦнԦпԥсԥтԥуԤтԥтԥрԥоԥлԦйԧдԧаԨЫԩХԪРԪЙԫГԬЌԫЄԬϽԬϴԬϮԫϥԫϜԪϕԩύԨτԦνԤδԢάԠΥԞΜԛΖԘΎԖΈԓ΀ԏͻԍʹԉͯԇͩԃͥԁ͟Ӿ͜Ӻ͘ӹ͔Ӷ͑ӳ͎Ӳ͋ӯ͊ӯ͇Ӭ͇Ӭ̈́Ӫ̈́Ӫ̓ө̓Ө͂Ө͂ө͂Ө͂Ө͂Ө͂ө̓Ө͂ө̓Ө͂ө͂Ө́Ө́Ӧ̿Ӧ̾ӥ̻ӣ̺Ӡ̶ӟ̳Ӛ̯Ә̪Ӓ̦ӎ̠ӈ̚Ӂ̕ҹ̍ұ̇Ҩ́ҝ˺Ғ˴҇ˮѺ˩ѮˤѠˠє˝ш˙л˘Я˖Ф˖К˔Б˔Ї˔Ͽ˔Ϲ˕ϱ˔Ϭ˕ϧ˖Ϣ˖ϟ˖ϛ˖ϙ˗ϗ˗ϕ˘ϓ˗ϒ˘ϑ˘ϑ˗ϑ˘ϑ˘ϒ˗ϒ˘ϔ˗ϕ˗ϖ˖Ϙ˗ϛ˖Ϝ˖ϟ˕Ϣ˕ϥ˕Ϩ˕ϫ˔ϰ˕ϴ˔ϸ˔Ͻ˔Ѓ˔Ї˔Ў˕Г˕И˕П˗Ф˗Ъ˗а˙ж˚л˛с˜х˞ъ˞ю˟ёˠєˡїˡљˢњˣѝˣѝˣџˤѡ˥Ѣ˥ѣ˥ѥ˦ѧ˧ѩ˨Ѭ˪ѯ˫ѵ˯ѻ˲҃˹ҏ̀Ҝ̊ҭ̘Ҿ̩ӑ̼ӣ͒ӴͧԂͻԍΏԖΞԛάԠεԣνԤςԦτԥσԦςԦοԥιԣβԢΪԟΟԜΔԘΈԓ͹Ԍͩԃ͖ӷ̓ө̱ә̟ӆ̊Ҭ"]]
+function path25(i){
+ let [a,b,scale,[u,v],s]=routes25[i],p=[[u,v]]
+ for(let j=0;j<s.length;j+=2)p.push([u+=s.charCodeAt(j)-1024,v+=s.charCodeAt(j+1)-1024])
+ return p
+}
+function svg25(i,rev=0,at=null){
+ let line=path25(i);if(rev)line.reverse()
+ let X=line.map(p=>p[0]),Z=line.map(p=>p[1]),cx=(max(...X)+min(...X))/2,cz=(max(...Z)+min(...Z))/2,scale=max((max(...X)-min(...X))/216,(max(...Z)-min(...Z))/113)
+ return istSvg(line.map(([x,z])=>[(8+(x-cx)/scale)*80,(-8+(z-cz)/scale)*80]),at).replace('Hadımköy','').replace('Başakşehir','')
+}
+function routeName25(i,r=0){return routes25[i][r]+' → '+routes25[i][1-r]}
+const credits25='<small style="letter-spacing:0;text-transform:none">© <a style="color:inherit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap katkıcıları</a> · Geofabrik · ODbL 1.0 · Oyun için sadeleştirildi</small>'
+function routesMenu25(){
+ card('Türkiye · 27 hat','<p>Bir hat seç, yönü tur ekranından değiştir. Şehirler arası yollar ölçeklidir.</p>'+credits25,[['Geri','tour25()'],...routes25.map(([a,b,s,p,v],j)=>[a+' – '+b+'<br>'+km10(v.length*5),'E25.route='+j+';tour25()'])])
+}
+function loadsMenu25(){
+ card('Yük seç','<p>Türbin ve yat için uzun platform kullanılır.</p>',[['Geri','tour25()'],...cargo25.map((v,i)=>[v,'E25.load='+i+';if(['+ '4,5].includes(E25.load))E25.rig=2;tour25()'])])
+}
+function tour25(){
+ let {route:i,rev,rig:k,load:l}=E25,id=E25.free??E25.car,t=id>=5&&id<=9
+ if(t&&k!==2&&[4,5].includes(l))l=E25.load=0
+ save()
+ card(routeName25(i,rev),svg25(i,rev)+'<p>'+km10(routes25[i][4].length*5)+' · 1/'+routes25[i][2]+' · Serbest sürüş</p>'+credits25,[['Yola çık','road25()'],['Hat değiştir','routesMenu25()'],['Yönü çevir','E25.rev=1-E25.rev;tour25()'],['Araç · '+fleet[id][0],'pick25()'],...(t?[['Dorse · '+rigs25[k]+' ›','E25.rig=(E25.rig+1)%4;tour25()'],...(k?[['Yük · '+cargo25[l],'loadsMenu25()']]:[])]:[]),['Hava · '+['Açık','Yağmur','Sis','Gece'][E25.weather||0],'E25.weather=((E25.weather||0)+1)%4;tour25()'],['Trafik · '+(prefs.noCars10?'Kapalı':'Açık'),'prefs.noCars10=!prefs.noCars10;tour25()'],['İstanbul pilotu','istMenu()'],['Yol verisi ↓','istSource()'],hubBack])
+}
+function make25(j){
+ let m=j+E25.jobs*5+(E25.batch||0)*3,i=(m*7+1)%routes25.length,load=(m*3)%14,k=[4,5,3].includes(load)?2:1+m%3,id=5+(m*3+1)%5,rev=m%2,weather=[0,0,1,3,2][m%5]
+ let duration=round((routes25[i][4].length*5)/(k===3?12:15)+65)
+ let fee=round((700+duration*5)*[1,1.08,1.45,1.85,2.45,2.21,1.8,1.26,1.34,1.56,1.4,1.1,1.36,1.31][load]*[1.14,1.2,1.16,1,1.09][id-5]*(k===3?1.55:k===2?1.2:1)*(weather?1.2:1))
+ return {i,load,k,id,rev,weather,duration,fee,company:brand25[m%5],paid:true,limit:round(duration*1.46)}
+}
+function offers25(){
+ if(level25()<4)return card('İş merkezi · T4 gerekli','<p>'+E25.passed.length+'/52 sınav tamamlandı. Tüm ehliyetleri alınca şirketler çekici ve dorse sağlayacak.</p>',[['Akademi','school25()'],hubBack])
+ card('Şirket teklifleri','<p>'+E25.jobs+' teslimat · '+money(E25.cash)+' · Şirket aracı dahil</p>',[hubBack,['Yeni teklifler','E25.batch=(E25.batch||0)+1;save();offers25()'],...Array.from({length:5},(_,i)=>{let t=make25(i);return [t.company+' · '+money(t.fee)+'<br>'+routeName25(t.i,t.rev)+'<br>'+cargo25[t.load]+' · '+clock25(t.duration),'detailJob25('+i+')']})])
+}
+function detailJob25(i){
+ let t=make25(i)
+ card(t.company,'<p>'+routeName25(t.i,t.rev)+' · '+km10(routes25[t.i][4].length*5)+'<br>'+fleet[t.id][0]+' · '+rigs25[t.k]+'<br>'+cargo25[t.load]+' · '+['Açık','Yağmur','Sis','Gece'][t.weather]+'<br>Tahmin '+clock25(t.duration)+' · Hedef '+clock25(t.limit)+'<br>Hasarsız ve zamanında +%10. Gecikilen her dakika −%5, her temas −%8. Dökülen yük bedelden düşer.</p>'+credits25,[['Kabul et · '+money(t.fee),'if(level25()===4)road25(make25('+i+'))'],['Reddet','offers25()'],hubBack])
+}
+function road25(cfg){
+ let id=E25.free??E25.car
+ cfg??={id,i:E25.route,k:id>=5&&id<=9?E25.rig:0,load:E25.load,rev:E25.rev,weather:E25.weather||0,paid:false}
+ if(cfg.paid&&level25()<4)return offers25()
+ let {i,k,rev,weather}=cfg,[a,b,s]=routes25[i],line=path25(i)
+ if(rev)line.reverse()
+ let [u,v]=line[0],pts=line.map(([x,z])=>[(x-u)/s,(z-v)/s])
+ run25={...cfg,cfg,len:lengths25(k),loaded:!cfg.paid,loss:0,peak:0}
+ ist={pts,n:pts.length-1,near:3,rev,tiles:new Map(),clock:-1,cars:[],end:routes25[i][1-rev],d:{points:line,names:[]}}
+ front6=home6=false;exam6=trip=null;state6='tour'
+ prefs.car=cfg.id;prefs.cam=0;prefs.trailer=k?0:3;start(11)
+}
+function tourReady25(){
+ let w=run25
+ $('badge').textContent='TR';$('label').textContent=ist.end.toLocaleUpperCase('tr')
+ if(w.weather===1)$('rain6').hidden=false
+ if(w.weather===2)scene.fog.density=.022
+ if(w.weather===3){night=headlights=true;refreshTools();scene.background=new T.Color(0x142c43);scene.fog.color.set(0x172e41);sun.intensity=.5;scene.children.find(o=>o.isHemisphereLight).intensity=.8}
+ if(w.paid)toast('P konumunda yükü al')
+}
+function map25(){
+ let w=run25
+ card(routeName25(w.i,w.rev),svg25(w.i,w.rev,round(ist.near))+'<p>'+km10(10*(ist.n-ist.near))+' kaldı · '+clock25(elapsed)+' · '+hits+'/3 temas<br>Varışta sarı alanın içinde P’ye al.</p>'+credits25,[['Devam','resume()'],['Yola geri koy','istRecover()'],['Kamera','viewList()'],['Ayarlar','options()'],['Tekrar','redo25()'],hubBack])
+}
+function shipment25(fit){
+ let w=run25,b=$('act')
+ if(!w.paid)return false
+ $('label').textContent=ist.end+' · '+(elapsed>w.limit?'−':'')+clock25(abs(w.limit-elapsed))
+ b.hidden=true
+ if(w.lifting)return true
+ if(!w.loaded||fit){
+ b.hidden=gear!=='P';b.textContent=(w.loaded?'Boşalt':'Yükle')+' · '+cargo25[w.load]
+ b.onclick=()=>{if(!paused&&!done&&!w.lifting&&gear==='P')lift25(!w.loaded)}
+ if(!w.loaded){$('title').textContent=w.company;$('sensor').textContent='Yükleme · P’ye al';return true}
+ $('sensor').textContent=gear==='P'?'Boşaltmaya hazır':'Dur · P’ye al'
+ }
+ return fit
+}
+function pay25(){
+ if(done)return
+ done=true;let w=run25,late=max(0,Math.ceil((elapsed-w.limit)/60)),bonus=!hits&&!late&&w.loss<.01?.1:0,net=round(w.fee*max(0,1+bonus-late*.05-hits*.08-w.loss))
+ E25.cash+=net;E25.jobs++;save()
+ card('Teslimat · '+money(net),'<p>'+w.company+' · '+cargo25[w.load]+'<br>'+clock25(elapsed)+' · Gecikme '+late+' dk · '+hits+' temas<br>Yük kaybı %'+round(w.loss*100)+' · Prim %'+round(bonus*100)+'<br>Toplam '+money(E25.cash)+'</p>',[['Yeni iş','offers25()'],hubBack])
+}
+function finishRoad25(){
+ done=true
+ let w=run25,city=ist.end
+ card(city+' · Varış','<p>'+km10(10*ist.n)+' · '+clock25(elapsed)+' · '+hits+' temas<br>'+city+' çıkışlı hatlar</p>',[['Dönüş','road25({...run25.cfg,rev:1-run25.rev})'],...routes25.flatMap(([a,b],i)=>i!==w.i&&[a,b].includes(city)?[[city+' → '+(a===city?b:a),'road25({...run25.cfg,i:'+i+',rev:'+(a===city?0:1)+'})']]:[]),['Tur seçimi','home();tour25()'],hubBack])
+}
+
 prefs.sandboxCar??=prefs.car;prefs.sandboxTrailer??=prefs.trailer
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!done)snapshot6()})
-layout();home();requestAnimationFrame(frame)
+layout();hub25();requestAnimationFrame(frame)
 </script><!--
 The MIT License
 
